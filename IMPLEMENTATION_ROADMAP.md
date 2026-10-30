@@ -1,0 +1,197 @@
+# CrisisMind — Engineering Implementation Roadmap
+
+> **Document Version:** 1.0.0  
+> **Target:** Production-grade, AI-powered multi-disaster decision-support and emergency coordination platform  
+> **Last Updated:** 2026-10-31  
+
+---
+
+## 1. Executive Architecture Summary & Baseline State
+
+CrisisMind currently operates as a working **single-page urban flood emergency prototype**. It integrates FastAPI, React 19 + Vite, local SQLite persistence, Google Gemini AI (with heuristic rule-based fallbacks), Nominatim geocoding, OpenWeatherMap intelligence, and Leaflet interactive mapping.
+
+While the core triage scoring and resource recommender are functional, the application lacks:
+- Separation of public citizen reporting from authority command operations.
+- Real-time event streaming (WebSockets).
+- Auto-GPS one-tap SOS emergency triggering.
+- Spatiotemporal duplicate clustering.
+- Offline submission queueing (PWA).
+- Volunteer and field responder lifecycle management.
+- Multi-disaster domain handling beyond urban flooding.
+
+---
+
+## 2. Capability Gap Matrix (Blueprint vs. Verified Reality)
+
+| Capability Area | Blueprint Specification | Verified Codebase Reality | Status |
+|---|---|---|---|
+| **Incident Reporting** | Multi-disaster text + photo with GPS | Text input + photo upload with Nominatim geocoding | **Implemented** |
+| **Triage & Priority** | 4-tier triage (Immediate, Urgent, Delayed, Monitor) | 5-factor scoring (0–100) mapped to Low/Moderate/High/Critical | **Implemented** |
+| **Vision Damage Analysis** | Gemini Vision assessing flood, damage, road status | Gemini 2.5 Vision with Pillow verification & mock fallback | **Implemented** |
+| **Live Weather & Geocoding** | OpenWeatherMap + Nominatim coordinates | Functional with coordinates-based weather severity adjustment | **Implemented** |
+| **Resource Recommendation** | Proximity dispatch of nearest emergency units | Euclidean/Haversine dispatch ranker over simulated resources | **Implemented** |
+| **Scenario Simulator** | What-if scenario recalculation | Interactive simulation panel (`/simulate` endpoint) | **Implemented** |
+| **Interactive Map** | Map with clustered incidents and resources | Leaflet map with incident markers and dispatch teams (unclustered) | **Partial** |
+| **Storage & Persistence** | Cloud Firestore primary + PostgreSQL roadmap | SQLite (`crisismind.db`) primary; Firestore optional/fallback | **Partial** |
+| **Dual Portals (Citizen/Admin)** | Public `/report`, `/sos` vs Admin `/dashboard` | Single unified dashboard page (`App.jsx`) | **Missing** |
+| **Real-Time WebSockets** | Live event stream via Socket.IO | HTTP polling / manual fetch only; no WebSockets | **Missing** |
+| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | Not implemented; requires manual address input | **Missing** |
+| **Duplicate Clustering** | AI duplicate grouping within 500m & 30m window | Every submission creates a standalone incident record | **Missing** |
+| **Offline PWA** | Service Worker + IndexedDB queue | No Service Worker, no manifest, no offline queue | **Missing** |
+| **Volunteer Coordination** | Volunteer roster, skills, task assignments | No tables, endpoints, or UI components | **Missing** |
+| **Multi-Disaster Engine** | Floods, fires, earthquakes, cyclones, landslides | Prompts, resources, and UI hardcoded to flood scenarios | **Partial** |
+| **Authentication & RBAC** | Firebase Auth (Citizen, Volunteer, Responder, Admin) | No authentication; all endpoints are open | **Missing** |
+| **Automated Testing** | Comprehensive backend/frontend test suite | Zero tests in repository; no test runners configured | **Missing** |
+
+---
+
+## 3. Phased Implementation Plan
+
+```
+  Phase 1: Backend Modularization & Testing Harness
+     │
+  Phase 2: Dual Portals (Citizen vs. Command Center) & One-Tap SOS
+     │
+  Phase 3: Real-Time WebSockets & Push Alerting
+     │
+  Phase 4: Spatiotemporal Incident Clustering & Deduplication
+     │
+  Phase 5: Multi-Disaster Expansion (Earthquake, Fire, Cyclone, Industrial)
+     │
+  Phase 6: Volunteer Management & Field Responder Coordination
+     │
+  Phase 7: Offline PWA & Mesh/Low-Bandwidth Queueing
+     │
+  Phase 8: Security Hardening, Authentication (RBAC) & Governance
+```
+
+---
+
+### Phase 1: Backend Modularization & Test Foundation
+* **Goal**: Refactor `backend/main.py` monolithic structure into scalable FastAPI `APIRouter` modules and create an automated testing baseline.
+* **Tasks**:
+  1. Split `main.py` into routers:
+     - `backend/routers/incidents.py` (`/incidents`, `/analyze-report`, `/analyze-report-with-image`)
+     - `backend/routers/resources.py` (`/resources`, `/dispatch`)
+     - `backend/routers/simulation.py` (`/simulate`)
+     - `backend/routers/system.py` (`/health`, `/meta`)
+  2. Expand SQLite schema (`database.py`):
+     - Add `incident_status` (`reported`, `verified`, `dispatched`, `resolved`, `false_alarm`).
+     - Add `cluster_id` foreign key.
+     - Add `disaster_category` enum.
+  3. Set up backend testing framework (`pytest`, `httpx`):
+     - Unit tests for `crisis_engine.py` scoring boundaries.
+     - Integration tests for `/analyze-report` with fallback NLP.
+     - Tests for `/simulate` and SQLite persistence.
+  4. Set up frontend test runner (Vitest + React Testing Library).
+
+---
+
+### Phase 2: Dual Portals & One-Tap SOS Mode
+* **Goal**: Separate public victim/citizen workflows from authority command center views.
+* **Tasks**:
+  1. Install and configure `react-router` in `frontend/`.
+  2. Implement **Citizen Portal** (`/` and `/report`):
+     - Mobile-first, streamlined emergency form.
+     - Floating high-contrast **"ONE-TAP SOS"** trigger.
+     - Automated browser geolocation hook (`navigator.geolocation`) with high accuracy fallback.
+     - Public shelter and safety alerts viewer (`/shelters`, `/alerts`).
+  3. Implement **Command Center** (`/dashboard`):
+     - Dark-mode tactical layout.
+     - Incident triage queue ordered by Crisis Priority Rank (Immediate ➔ Monitor).
+     - Incident detail inspection modal with damage photo inspector and AI reasoning.
+     - Integrated What-If simulator and resource status panel.
+
+---
+
+### Phase 3: Real-Time Event Streaming (WebSockets)
+* **Goal**: Deliver zero-latency live situational awareness to dispatchers without page reloads.
+* **Tasks**:
+  1. Add native FastAPI WebSocket endpoint (`/ws/incidents`).
+  2. Build a connection manager (`ConnectionManager`) supporting:
+     - Broadcast to all connected command center dispatchers.
+     - Topic/zone-filtered alert broadcasting.
+  3. Connect frontend React hook (`useWebSocket`):
+     - Live badge updates on incoming incidents.
+     - Audio alert ping for `CRITICAL / IMMEDIATE` triage incidents.
+     - Visual radar ping animation on the interactive map.
+
+---
+
+### Phase 4: Spatiotemporal Clustering & Duplicate Detection
+* **Goal**: Prevent dispatcher cognitive overload and wasted resources when dozens report the same incident.
+* **Tasks**:
+  1. Build a clustering service (`backend/services/clustering_service.py`):
+     - Spatial window: 500 meters (Haversine formula).
+     - Temporal window: 30 minutes.
+  2. Automatic Cluster Lifecycle:
+     - First report creates a new Incident Cluster.
+     - Successive reports within bounds attach to the cluster, bumping the cluster confirmation count.
+     - Auto-escalate cluster triage priority if report frequency spikes (e.g., 5+ reports in 10 minutes).
+  3. Gemini Semantic Deduplication:
+     - Compare report descriptions to identify distinct micro-events (e.g. "tree fallen" vs "submerged bus" on the same road).
+  4. Map Marker Clustering:
+     - Integrate `react-leaflet-cluster` for smooth zooming and expansion.
+
+---
+
+### Phase 5: Multi-Disaster Engine Expansion
+* **Goal**: Expand beyond floods into Earthquakes, Wildfires, Cyclones, and Industrial Disasters.
+* **Tasks**:
+  1. Update AI Triage prompt schemas in `gemini_service.py` to classify and evaluate:
+     - **Flood**: Water height, current speed, submergence.
+     - **Earthquake**: Building collapse, trapped occupants, gas leaks, structural cracks.
+     - **Fire**: Smoke spread, wind direction, hazardous chemicals, containment percentage.
+     - **Cyclone/Storm**: Wind gusts, flying debris, power grid status.
+  2. Resource Catalog Expansion:
+     - Fire tenders, HazMat teams, Structural Search & Rescue (USAR), Tree cutting crews, Trauma ambulances.
+  3. Multi-disaster scenario controls in `SimulationPanel.jsx`.
+
+---
+
+### Phase 6: Volunteer & Field Responder Coordination
+* **Goal**: Coordinate on-the-ground volunteers and field personnel.
+* **Tasks**:
+  1. Create SQLite tables for `volunteers` and `tasks`:
+     - Fields: `name`, `contact`, `skills` (Medical, Driving, Boat, Food, Clearance), `status` (Available, Assigned, Offline), `location`.
+  2. Backend endpoints:
+     - `GET /volunteers`, `POST /volunteers/register`, `POST /tasks/assign`.
+  3. Volunteer Coordination Panel in `/dashboard/volunteers`:
+     - Skill-based matching to nearest low/moderate risk incidents.
+     - Task status transitions: `Assigned ➔ En Route ➔ Completed`.
+
+---
+
+### Phase 7: Offline PWA & Low-Bandwidth Resilience
+* **Goal**: Enable citizens to submit reports even when cell towers fail during a disaster.
+* **Tasks**:
+  1. Configure `vite-plugin-pwa` with web app manifest and Service Worker.
+  2. Implement client-side offline storage via `IndexedDB` (`idb` package).
+  3. Offline Submission Queue:
+     - Queue reports locally with timestamp, cached coordinates, and compressed base64 images.
+     - Listen for `navigator.onLine` / `window.addEventListener('online')` to auto-replay the submission queue.
+  4. Low-bandwidth payload compression (JPEG quality reduction, text truncation).
+
+---
+
+### Phase 8: Authentication, Security & Privacy Hardening
+* **Goal**: Protect sensitive victim locations and lock command capabilities to verified responders.
+* **Tasks**:
+  1. Authentication Layer (JWT / OAuth2 / Firebase Auth):
+     - Roles: `Citizen` (unrestricted reporting), `Responder` (read-only command), `Admin` (full dispatch).
+  2. Secure Public Endpoints:
+     - Rate limiting (`slowapi` or token bucket) on `/analyze-report` to prevent DoS.
+     - Payload sanitization and MIME-type strict validation.
+  3. PII & Privacy Safeguards:
+     - Victim phone numbers and exact home coordinates fuzzed/blurred on the public map.
+     - Full precision coordinates visible only to verified responders.
+  4. CORS lockdown for production deployment origins.
+
+---
+
+## 4. Immediate Next Actions
+
+1. Review and approve the Phase 1 architectural refactor.
+2. Establish the baseline test suite.
+3. Begin Phase 2 dual-portal router restructuring.
+

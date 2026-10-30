@@ -1,0 +1,1 @@
+"""CrisisMind automated test suite."""

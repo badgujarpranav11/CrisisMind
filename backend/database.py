@@ -8,7 +8,7 @@ from typing import Any
 
 from services.resource_recommender import SIMULATED_RESOURCES
 
-DB_FILE_PATH = os.path.join(os.path.dirname(__file__), "crisismind.db")
+DB_FILE_PATH = os.getenv("CRISIS_DB_PATH", os.path.join(os.path.dirname(__file__), "crisismind.db"))
 
 DEMO_COORDINATE_OFFSETS = [
     (0.009, -0.011),
@@ -49,9 +49,17 @@ def init_db() -> None:
                 resource_summary TEXT NOT NULL,
                 image_analysis TEXT NOT NULL,
                 visual_adjustment INTEGER NOT NULL,
+                ai_analysis TEXT NOT NULL DEFAULT '{}',
+                coordinates_available INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             )
         """)
+
+        incident_columns = {column[1] for column in cursor.execute("PRAGMA table_info(incidents)")}
+        if "coordinates_available" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN coordinates_available INTEGER NOT NULL DEFAULT 0")
+        if "ai_analysis" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN ai_analysis TEXT NOT NULL DEFAULT '{}'")
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS resources (
@@ -101,7 +109,15 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
         cursor.execute("SELECT COUNT(*) FROM incidents")
         incident_count = cursor.fetchone()[0]
 
-        latitude, longitude = calculate_demo_coordinates(incident_count)
+        provided_latitude = data.get("latitude")
+        provided_longitude = data.get("longitude")
+        coordinates_available = bool(data.get("coordinates_available"))
+        if coordinates_available and provided_latitude is not None and provided_longitude is not None:
+            latitude, longitude = float(provided_latitude), float(provided_longitude)
+        else:
+            # Keep the legacy database schema populated while withholding unmappable
+            # coordinates from the API response and live map.
+            latitude, longitude = calculate_demo_coordinates(incident_count)
         created_at = datetime.now(timezone.utc).isoformat()
 
         cursor.execute(
@@ -110,8 +126,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 location, latitude, longitude, description, disaster, crisis_score,
                 severity, factors, explanation, recommendation, analysis,
                 recommended_resources, resource_summary, image_analysis,
-                visual_adjustment, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                visual_adjustment, ai_analysis, coordinates_available, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 data["location"],
@@ -129,6 +145,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 data["resource_summary"],
                 json.dumps(data["image_analysis"]),
                 data["visual_adjustment"],
+                json.dumps(data["ai_analysis"]),
+                int(coordinates_available),
                 created_at,
             ),
         )
@@ -138,8 +156,9 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
     saved = dict(data)
     saved["incident_id"] = incident_id
     saved["id"] = incident_id
-    saved["latitude"] = latitude
-    saved["longitude"] = longitude
+    saved["latitude"] = latitude if coordinates_available else None
+    saved["longitude"] = longitude if coordinates_available else None
+    saved["coordinates_available"] = coordinates_available
     saved["created_at"] = created_at
     return saved
 
@@ -157,8 +176,9 @@ def get_all_incidents() -> list[dict[str, Any]]:
             "id": row["id"],
             "incident_id": row["id"],
             "location": row["location"],
-            "latitude": row["latitude"],
-            "longitude": row["longitude"],
+            "latitude": row["latitude"] if row["coordinates_available"] else None,
+            "longitude": row["longitude"] if row["coordinates_available"] else None,
+            "coordinates_available": bool(row["coordinates_available"]),
             "description": row["description"],
             "disaster": row["disaster"],
             "crisis_score": row["crisis_score"],
@@ -171,6 +191,7 @@ def get_all_incidents() -> list[dict[str, Any]]:
             "resource_summary": row["resource_summary"],
             "image_analysis": json.loads(row["image_analysis"]),
             "visual_adjustment": row["visual_adjustment"],
+            "ai_analysis": json.loads(row["ai_analysis"]),
             "created_at": row["created_at"],
         })
     return incidents
@@ -214,8 +235,9 @@ def get_incident_by_id(incident_id: int) -> dict[str, Any] | None:
         "id": row["id"],
         "incident_id": row["id"],
         "location": row["location"],
-        "latitude": row["latitude"],
-        "longitude": row["longitude"],
+        "latitude": row["latitude"] if row["coordinates_available"] else None,
+        "longitude": row["longitude"] if row["coordinates_available"] else None,
+        "coordinates_available": bool(row["coordinates_available"]),
         "description": row["description"],
         "disaster": row["disaster"],
         "crisis_score": row["crisis_score"],
@@ -228,6 +250,6 @@ def get_incident_by_id(incident_id: int) -> dict[str, Any] | None:
         "resource_summary": row["resource_summary"],
         "image_analysis": json.loads(row["image_analysis"]),
         "visual_adjustment": row["visual_adjustment"],
+        "ai_analysis": json.loads(row["ai_analysis"]),
         "created_at": row["created_at"],
     }
-

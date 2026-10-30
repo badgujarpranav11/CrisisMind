@@ -1,0 +1,13 @@
+.alert-modal-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(34, 5, 9, .72); }
+.alert-modal { width: min(430px, 100%); display: grid; justify-items: center; gap: 12px; padding: 30px; color: #fff; text-align: center; background: #50131b; border: 1px solid #f47984; border-radius: 14px; box-shadow: 0 0 0 6px rgba(215, 71, 84, .2), 0 24px 70px rgba(0, 0, 0, .55); animation: alert-modal-flash 1.2s ease-in-out infinite alternate; }
+.alert-modal-icon { font-size: 2.5rem; }
+.alert-modal > p:first-of-type { margin: 0; color: #ffabb3; font: 800 .7rem var(--mono); letter-spacing: .15em; }
+.alert-modal h2 { margin: 0; font-size: 1.65rem; letter-spacing: .04em; }
+.alert-modal strong { color: #ffe1e4; font-size: .9rem; }
+.alert-modal-message { margin: 0; color: #f9cbd0; font-size: .86rem; line-height: 1.5; }
+.alert-modal > div { display: flex; width: 100%; justify-content: center; gap: 8px; }
+.alert-modal > div span { display: grid; gap: 4px; min-width: 120px; padding: 9px; color: #f0a1aa; background: rgba(0, 0, 0, .15); border-radius: 7px; font: 700 .63rem var(--mono); }
+.alert-modal > div b { color: #fff; font-size: .85rem; }
+.alert-modal button { width: 100%; margin: 7px 0 0; background: #fff; color: #8a2834 !important; }
+.alert-modal button:hover:not(:disabled) { background: #ffe5e8; }
+@keyframes alert-modal-flash { to { box-shadow: 0 0 0 10px rgba(215, 71, 84, .1), 0 24px 70px rgba(0, 0, 0, .55); } }

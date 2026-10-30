@@ -68,6 +68,26 @@
   box-shadow: 0 0 0 4px #dff8ef;
 }
 
+.system-actions {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.emergency-mode::before {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  pointer-events: none;
+  border: 5px solid rgba(215, 71, 84, .8);
+  content: '';
+  animation: emergency-dashboard-flash 1s ease-in-out infinite alternate;
+}
+
+@keyframes emergency-dashboard-flash {
+  to { border-color: rgba(255, 158, 168, .35); }
+}
+
 .intro {
   max-width: 720px;
   padding: 64px 0 30px;
@@ -728,6 +748,11 @@ dd {
     align-items: flex-start;
     gap: 16px;
     flex-direction: column;
+  }
+
+  .system-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .system-status {

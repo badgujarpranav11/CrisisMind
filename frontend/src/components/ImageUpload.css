@@ -1,0 +1,34 @@
+.image-upload { margin-top: 20px; }
+
+.image-upload-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.image-upload-heading h3 { color: #31576c; font-size: .95rem; margin: 5px 0 0; }
+.image-upload-heading > span { padding: 4px 6px; color: #557384; background: #edf5f7; border-radius: 4px; font: 700 .61rem var(--mono); }
+
+.drop-zone { display: grid; place-items: center; gap: 5px; min-height: 144px; padding: 14px; color: #6d8491; text-align: center; background: #f7fbfc; border: 1px dashed #95bdc9; border-radius: 9px; transition: border-color .2s, background .2s; }
+.drop-zone.dragging { background: #e9f8fb; border-color: #238ba8; }
+.drop-zone input { display: none; }
+.drop-zone strong { color: #31576c; font-size: .8rem; }
+.drop-zone > span:not(.upload-icon) { font-size: .7rem; }
+.upload-icon { color: #2b90ad; font-size: 1.55rem; }
+
+.browse-button, .vision-analyze-button, .remove-image { width: auto; margin: 5px 0 0; padding: 8px 11px; font-size: .64rem; }
+.browse-button { color: #19506b !important; background: #e1f2f6; }
+.browse-button:hover:not(:disabled) { background: #d3ebf1; }
+.vision-analyze-button { width: 100%; margin-top: 13px; }
+
+.upload-preview { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 10px; margin-top: 10px; padding: 8px; background: #f7fafb; border: 1px solid #dbe8eb; border-radius: 8px; }
+.upload-preview img { width: 62px; height: 52px; object-fit: cover; border-radius: 5px; }
+.upload-preview div { display: grid; gap: 3px; min-width: 0; }
+.upload-preview strong { overflow: hidden; color: #3f5c6d; font-size: .73rem; text-overflow: ellipsis; white-space: nowrap; }
+.upload-preview span { color: #718491; font-size: .67rem; }
+.remove-image { width: 28px; height: 28px; margin: 0; padding: 0; color: #8a4350 !important; background: #fff1f2; font-size: 1.1rem; }
+.remove-image:hover:not(:disabled) { background: #ffe1e4; }
+
+.vision-progress { display: grid; gap: 7px; margin-top: 12px; }
+.vision-progress span { display: block; height: 5px; overflow: hidden; background: #dcecef; border-radius: 9px; }
+.vision-progress span::after { display: block; width: 55%; height: 100%; background: #2b9dbb; border-radius: inherit; animation: vision-progress 1s ease-in-out infinite alternate; content: ''; }
+.vision-progress p, .image-upload-error { margin: 0; font-size: .72rem; }
+.vision-progress p { color: #4b7182; }
+.image-upload-error { color: #b62f3f; margin-top: 10px; }
+
+@keyframes vision-progress { to { transform: translateX(80%); } }

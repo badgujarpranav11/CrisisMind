@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import CrisisMap from './components/CrisisMap.jsx'
+import './components/CrisisMap.css'
+import AIAnalysisCard from './components/AIAnalysisCard.jsx'
+import AlertBadge from './components/AlertBadge.jsx'
+import AlertModal from './components/AlertModal.jsx'
+import AlertsPage from './components/AlertsPage.jsx'
+import ImageUpload from './components/ImageUpload.jsx'
+import IncidentHistory from './components/IncidentHistory.jsx'
+import MapView from './components/MapView.jsx'
+import ResourceRecommendationCard from './components/ResourceRecommendationCard.jsx'
 import SimulationPanel from './components/SimulationPanel.jsx'
+import VisionAnalysisCard from './components/VisionAnalysisCard.jsx'
+import WeatherWidget from './components/WeatherWidget.jsx'
+import { dismissAlert as dismissFirestoreAlert, saveEmergencyReport } from './services/firestoreService.js'
 
 const API_URL = 'http://127.0.0.1:8000/analyze-report'
 const IMAGE_API_URL = 'http://127.0.0.1:8000/analyze-report-with-image'
 const INCIDENTS_API_URL = 'http://127.0.0.1:8000/incidents'
-const RESOURCES_API_URL = 'http://127.0.0.1:8000/resources'
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 
 const factorLabels = {
   severity: 'Severity',
@@ -17,7 +26,7 @@ const factorLabels = {
   accessibility: 'Road / access',
 }
 
-const factorMaxScores = {
+const _factorMaxScores = {
   severity: 30,
   people_at_risk: 25,
   urgency: 20,
@@ -45,23 +54,6 @@ const resourceIcons = {
   'Shelter Support Team': '⌂',
 }
 
-const demoCoordinateOffsets = [
-  [0.009, -0.011],
-  [-0.008, 0.014],
-  [0.014, 0.009],
-  [-0.013, -0.006],
-  [0.004, 0.018],
-  [-0.016, 0.004],
-]
-
-function createDemoCoordinates(incidentCount) {
-  const [latitudeOffset, longitudeOffset] = demoCoordinateOffsets[incidentCount % demoCoordinateOffsets.length]
-  return {
-    latitude: 28.6139 + latitudeOffset,
-    longitude: 77.209 + longitudeOffset,
-  }
-}
-
 function App() {
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
@@ -69,18 +61,19 @@ function App() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [incidents, setIncidents] = useState([])
-  const [dbResources, setDbResources] = useState([])
   const [selectedIncidentId, setSelectedIncidentId] = useState(null)
   const [imageFile, setImageFile] = useState(null)
-  const [imagePreview, setImagePreview] = useState('')
+  const [visionAnalysis, setVisionAnalysis] = useState(null)
+  const [firestoreError, setFirestoreError] = useState('')
+  const [historyRefreshToken, setHistoryRefreshToken] = useState(0)
+  const [alerts, setAlerts] = useState([])
+  const [activeAlert, setActiveAlert] = useState(null)
+  const [isAlertsOpen, setIsAlertsOpen] = useState(false)
 
   useEffect(() => {
     async function loadInitialData() {
       try {
-        const [incidentsRes, resourcesRes] = await Promise.all([
-          fetch(INCIDENTS_API_URL),
-          fetch(RESOURCES_API_URL),
-        ])
+        const incidentsRes = await fetch(INCIDENTS_API_URL)
         if (incidentsRes.ok) {
           const incidentsData = await incidentsRes.json()
           if (Array.isArray(incidentsData.incidents)) {
@@ -88,12 +81,6 @@ function App() {
             if (incidentsData.incidents.length > 0) {
               setSelectedIncidentId(incidentsData.incidents[0].id)
             }
-          }
-        }
-        if (resourcesRes.ok) {
-          const resourcesData = await resourcesRes.json()
-          if (Array.isArray(resourcesData.resources)) {
-            setDbResources(resourcesData.resources)
           }
         }
       } catch (loadError) {
@@ -105,6 +92,7 @@ function App() {
   }, [])
 
   const criticalIncidentCount = incidents.filter((incident) => incident.severity === 'Critical').length
+  const unreadAlertCount = alerts.filter((alert) => !alert.read).length
   const dashboardStats = [
     { label: 'Critical Incidents', value: String(criticalIncidentCount).padStart(2, '0'), tone: 'critical', source: 'SQLite database' },
     { label: 'People at Risk', value: '127', tone: 'warning', source: 'Demo data' },
@@ -112,34 +100,11 @@ function App() {
     { label: 'Shelters', value: '06', tone: 'safe', source: 'Demo data' },
   ]
 
-  function handleImageChange(event) {
-    const selectedFile = event.target.files?.[0]
-    if (!selectedFile) {
-      setImageFile(null)
-      setImagePreview('')
-      return
-    }
-
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type)) {
-      setError('Choose a JPG, PNG, or WEBP image.')
-      event.target.value = ''
-      return
-    }
-    if (selectedFile.size > MAX_IMAGE_SIZE_BYTES) {
-      setError('Image must be 5 MB or smaller.')
-      event.target.value = ''
-      return
-    }
-
-    setError('')
-    setImageFile(selectedFile)
-    setImagePreview(URL.createObjectURL(selectedFile))
-  }
-
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     setAnalysis(null)
+    setFirestoreError('')
 
     if (!location.trim() || !description.trim()) {
       setError('Please provide both the location and emergency description.')
@@ -173,12 +138,12 @@ function App() {
         throw new Error(errorMsg)
       }
 
-      const fallbackCoordinates = createDemoCoordinates(incidents.length)
       const incident = {
         id: data.incident_id || data.id || globalThis.crypto?.randomUUID?.() || `${Date.now()}-${incidents.length}`,
         location: data.location,
-        latitude: data.latitude ?? fallbackCoordinates.latitude,
-        longitude: data.longitude ?? fallbackCoordinates.longitude,
+        latitude: data.latitude,
+        longitude: data.longitude,
+        coordinates_available: data.coordinates_available,
         disaster: data.disaster,
         crisis_score: data.crisis_score,
         severity: data.severity,
@@ -187,12 +152,33 @@ function App() {
         recommendation: data.recommendation,
         analysis: data.analysis,
         recommended_resources: data.recommended_resources,
+        resource_recommendation: data.resource_recommendation,
+        weather: data.weather,
+        emergency_alert: data.emergency_alert,
         image_analysis: data.image_analysis,
+        ai_analysis: data.ai_analysis,
+        description: data.description || description.trim(),
+        status: data.status || 'active',
+        created_at: data.created_at,
+      }
+
+      try {
+        await saveEmergencyReport(incident)
+        setHistoryRefreshToken((currentToken) => currentToken + 1)
+      } catch (firestoreSaveError) {
+        console.error('Unable to save report to Firestore:', firestoreSaveError)
+        setFirestoreError(firestoreSaveError.message || 'The emergency report could not be saved to Firestore.')
       }
 
       setAnalysis(data)
       setIncidents((currentIncidents) => [incident, ...currentIncidents.filter((i) => i.id !== incident.id)])
       setSelectedIncidentId(incident.id)
+
+      if (data.emergency_alert) {
+        const alert = { ...data.emergency_alert, read: false }
+        setAlerts((currentAlerts) => [alert, ...currentAlerts.filter((item) => item.alert_id !== alert.alert_id)])
+        if (alert.severity === 'CRITICAL') setActiveAlert(alert)
+      }
     } catch (requestError) {
       const message = requestError instanceof TypeError
         ? 'Unable to reach the CrisisMind API. Confirm the backend is running on port 8000.'
@@ -203,8 +189,20 @@ function App() {
     }
   }
 
+  function handleDismissAlert(alertId) {
+    setAlerts((currentAlerts) => currentAlerts.map((alert) => (
+      String(alert.alert_id || alert.id) === String(alertId) ? { ...alert, read: true } : alert
+    )))
+    setActiveAlert((currentAlert) => (
+      String(currentAlert?.alert_id || currentAlert?.id) === String(alertId) ? null : currentAlert
+    ))
+    dismissFirestoreAlert(alertId).catch((dismissError) => {
+      console.warn('Unable to mark Firestore alert as acknowledged:', dismissError)
+    })
+  }
+
   return (
-    <main className="app-shell">
+    <main className={`app-shell ${activeAlert?.severity === 'CRITICAL' ? 'emergency-mode' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">✦</span>
@@ -213,8 +211,13 @@ function App() {
             <p className="brand-tagline">AI-Powered Emergency Intelligence</p>
           </div>
         </div>
-        <div className="system-status"><span aria-hidden="true" /> SYSTEM ONLINE</div>
+        <div className="system-actions">
+          <div className="system-status"><span aria-hidden="true" /> SYSTEM ONLINE</div>
+          <AlertBadge unreadCount={unreadAlertCount} onOpen={() => setIsAlertsOpen(true)} />
+        </div>
       </header>
+
+      <AlertModal alert={activeAlert} onDismiss={handleDismissAlert} />
 
       <section className="intro" aria-labelledby="dashboard-title">
         <p className="eyebrow">URBAN FLOOD RESPONSE · DEMO DASHBOARD</p>
@@ -261,19 +264,10 @@ function App() {
             rows="6"
           />
 
-          <label htmlFor="flood-image">Flood Image (Optional)</label>
-          <input
-            id="flood-image"
-            name="flood-image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleImageChange}
-            aria-describedby="image-help"
-          />
-          <p className="image-help" id="image-help">JPG, PNG, or WEBP · maximum 5 MB · prototype analysis only</p>
-          {imagePreview && <img className="image-preview" src={imagePreview} alt="Selected flood image preview" />}
+          <ImageUpload onFileChange={setImageFile} onVisionAnalysis={setVisionAnalysis} />
 
           {error && <p className="message error" role="alert">{error}</p>}
+          {firestoreError && <p className="message error" role="alert">{firestoreError}</p>}
           <button type="submit" disabled={isLoading}>
             {isLoading ? 'ANALYZING EMERGENCY…' : 'ANALYZE EMERGENCY'}
             <span aria-hidden="true">→</span>
@@ -295,6 +289,8 @@ function App() {
 
           {isLoading && <div className="empty-state"><span className="loader" aria-hidden="true" /><p>Analyzing report details…</p></div>}
 
+          {!analysis && visionAnalysis && <VisionAnalysisCard analysis={visionAnalysis} />}
+
           {analysis && (
             <div className="analysis-result">
               <div className={`score-panel ${analysis.severity.toLowerCase()}`}>
@@ -307,6 +303,10 @@ function App() {
                 <div><dt>Disaster</dt><dd>{analysis.disaster}</dd></div>
                 <div><dt>Severity</dt><dd>{analysis.severity}</dd></div>
               </dl>
+              <AIAnalysisCard intelligence={analysis.ai_analysis} />
+              <VisionAnalysisCard analysis={visionAnalysis} />
+              <WeatherWidget weather={analysis.weather} />
+              <ResourceRecommendationCard recommendation={analysis.resource_recommendation} riskLevel={analysis.risk_level} isEmergency={activeAlert?.severity === 'CRITICAL'} />
               <div className="detail-section nlp-analysis">
                 <div className="nlp-heading">
                   <h3>AI / NLP Incident Analysis</h3>
@@ -391,22 +391,21 @@ function App() {
       />
 
       <section className="incident-workspace">
-        <CrisisMap
+        <MapView
           incidents={incidents}
-          resources={analysis?.recommended_resources?.length ? analysis.recommended_resources : dbResources}
           selectedIncidentId={selectedIncidentId}
           onSelectIncident={setSelectedIncidentId}
         />
 
         <section className="incident-list-card" aria-labelledby="incidents-title">
           <div className="section-heading">
-            <p className="eyebrow">FRONTEND STATE</p>
+            <p className="eyebrow">LIVE REPORT DATA</p>
             <h2 id="incidents-title">Active Incidents</h2>
-            <p>Simulated incidents created from submitted reports.</p>
+            <p>Submitted reports with geocoded locations.</p>
           </div>
 
           {incidents.length === 0 ? (
-            <p className="incident-list-empty">No incidents yet. Submitted reports appear here as simulated map markers.</p>
+            <p className="incident-list-empty">No incidents yet. Geocoded reports will appear here and on the live map.</p>
           ) : (
             <div className="incident-list">
               {incidents.map((incident) => (
@@ -430,6 +429,16 @@ function App() {
           )}
         </section>
       </section>
+
+      <IncidentHistory refreshToken={historyRefreshToken} />
+      {isAlertsOpen && (
+        <AlertsPage
+          alerts={alerts}
+          refreshToken={historyRefreshToken}
+          onDismiss={handleDismissAlert}
+          onClose={() => setIsAlertsOpen(false)}
+        />
+      )}
     </main>
   )
 }

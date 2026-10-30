@@ -5,22 +5,22 @@ can return the same EmergencyAnalysis structure without changing the API or the
 priority scoring engine.
 """
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 import re
 
 
 @dataclass
 class EmergencyAnalysis:
-    disaster_type: str
-    people_at_risk: int | None
-    people_at_risk_estimated: bool
-    people_at_risk_unit: str | None
-    vulnerable_people: list[str]
-    urgency: str
-    severity: str
-    road_status: str
-    water_condition: str
-    key_risk_indicators: list[str]
+    disaster_type: str = "Flood"
+    people_at_risk: int | None = None
+    people_at_risk_estimated: bool = False
+    people_at_risk_unit: str | None = None
+    vulnerable_people: list[str] = field(default_factory=list)
+    urgency: str = "Low"
+    severity: str = "Low"
+    road_status: str = "Not reported"
+    water_condition: str = "Not reported"
+    key_risk_indicators: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
