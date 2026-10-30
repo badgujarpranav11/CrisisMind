@@ -100,3 +100,72 @@ export async function simulateScenario(scenarioPayload) {
   return response.json()
 }
 
+export async function fetchClusters(status = '') {
+  const params = new URLSearchParams()
+  if (status && status !== 'all') params.append('status', status)
+  const url = `${API_BASE}/clusters${params.toString() ? `?${params.toString()}` : ''}`
+  const response = await fetch(url, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    throw new Error('Failed to load incident clusters.')
+  }
+  return response.json()
+}
+
+export async function fetchClusterDetails(clusterId) {
+  const response = await fetch(`${API_BASE}/clusters/${clusterId}`, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    throw new Error(`Failed to load details for Cluster #${clusterId}.`)
+  }
+  return response.json()
+}
+
+export async function confirmClusterMember(clusterId, incidentId, notes = '') {
+  const response = await fetch(`${API_BASE}/clusters/${clusterId}/confirm/${incidentId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ notes }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to confirm cluster member.')
+  }
+  return response.json()
+}
+
+export async function unlinkClusterMember(clusterId, incidentId, notes = '') {
+  const response = await fetch(`${API_BASE}/clusters/${clusterId}/unlink/${incidentId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ notes }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to unlink cluster member.')
+  }
+  return response.json()
+}
+
+export async function fetchDuplicateCandidates(incidentId, radiusMeters = 500, timeWindowMins = 30) {
+  const params = new URLSearchParams({
+    radius_meters: radiusMeters,
+    time_window_mins: timeWindowMins,
+  })
+  const response = await fetch(`${API_BASE}/clusters/candidates/${incidentId}?${params.toString()}`, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    throw new Error(`Failed to fetch duplicate candidates for Incident #${incidentId}.`)
+  }
+  return response.json()
+}
+

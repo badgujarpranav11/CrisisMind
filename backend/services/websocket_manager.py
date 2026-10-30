@@ -165,3 +165,29 @@ def publish_incident_status_updated(
 def publish_simulation_executed(simulation_data: dict[str, Any]) -> dict[str, Any]:
     """Publish a SIMULATION_EXECUTED event when a scenario is projected."""
     return websocket_manager.broadcast_sync("SIMULATION_EXECUTED", simulation_data)
+
+
+def publish_cluster_created(cluster: dict[str, Any]) -> dict[str, Any]:
+    """Publish a CLUSTER_CREATED event when an incident cluster is formed."""
+    return websocket_manager.broadcast_sync("CLUSTER_CREATED", cluster)
+
+
+def publish_cluster_updated(cluster: dict[str, Any]) -> dict[str, Any]:
+    """Publish a CLUSTER_UPDATED event when cluster reports or metrics change."""
+    return websocket_manager.broadcast_sync("CLUSTER_UPDATED", cluster)
+
+
+def publish_cluster_member_confirmed(cluster_id: int, incident_id: int, reviewer: str) -> dict[str, Any]:
+    """Publish event when a suspected duplicate is confirmed by a responder."""
+    return websocket_manager.broadcast_sync(
+        "CLUSTER_MEMBER_CONFIRMED",
+        {"cluster_id": cluster_id, "incident_id": incident_id, "reviewer": reviewer},
+    )
+
+
+def publish_cluster_member_unlinked(cluster_id: int, incident_id: int, reviewer: str) -> dict[str, Any]:
+    """Publish event when an incorrect match is unlinked back to an individual incident."""
+    return websocket_manager.broadcast_sync(
+        "CLUSTER_MEMBER_UNLINKED",
+        {"cluster_id": cluster_id, "incident_id": incident_id, "reviewer": reviewer},
+    )

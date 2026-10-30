@@ -30,6 +30,18 @@ function createIncidentIcon(score, isActive) {
   })
 }
 
+function createClusterIcon(cluster, isActive) {
+  const count = cluster.report_count || (cluster.incidents ? cluster.incidents.length : 1)
+  const score = cluster.crisis_score || 50
+  return divIcon({
+    className: 'live-map-cluster-marker-wrapper',
+    html: `<span class="live-map-marker live-map-marker--cluster${isActive ? ' live-map-marker--active' : ''}" style="--marker-color: ${markerColor(Number(score) || 0)}; background-color: ${markerColor(Number(score) || 0)};"><span class="cluster-marker-num">${count}</span></span>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 36],
+    popupAnchor: [0, -32],
+  })
+}
+
 function MapViewport({ incident }) {
   const map = useMap()
 
@@ -54,15 +66,39 @@ function formatTimestamp(timestamp) {
     : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
-function MapView({ incidents, selectedIncidentId, activeIncidentId, onSelectIncident }) {
+function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentId, onSelectIncident }) {
   const currentActiveId = selectedIncidentId !== undefined ? selectedIncidentId : activeIncidentId
   const mapRef = useRef(null)
   const canvasRef = useRef(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [viewMode, setViewMode] = useState('individual') // 'individual' | 'clusters'
+
   const mappableIncidents = useMemo(
     () => incidents.filter(isMappableIncident),
     [incidents],
   )
+
+  const mappableClusters = useMemo(() => {
+    return clusters.filter((c) => {
+      if (Number.isFinite(Number(c.primary_latitude)) && Number.isFinite(Number(c.primary_longitude))) {
+        return true
+      }
+      const firstMember = (c.incidents || []).find(isMappableIncident)
+      return Boolean(firstMember)
+    }).map((c) => {
+      let lat = Number(c.primary_latitude)
+      let lon = Number(c.primary_longitude)
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        const first = (c.incidents || []).find(isMappableIncident)
+        if (first) {
+          lat = Number(first.latitude)
+          lon = Number(first.longitude)
+        }
+      }
+      return { ...c, latitude: lat, longitude: lon }
+    })
+  }, [clusters])
+
   const selectedIncident = incidents.find((incident) => String(incident.id) === String(currentActiveId))
 
   useEffect(() => {
@@ -92,6 +128,22 @@ function MapView({ incidents, selectedIncidentId, activeIncidentId, onSelectInci
         <div>
           <p className="eyebrow">LIVE EMERGENCY LOCATIONS</p>
           <h2 id="live-map-title">Live Crisis Map</h2>
+          <div className="map-view-toggle">
+            <button
+              type="button"
+              className={viewMode === 'individual' ? 'active' : ''}
+              onClick={() => setViewMode('individual')}
+            >
+              All Reports ({mappableIncidents.length})
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'clusters' ? 'active' : ''}
+              onClick={() => setViewMode('clusters')}
+            >
+              Incident Clusters ({mappableClusters.length})
+            </button>
+          </div>
         </div>
         <p>Map centers automatically on each geocoded report.</p>
       </div>
@@ -109,7 +161,9 @@ function MapView({ incidents, selectedIncidentId, activeIncidentId, onSelectInci
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <MapViewport incident={selectedIncident} />
-          {mappableIncidents.map((incident) => (
+
+          {/* Individual Report Markers */}
+          {viewMode === 'individual' && mappableIncidents.map((incident) => (
             <Marker
               key={incident.id}
               position={[Number(incident.latitude), Number(incident.longitude)]}
@@ -124,10 +178,53 @@ function MapView({ incidents, selectedIncidentId, activeIncidentId, onSelectInci
                   <h3>{incident.location}</h3>
                   <p><b>Crisis score:</b> {incident.crisis_score ?? 0}/100</p>
                   <p><b>Reported:</b> {formatTimestamp(incident.created_at || incident.timestamp)}</p>
+                  {incident.cluster_id && (
+                    <p style={{ marginTop: '0.4rem', fontSize: '0.75rem', color: '#38bdf8' }}>
+                      🔗 Linked to Cluster #{incident.cluster_id}
+                    </p>
+                  )}
                 </article>
               </Popup>
             </Marker>
           ))}
+
+          {/* Clustered Incident Markers */}
+          {viewMode === 'clusters' && mappableClusters.map((cluster) => {
+            const hasActive = (cluster.incidents || []).some((inc) => String(inc.id) === String(selectedIncidentId))
+            return (
+              <Marker
+                key={cluster.id}
+                position={[Number(cluster.latitude), Number(cluster.longitude)]}
+                icon={createClusterIcon(cluster, hasActive)}
+              >
+                <Popup>
+                  <article className="live-map-popup">
+                    <span className="live-map-popup__severity" style={{ backgroundColor: markerColor(Number(cluster.crisis_score) || 0) }}>
+                      {cluster.severity || 'Moderate'} ({cluster.report_count || 1} Reports)
+                    </span>
+                    <h3>{cluster.title}</h3>
+                    <p><b>Cluster Code:</b> {cluster.cluster_code}</p>
+                    <p><b>Max Priority:</b> {cluster.crisis_score ?? 0}/100</p>
+                    <div style={{ marginTop: '0.6rem', borderTop: '1px solid #cbd5e1', paddingTop: '0.4rem' }}>
+                      <p style={{ margin: '0 0 0.3rem', fontWeight: 700, fontSize: '0.78rem' }}>Member Reports:</p>
+                      {(cluster.incidents || []).map((m) => (
+                        <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
+                          <span style={{ fontSize: '0.74rem' }}>#{m.id} {m.location}</span>
+                          <button
+                            type="button"
+                            style={{ fontSize: '0.7rem', padding: '0.1rem 0.35rem', cursor: 'pointer', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '3px' }}
+                            onClick={() => onSelectIncident?.(m.id)}
+                          >
+                            Inspect
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+                </Popup>
+              </Marker>
+            )
+          })}
         </MapContainer>
 
         <button

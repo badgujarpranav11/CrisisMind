@@ -67,6 +67,46 @@ def init_db() -> None:
             cursor.execute("ALTER TABLE incidents ADD COLUMN status TEXT NOT NULL DEFAULT 'reported'")
         if "tracking_token" not in incident_columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN tracking_token TEXT NOT NULL DEFAULT ''")
+        if "cluster_id" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN cluster_id INTEGER DEFAULT NULL")
+        if "cluster_status" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN cluster_status TEXT NOT NULL DEFAULT 'unassigned'")
+        if "cluster_match_confidence" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN cluster_match_confidence REAL NOT NULL DEFAULT 0.0")
+
+        # Incident Clusters table for spatiotemporal grouping
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS clusters (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                cluster_code TEXT UNIQUE NOT NULL,
+                title TEXT NOT NULL,
+                disaster TEXT NOT NULL,
+                primary_latitude REAL,
+                primary_longitude REAL,
+                status TEXT NOT NULL DEFAULT 'open',
+                severity TEXT NOT NULL DEFAULT 'Moderate',
+                crisis_score INTEGER NOT NULL DEFAULT 0,
+                report_count INTEGER NOT NULL DEFAULT 1,
+                confirmed_by TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+
+        # Cluster audit and human review history table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS cluster_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                cluster_id INTEGER NOT NULL,
+                incident_id INTEGER NOT NULL,
+                action TEXT NOT NULL,
+                reviewer TEXT NOT NULL,
+                notes TEXT,
+                timestamp TEXT NOT NULL,
+                FOREIGN KEY(cluster_id) REFERENCES clusters(id),
+                FOREIGN KEY(incident_id) REFERENCES incidents(id)
+            )
+        """)
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS resources (
@@ -236,6 +276,10 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
     row_keys = row.keys()
     status = row["status"] if "status" in row_keys else "reported"
     tracking_token = row["tracking_token"] if "tracking_token" in row_keys else ""
+    cluster_id = row["cluster_id"] if "cluster_id" in row_keys else None
+    cluster_status = row["cluster_status"] if "cluster_status" in row_keys else "unassigned"
+    cluster_match_confidence = row["cluster_match_confidence"] if "cluster_match_confidence" in row_keys else 0.0
+
     return {
         "id": row["id"],
         "incident_id": row["id"],
@@ -258,6 +302,9 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
         "ai_analysis": json.loads(row["ai_analysis"]),
         "status": status,
         "tracking_token": tracking_token,
+        "cluster_id": cluster_id,
+        "cluster_status": cluster_status,
+        "cluster_match_confidence": float(cluster_match_confidence),
         "created_at": row["created_at"],
     }
 
@@ -413,4 +460,360 @@ def create_user(username: str, password: str, role: str = "responder", full_name
         "role": role,
         "full_name": full_name.strip(),
         "created_at": created_at,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Spatiotemporal Clustering & Duplicate Detection Database Operations
+# ---------------------------------------------------------------------------
+
+SEVERITY_WEIGHTS = {"Critical": 4, "High": 3, "Moderate": 2, "Low": 1}
+
+
+def get_higher_severity(s1: str, s2: str) -> str:
+    """Return the more severe of two priority tiers."""
+    norm1 = str(s1 or "Moderate").title()
+    norm2 = str(s2 or "Moderate").title()
+    return norm1 if SEVERITY_WEIGHTS.get(norm1, 2) >= SEVERITY_WEIGHTS.get(norm2, 2) else norm2
+
+
+def create_cluster(
+    title: str,
+    disaster: str,
+    primary_latitude: float | None = None,
+    primary_longitude: float | None = None,
+    severity: str = "Moderate",
+    crisis_score: int = 50,
+    confirmed_by: str | None = None,
+) -> dict[str, Any]:
+    """Create a new incident cluster record."""
+    cluster_code = f"CL-{secrets.token_hex(4).upper()}"
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO clusters (
+                cluster_code, title, disaster, primary_latitude, primary_longitude,
+                status, severity, crisis_score, report_count, confirmed_by, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, 'open', ?, ?, 1, ?, ?, ?)
+            """,
+            (
+                cluster_code,
+                title,
+                disaster,
+                primary_latitude,
+                primary_longitude,
+                severity,
+                crisis_score,
+                confirmed_by,
+                now,
+                now,
+            ),
+        )
+        cluster_id = cursor.lastrowid
+        conn.commit()
+
+    cluster = get_cluster_by_id(cluster_id)
+    return cluster or {}
+
+
+def get_incidents_by_cluster_id(cluster_id: int) -> list[dict[str, Any]]:
+    """Retrieve all emergency reports associated with an incident cluster."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM incidents WHERE cluster_id = ? ORDER BY created_at DESC", (cluster_id,))
+        rows = cursor.fetchall()
+    return [_row_to_incident(r) for r in rows]
+
+
+def get_cluster_review_history(cluster_id: int) -> list[dict[str, Any]]:
+    """Retrieve the audit log of responder match reviews for a cluster."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM cluster_reviews WHERE cluster_id = ? ORDER BY timestamp DESC",
+            (cluster_id,),
+        )
+        rows = cursor.fetchall()
+    return [
+        {
+            "id": r["id"],
+            "cluster_id": r["cluster_id"],
+            "incident_id": r["incident_id"],
+            "action": r["action"],
+            "reviewer": r["reviewer"],
+            "notes": r["notes"],
+            "timestamp": r["timestamp"],
+        }
+        for r in rows
+    ]
+
+
+def get_cluster_by_id(cluster_id: int) -> dict[str, Any] | None:
+    """Retrieve single cluster with members and review history."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM clusters WHERE id = ?", (cluster_id,))
+        row = cursor.fetchone()
+
+    if not row:
+        return None
+
+    incidents = get_incidents_by_cluster_id(cluster_id)
+    reviews = get_cluster_review_history(cluster_id)
+
+    return {
+        "id": row["id"],
+        "cluster_code": row["cluster_code"],
+        "title": row["title"],
+        "disaster": row["disaster"],
+        "primary_latitude": row["primary_latitude"],
+        "primary_longitude": row["primary_longitude"],
+        "status": row["status"],
+        "severity": row["severity"],
+        "crisis_score": row["crisis_score"],
+        "report_count": row["report_count"],
+        "confirmed_by": row["confirmed_by"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+        "incidents": incidents,
+        "reviews": reviews,
+    }
+
+
+def get_all_clusters(status_filter: str | None = None) -> list[dict[str, Any]]:
+    """List all clusters with member count and priority ordering."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        query = "SELECT * FROM clusters WHERE 1=1"
+        params: list[Any] = []
+        if status_filter and status_filter.lower() != "all":
+            query += " AND status = ?"
+            params.append(status_filter.lower())
+        query += " ORDER BY crisis_score DESC, updated_at DESC"
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+
+    clusters = []
+    for row in rows:
+        cluster_id = row["id"]
+        incidents = get_incidents_by_cluster_id(cluster_id)
+        clusters.append({
+            "id": row["id"],
+            "cluster_code": row["cluster_code"],
+            "title": row["title"],
+            "disaster": row["disaster"],
+            "primary_latitude": row["primary_latitude"],
+            "primary_longitude": row["primary_longitude"],
+            "status": row["status"],
+            "severity": row["severity"],
+            "crisis_score": row["crisis_score"],
+            "report_count": row["report_count"],
+            "confirmed_by": row["confirmed_by"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+            "incidents": incidents,
+        })
+    return clusters
+
+
+def attach_incident_to_cluster(
+    incident_id: int,
+    cluster_id: int,
+    match_confidence: float = 0.0,
+    cluster_status: str = "suggested",
+    reviewer: str = "system",
+    notes: str | None = None,
+) -> dict[str, Any] | None:
+    """Link an incident report to a cluster and update cluster metrics."""
+    now = datetime.now(timezone.utc).isoformat()
+    incident = get_incident_by_id(incident_id)
+    if not incident:
+        return None
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE incidents
+            SET cluster_id = ?, cluster_status = ?, cluster_match_confidence = ?
+            WHERE id = ?
+            """,
+            (cluster_id, cluster_status, match_confidence, incident_id),
+        )
+
+        cursor.execute(
+            """
+            INSERT INTO cluster_reviews (cluster_id, incident_id, action, reviewer, notes, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (cluster_id, incident_id, cluster_status, reviewer, notes or "", now),
+        )
+
+        # Recalculate member count and maximum score from active reports
+        cursor.execute(
+            """
+            SELECT COUNT(*), MAX(crisis_score)
+            FROM incidents
+            WHERE cluster_id = ? AND cluster_status != 'rejected'
+            """,
+            (cluster_id,),
+        )
+        count_row = cursor.fetchone()
+        new_count = count_row[0] if count_row else 1
+        max_score = count_row[1] if count_row and count_row[1] is not None else incident["crisis_score"]
+
+        # Recalculate highest severity
+        cursor.execute(
+            "SELECT severity FROM incidents WHERE cluster_id = ? AND cluster_status != 'rejected'",
+            (cluster_id,),
+        )
+        all_sevs = [r[0] for r in cursor.fetchall()]
+        top_sev = incident.get("severity", "Moderate")
+        for s in all_sevs:
+            top_sev = get_higher_severity(top_sev, s)
+
+        cursor.execute(
+            """
+            UPDATE clusters
+            SET report_count = ?, crisis_score = ?, severity = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (new_count, max_score, top_sev, now, cluster_id),
+        )
+        conn.commit()
+
+    return get_cluster_by_id(cluster_id)
+
+
+def confirm_cluster_member(
+    cluster_id: int,
+    incident_id: int,
+    reviewer: str = "responder",
+    notes: str | None = None,
+) -> dict[str, Any] | None:
+    """Confirm a suspected duplicate report belongs to this cluster."""
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE incidents SET cluster_status = 'confirmed' WHERE id = ? AND cluster_id = ?",
+            (incident_id, cluster_id),
+        )
+        cursor.execute(
+            """
+            INSERT INTO cluster_reviews (cluster_id, incident_id, action, reviewer, notes, timestamp)
+            VALUES (?, ?, 'confirmed', ?, ?, ?)
+            """,
+            (cluster_id, incident_id, reviewer, notes or "Confirmed by responder review", now),
+        )
+        cursor.execute(
+            "UPDATE clusters SET confirmed_by = ?, updated_at = ? WHERE id = ?",
+            (reviewer, now, cluster_id),
+        )
+        conn.commit()
+
+    return get_cluster_by_id(cluster_id)
+
+
+def unlink_cluster_member(
+    cluster_id: int,
+    incident_id: int,
+    reviewer: str = "responder",
+    notes: str | None = None,
+) -> dict[str, Any] | None:
+    """Unlink an incorrect duplicate report back into an individual incident."""
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE incidents SET cluster_id = NULL, cluster_status = 'rejected', cluster_match_confidence = 0.0 WHERE id = ?",
+            (incident_id,),
+        )
+        cursor.execute(
+            """
+            INSERT INTO cluster_reviews (cluster_id, incident_id, action, reviewer, notes, timestamp)
+            VALUES (?, ?, 'unlinked', ?, ?, ?)
+            """,
+            (cluster_id, incident_id, reviewer, notes or "Unlinked by responder review", now),
+        )
+
+        cursor.execute(
+            "SELECT COUNT(*), MAX(crisis_score) FROM incidents WHERE cluster_id = ? AND cluster_status != 'rejected'",
+            (cluster_id,),
+        )
+        count_row = cursor.fetchone()
+        new_count = count_row[0] if count_row else 0
+        max_score = count_row[1] if count_row and count_row[1] is not None else 0
+
+        cursor.execute(
+            "UPDATE clusters SET report_count = ?, crisis_score = ?, updated_at = ? WHERE id = ?",
+            (new_count, max_score, now, cluster_id),
+        )
+        conn.commit()
+
+    return get_cluster_by_id(cluster_id)
+
+
+def auto_cluster_incident(incident: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate duplicate candidate against existing clusters or create a new cluster."""
+    from services.clustering_service import evaluate_duplicate_candidate
+
+    incident_id = incident.get("id") or incident.get("incident_id")
+    all_clusters = get_all_clusters(status_filter="open")
+
+    best_match_cluster = None
+    best_confidence = 0.0
+    best_evaluation = None
+
+    for cluster in all_clusters:
+        member_incidents = cluster.get("incidents", [])
+        for member in member_incidents:
+            if member["id"] == incident_id:
+                continue
+            eval_res = evaluate_duplicate_candidate(incident, member)
+            if eval_res["is_duplicate_candidate"] and eval_res["match_confidence"] > best_confidence:
+                best_confidence = eval_res["match_confidence"]
+                best_match_cluster = cluster
+                best_evaluation = eval_res
+
+    if best_match_cluster and best_confidence >= 40.0:
+        notes = f"Auto-matched with {int(best_confidence)}% confidence: {'; '.join(best_evaluation['reasons'][:2])}"
+        updated_cluster = attach_incident_to_cluster(
+            incident_id=incident_id,
+            cluster_id=best_match_cluster["id"],
+            match_confidence=best_confidence,
+            cluster_status="suggested",
+            reviewer="system",
+            notes=notes,
+        )
+        return {
+            "cluster": updated_cluster,
+            "action": "attached_suggested",
+            "evaluation": best_evaluation,
+        }
+
+    # No candidate match found; create a new cluster centered on this incident
+    new_cluster = create_cluster(
+        title=f"{incident.get('disaster', 'Emergency')} at {incident.get('location', 'Incident Location')}",
+        disaster=incident.get("disaster", "Flood"),
+        primary_latitude=incident.get("latitude"),
+        primary_longitude=incident.get("longitude"),
+        severity=incident.get("severity", "Moderate"),
+        crisis_score=incident.get("crisis_score", 50),
+        confirmed_by="system",
+    )
+    attach_incident_to_cluster(
+        incident_id=incident_id,
+        cluster_id=new_cluster["id"],
+        match_confidence=100.0,
+        cluster_status="confirmed",
+        reviewer="system",
+        notes="Primary incident establishing cluster",
+    )
+    return {
+        "cluster": get_cluster_by_id(new_cluster["id"]),
+        "action": "created_new_cluster",
+        "evaluation": None,
     }

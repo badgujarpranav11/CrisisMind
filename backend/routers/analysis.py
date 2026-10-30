@@ -186,6 +186,19 @@ def build_analysis_response(
     }
     saved_incident = save_incident(unpersisted_data)
 
+    # Perform spatiotemporal duplicate clustering and cluster event publishing
+    try:
+        from database import auto_cluster_incident
+        from services.websocket_manager import publish_cluster_created, publish_cluster_updated
+        cluster_info = auto_cluster_incident(saved_incident)
+        if cluster_info and cluster_info.get("cluster"):
+            if cluster_info.get("action") == "created_new_cluster":
+                publish_cluster_created(cluster_info["cluster"])
+            else:
+                publish_cluster_updated(cluster_info["cluster"])
+    except Exception as cluster_err:
+        logger.warning("Auto-clustering execution error: %s", cluster_err)
+
     # Publish real-time event to authorized command center responders
     try:
         from services.websocket_manager import publish_incident_created

@@ -11,8 +11,9 @@ import ResourceRecommendationCard from '../components/ResourceRecommendationCard
 import SimulationPanel from '../components/SimulationPanel.jsx'
 import VisionAnalysisCard from '../components/VisionAnalysisCard.jsx'
 import WeatherWidget from '../components/WeatherWidget.jsx'
+import DuplicateDetectionPanel from '../components/DuplicateDetectionPanel.jsx'
 import { getCurrentUser, logout } from '../services/authService.js'
-import { fetchIncidents, submitEmergencyReport, updateIncidentStatus } from '../services/apiService.js'
+import { fetchClusters, fetchIncidents, submitEmergencyReport, updateIncidentStatus } from '../services/apiService.js'
 import { dismissAlert as dismissFirestoreAlert, saveEmergencyReport } from '../services/firestoreService.js'
 import { useEmergencySocket } from '../hooks/useEmergencySocket.js'
 import './CommandDashboard.css'
@@ -67,6 +68,7 @@ export default function CommandDashboard() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusUpdating, setStatusUpdating] = useState(false)
   const [liveToast, setLiveToast] = useState(null)
+  const [clusters, setClusters] = useState([])
 
   const navigate = useNavigate()
   const user = getCurrentUser()
@@ -76,6 +78,17 @@ export default function CommandDashboard() {
     const timer = setTimeout(() => setLiveToast(null), 6000)
     return () => clearTimeout(timer)
   }, [liveToast])
+
+  const refreshClusters = useCallback(async () => {
+    try {
+      const data = await fetchClusters()
+      if (Array.isArray(data.clusters)) {
+        setClusters(data.clusters)
+      }
+    } catch (err) {
+      console.warn('Unable to load incident clusters:', err)
+    }
+  }, [])
 
   const handleWebSocketEvent = useCallback((event) => {
     if (event.type === 'INCIDENT_CREATED') {
@@ -106,6 +119,7 @@ export default function CommandDashboard() {
       }
 
       setIncidents((prev) => [formatted, ...prev.filter((i) => i.id !== formatted.id)])
+      refreshClusters()
       setLiveToast({
         id: event.event_id,
         type: 'INCIDENT_CREATED',
@@ -121,6 +135,7 @@ export default function CommandDashboard() {
       setAnalysis((prev) =>
         prev && Number(prev.id || prev.incident_id) === Number(incident_id) ? { ...prev, status } : prev
       )
+      refreshClusters()
       setLiveToast({
         id: event.event_id,
         type: 'STATUS_UPDATED',
@@ -128,8 +143,15 @@ export default function CommandDashboard() {
         location: `Status: ${String(status).toUpperCase()}`,
         description: `Operational status revised by responder dispatch.`,
       })
+    } else if (
+      event.type === 'CLUSTER_CREATED' ||
+      event.type === 'CLUSTER_UPDATED' ||
+      event.type === 'CLUSTER_MEMBER_CONFIRMED' ||
+      event.type === 'CLUSTER_MEMBER_UNLINKED'
+    ) {
+      refreshClusters()
     }
-  }, [])
+  }, [refreshClusters])
 
   const handleSnapshotSync = useCallback(async () => {
     try {
@@ -137,10 +159,11 @@ export default function CommandDashboard() {
       if (Array.isArray(incidentsData.incidents)) {
         setIncidents(incidentsData.incidents)
       }
+      refreshClusters()
     } catch (loadError) {
       console.warn('Unable to synchronize incident snapshot:', loadError)
     }
-  }, [])
+  }, [refreshClusters])
 
   const { connectionStatus, reconnect } = useEmergencySocket({
     onEvent: handleWebSocketEvent,
@@ -157,13 +180,14 @@ export default function CommandDashboard() {
             setSelectedIncidentId(incidentsData.incidents[0].id)
           }
         }
+        refreshClusters()
       } catch (loadError) {
         console.warn('Unable to load stored incidents:', loadError)
       }
     }
 
     loadData()
-  }, [historyRefreshToken])
+  }, [historyRefreshToken, refreshClusters])
 
   const filteredIncidents = useMemo(() => {
     return incidents.filter((incident) => {
@@ -601,9 +625,17 @@ export default function CommandDashboard() {
             />
           )}
 
+          {/* Spatiotemporal Duplicate Detection & Incident Clusters */}
+          <DuplicateDetectionPanel
+            clusters={clusters}
+            onSelectIncident={(id) => setSelectedIncidentId(id)}
+            onRefreshClusters={refreshClusters}
+          />
+
           {/* Leaflet Incident Map */}
           <MapView
             incidents={filteredIncidents}
+            clusters={clusters}
             activeIncidentId={selectedIncidentId}
             onSelectIncident={(id) => setSelectedIncidentId(id)}
           />

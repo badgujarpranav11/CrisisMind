@@ -31,17 +31,17 @@ While the core triage scoring and resource recommender are functional, the appli
 | **Live Weather & Geocoding** | OpenWeatherMap + Nominatim coordinates | Functional with coordinates-based weather severity adjustment | **Implemented** |
 | **Resource Recommendation** | Proximity dispatch of nearest emergency units | Euclidean/Haversine dispatch ranker over simulated resources | **Implemented** |
 | **Scenario Simulator** | What-if scenario recalculation | Interactive simulation panel (`/simulate` endpoint) | **Implemented** |
-| **Interactive Map** | Map with clustered incidents and resources | Leaflet map with incident markers and dispatch teams (unclustered) | **Partial** |
+| **Interactive Map** | Map with clustered incidents and resources | Leaflet map with individual markers and interactive cluster view markers | **Implemented** |
 | **Storage & Persistence** | Cloud Firestore primary + PostgreSQL roadmap | SQLite (`crisismind.db`) primary; Firestore optional/fallback | **Implemented** |
 | **Dual Portals (Citizen/Admin)** | Public `/report`, `/` vs Admin `/dashboard` | Separate Landing (`/`), Citizen Portal (`/report`), Login (`/login`), and Protected Command Center (`/dashboard`) with React Router | **Implemented** |
 | **Real-Time WebSockets** | Authenticated event stream for dispatchers | Authenticated FastAPI WebSocket stream (`/ws/incidents`), `useEmergencySocket` React hook with auto-reconnect, deduplication, and live triage radar | **Implemented** |
-| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | GPS auto-capture implemented; SOS framed as upcoming emergency integration | **Partial (Phase 4)** |
-| **Duplicate Clustering** | AI duplicate grouping within 500m & 30m window | Every submission creates a standalone incident record | **Missing (Phase 4)** |
+| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | GPS auto-capture implemented; SOS framed as upcoming emergency integration | **Partial (Phase 5)** |
+| **Duplicate Clustering** | Spatiotemporal grouping within 500m & 30m window | Haversine distance, temporal window, Jaccard keyword overlap, conflict detection, human review controls, and interactive cluster panel | **Implemented** |
 | **Offline PWA** | Service Worker + IndexedDB queue | No Service Worker, no manifest, no offline queue | **Missing (Phase 7)** |
 | **Volunteer Coordination** | Volunteer roster, skills, task assignments | No tables, endpoints, or UI components | **Missing (Phase 6)** |
 | **Multi-Disaster Engine** | Floods, fires, earthquakes, cyclones, landslides | Prompts, resources, and UI hardcoded to flood scenarios | **Partial (Phase 5)** |
 | **Authentication & RBAC** | Responder auth with PBKDF2, signed tokens, role check | Server-side PBKDF2 auth, signed tokens, protected status updates, coordinate fuzzing for public endpoints | **Implemented** |
-| **Automated Testing** | Comprehensive backend/frontend test suite | 39 pytest backend tests passing (auth, portal, websockets, scoring, vision, simulation); oxlint 0 warnings; Vite build passing | **Implemented** |
+| **Automated Testing** | Comprehensive backend/frontend test suite | 49 pytest backend tests passing (auth, portal, websockets, clustering, scoring, vision, simulation); oxlint 0 warnings; Vite build passing | **Implemented** |
 
 ---
 

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
-from routers import analysis, auth, incidents, resources, simulation, websockets
+from routers import analysis, auth, clusters, incidents, resources, simulation, websockets
 from services.websocket_manager import websocket_manager
 
 # Re-export key models and functions for legacy compatibility
@@ -53,6 +53,7 @@ app.include_router(analysis.router)
 app.include_router(incidents.router)
 app.include_router(resources.router)
 app.include_router(simulation.router)
+app.include_router(clusters.router)
 app.include_router(websockets.router)
 
 
