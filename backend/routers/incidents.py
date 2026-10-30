@@ -78,10 +78,22 @@ def change_incident_status(
     if updated is None:
         raise HTTPException(status_code=404, detail=f"Incident #{incident_id} not found.")
 
+    # Broadcast real-time status update to authorized command center responders
+    try:
+        from services.websocket_manager import publish_incident_status_updated
+        publish_incident_status_updated(
+            incident_id=incident_id,
+            status=body.status,
+            updated_by=current_user.get("username", "responder"),
+            full_incident=updated,
+        )
+    except Exception as exc:
+        logger.warning("Failed to broadcast INCIDENT_STATUS_UPDATED event: %s", exc)
+
     return {
         "success": True,
         "incident": updated,
-        "updated_by": current_user.get("sub", "responder"),
+        "updated_by": current_user.get("username", "responder"),
     }
 
 

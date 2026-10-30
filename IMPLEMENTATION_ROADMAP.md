@@ -34,14 +34,14 @@ While the core triage scoring and resource recommender are functional, the appli
 | **Interactive Map** | Map with clustered incidents and resources | Leaflet map with incident markers and dispatch teams (unclustered) | **Partial** |
 | **Storage & Persistence** | Cloud Firestore primary + PostgreSQL roadmap | SQLite (`crisismind.db`) primary; Firestore optional/fallback | **Implemented** |
 | **Dual Portals (Citizen/Admin)** | Public `/report`, `/` vs Admin `/dashboard` | Separate Landing (`/`), Citizen Portal (`/report`), Login (`/login`), and Protected Command Center (`/dashboard`) with React Router | **Implemented** |
-| **Real-Time WebSockets** | Live event stream via Socket.IO | HTTP polling / manual fetch only; no WebSockets | **Missing (Phase 3)** |
-| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | GPS auto-capture implemented; SOS clearly framed as upcoming Phase 3 feature | **Partial (Phase 3)** |
+| **Real-Time WebSockets** | Authenticated event stream for dispatchers | Authenticated FastAPI WebSocket stream (`/ws/incidents`), `useEmergencySocket` React hook with auto-reconnect, deduplication, and live triage radar | **Implemented** |
+| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | GPS auto-capture implemented; SOS framed as upcoming emergency integration | **Partial (Phase 4)** |
 | **Duplicate Clustering** | AI duplicate grouping within 500m & 30m window | Every submission creates a standalone incident record | **Missing (Phase 4)** |
 | **Offline PWA** | Service Worker + IndexedDB queue | No Service Worker, no manifest, no offline queue | **Missing (Phase 7)** |
 | **Volunteer Coordination** | Volunteer roster, skills, task assignments | No tables, endpoints, or UI components | **Missing (Phase 6)** |
 | **Multi-Disaster Engine** | Floods, fires, earthquakes, cyclones, landslides | Prompts, resources, and UI hardcoded to flood scenarios | **Partial (Phase 5)** |
 | **Authentication & RBAC** | Responder auth with PBKDF2, signed tokens, role check | Server-side PBKDF2 auth, signed tokens, protected status updates, coordinate fuzzing for public endpoints | **Implemented** |
-| **Automated Testing** | Comprehensive backend/frontend test suite | 30 pytest backend tests passing (auth, portal, scoring, vision, simulation); oxlint 0 warnings; Vite build passing | **Implemented** |
+| **Automated Testing** | Comprehensive backend/frontend test suite | 39 pytest backend tests passing (auth, portal, websockets, scoring, vision, simulation); oxlint 0 warnings; Vite build passing | **Implemented** |
 
 ---
 

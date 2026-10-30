@@ -119,22 +119,42 @@ def init_db() -> None:
         user_count = cursor.fetchone()[0]
         if user_count == 0:
             from security import hash_password
-            default_password = os.getenv("ADMIN_PASSWORD", "Emergency2026!")
-            pwd_hash, salt = hash_password(default_password)
-            cursor.execute(
-                """
-                INSERT INTO users (username, password_hash, salt, role, full_name, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    "responder@crisismind.org",
-                    pwd_hash,
-                    salt,
-                    "responder",
-                    "NDRF Duty Officer",
-                    datetime.now(timezone.utc).isoformat(),
-                ),
+            is_production = (
+                os.getenv("CRISIS_ENV", "").lower() == "production"
+                or os.getenv("ENVIRONMENT", "").lower() == "production"
             )
+            allow_demo_creds = os.getenv(
+                "ALLOW_DEFAULT_CREDENTIALS",
+                "false" if is_production else "true",
+            ).lower() in ("true", "1", "yes")
+
+            default_password = os.getenv("ADMIN_PASSWORD")
+            if not default_password:
+                if is_production or not allow_demo_creds:
+                    import logging
+                    logging.getLogger("crisismind.security").warning(
+                        "Production environment detected: Default demo responder was NOT seeded with known credentials. "
+                        "Set ADMIN_PASSWORD environment variable with high entropy to provision initial responder."
+                    )
+                else:
+                    default_password = "Emergency2026!"
+
+            if default_password:
+                pwd_hash, salt = hash_password(default_password)
+                cursor.execute(
+                    """
+                    INSERT INTO users (username, password_hash, salt, role, full_name, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        os.getenv("ADMIN_USERNAME", "responder@crisismind.org"),
+                        pwd_hash,
+                        salt,
+                        "responder",
+                        "NDRF Duty Officer",
+                        datetime.now(timezone.utc).isoformat(),
+                    ),
+                )
 
         conn.commit()
 

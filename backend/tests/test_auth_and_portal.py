@@ -123,3 +123,4 @@ def test_responder_invalid_status_rejected():
             current_user=mock_user,
         )
     assert exc.value.status_code == 400
+

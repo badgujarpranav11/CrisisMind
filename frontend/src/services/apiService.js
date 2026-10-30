@@ -99,3 +99,4 @@ export async function simulateScenario(scenarioPayload) {
   }
   return response.json()
 }
+

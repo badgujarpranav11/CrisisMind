@@ -54,3 +54,4 @@ def get_current_profile(current_user: dict = Depends(get_current_user_from_heade
 def logout():
     """Client logout confirmation endpoint."""
     return {"message": "Logged out successfully"}
+

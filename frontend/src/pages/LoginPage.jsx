@@ -4,8 +4,9 @@ import { login } from '../services/authService.js'
 import './LoginPage.css'
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('responder@crisismind.org')
-  const [password, setPassword] = useState('Emergency2026!')
+  const isDevMode = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true'
+  const [username, setUsername] = useState(isDevMode ? 'responder@crisismind.org' : '')
+  const [password, setPassword] = useState(isDevMode ? 'Emergency2026!' : '')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -44,13 +45,15 @@ export default function LoginPage() {
           <p>Sign in to access live triage radar, incident status, and dispatch controls.</p>
         </div>
 
-        <div className="demo-credentials-banner">
-          <span className="demo-badge">DEMO LOGIN</span>
-          <p>
-            <strong>User:</strong> <code>responder@crisismind.org</code><br />
-            <strong>Pass:</strong> <code>Emergency2026!</code>
-          </p>
-        </div>
+        {isDevMode && (
+          <div className="demo-credentials-banner">
+            <span className="demo-badge">DEVELOPMENT DEMO</span>
+            <p>
+              <strong>User:</strong> <code>responder@crisismind.org</code><br />
+              <strong>Pass:</strong> <code>Emergency2026!</code>
+            </p>
+          </div>
+        )}
 
         {error && <div className="alert-message error" role="alert">{error}</div>}
 
@@ -98,3 +101,4 @@ export default function LoginPage() {
     </div>
   )
 }
+

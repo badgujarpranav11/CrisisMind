@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AIAnalysisCard from '../components/AIAnalysisCard.jsx'
 import AlertBadge from '../components/AlertBadge.jsx'
@@ -14,6 +14,7 @@ import WeatherWidget from '../components/WeatherWidget.jsx'
 import { getCurrentUser, logout } from '../services/authService.js'
 import { fetchIncidents, submitEmergencyReport, updateIncidentStatus } from '../services/apiService.js'
 import { dismissAlert as dismissFirestoreAlert, saveEmergencyReport } from '../services/firestoreService.js'
+import { useEmergencySocket } from '../hooks/useEmergencySocket.js'
 import './CommandDashboard.css'
 import '../components/CrisisMap.css'
 
@@ -65,9 +66,86 @@ export default function CommandDashboard() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusUpdating, setStatusUpdating] = useState(false)
+  const [liveToast, setLiveToast] = useState(null)
 
   const navigate = useNavigate()
   const user = getCurrentUser()
+
+  useEffect(() => {
+    if (!liveToast) return
+    const timer = setTimeout(() => setLiveToast(null), 6000)
+    return () => clearTimeout(timer)
+  }, [liveToast])
+
+  const handleWebSocketEvent = useCallback((event) => {
+    if (event.type === 'INCIDENT_CREATED') {
+      const inc = event.data
+      const formatted = {
+        id: inc.incident_id || inc.id,
+        incident_id: inc.incident_id || inc.id,
+        location: inc.location,
+        latitude: inc.latitude,
+        longitude: inc.longitude,
+        coordinates_available: inc.coordinates_available,
+        disaster: inc.disaster,
+        crisis_score: inc.crisis_score,
+        severity: inc.severity,
+        status: inc.status || 'reported',
+        description: inc.description,
+        analysis: inc.analysis || {},
+        factors: inc.factors || {},
+        explanation: inc.explanation || [],
+        recommendation: inc.recommendation,
+        recommended_resources: inc.recommended_resources || [],
+        resource_recommendation: inc.resource_recommendation,
+        resource_summary: inc.resource_summary,
+        weather: inc.weather,
+        ai_analysis: inc.ai_analysis,
+        image_analysis: inc.image_analysis,
+        created_at: inc.created_at,
+      }
+
+      setIncidents((prev) => [formatted, ...prev.filter((i) => i.id !== formatted.id)])
+      setLiveToast({
+        id: event.event_id,
+        type: 'INCIDENT_CREATED',
+        title: `🚨 Live Alert: New ${inc.severity || 'Critical'} Incident`,
+        location: inc.location || 'Unknown location',
+        description: inc.description || 'Emergency assistance requested.',
+      })
+    } else if (event.type === 'INCIDENT_STATUS_UPDATED') {
+      const { incident_id, status } = event.data
+      setIncidents((prev) =>
+        prev.map((inc) => (Number(inc.id) === Number(incident_id) ? { ...inc, status } : inc))
+      )
+      setAnalysis((prev) =>
+        prev && Number(prev.id || prev.incident_id) === Number(incident_id) ? { ...prev, status } : prev
+      )
+      setLiveToast({
+        id: event.event_id,
+        type: 'STATUS_UPDATED',
+        title: `Incident #${incident_id} Status Updated`,
+        location: `Status: ${String(status).toUpperCase()}`,
+        description: `Operational status revised by responder dispatch.`,
+      })
+    }
+  }, [])
+
+  const handleSnapshotSync = useCallback(async () => {
+    try {
+      const incidentsData = await fetchIncidents()
+      if (Array.isArray(incidentsData.incidents)) {
+        setIncidents(incidentsData.incidents)
+      }
+    } catch (loadError) {
+      console.warn('Unable to synchronize incident snapshot:', loadError)
+    }
+  }, [])
+
+  const { connectionStatus, reconnect } = useEmergencySocket({
+    onEvent: handleWebSocketEvent,
+    onSnapshotSync: handleSnapshotSync,
+  })
 
   useEffect(() => {
     async function loadData() {
@@ -227,8 +305,20 @@ export default function CommandDashboard() {
           <Link to="/report" className="link-public-portal">
             Public Citizen Portal ↗
           </Link>
-          <div className="system-status">
-            <span aria-hidden="true" /> LIVE DISPATCH
+          <div className={`ws-status-badge ${connectionStatus.toLowerCase()}`} title={`WebSocket: ${connectionStatus}`}>
+            <span className="ws-dot" aria-hidden="true" />
+            <span>
+              {connectionStatus === 'CONNECTED'
+                ? 'LIVE RADAR ACTIVE'
+                : connectionStatus === 'RECONNECTING'
+                ? 'RECONNECTING…'
+                : connectionStatus}
+            </span>
+            {connectionStatus !== 'CONNECTED' && (
+              <button type="button" onClick={reconnect} className="ws-reconnect-btn" title="Reconnect live stream">
+                ↺
+              </button>
+            )}
           </div>
           <AlertBadge unreadCount={unreadAlertCount} onOpen={() => setIsAlertsOpen(true)} />
 
@@ -244,6 +334,24 @@ export default function CommandDashboard() {
           </div>
         </div>
       </header>
+
+      {liveToast && (
+        <div className="live-toast-banner" role="alert">
+          <span className="toast-icon" aria-hidden="true">📡</span>
+          <div className="toast-body">
+            <strong>{liveToast.title}</strong>
+            <p>{liveToast.location} — {liveToast.description}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLiveToast(null)}
+            className="toast-close"
+            aria-label="Dismiss alert"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <AlertModal alert={activeAlert} onDismiss={handleDismissAlert} />
 

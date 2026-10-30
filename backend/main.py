@@ -1,11 +1,13 @@
 """CrisisMind Backend API - Modular Application Entrypoint."""
 
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
-from routers import analysis, auth, incidents, resources, simulation
+from routers import analysis, auth, incidents, resources, simulation, websockets
+from services.websocket_manager import websocket_manager
 
 # Re-export key models and functions for legacy compatibility
 from routers.analysis import EmergencyReport, build_analysis_response
@@ -14,8 +16,13 @@ from routers.simulation import SimulationRequest
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Ensure database tables and simulated resources are initialized on startup."""
+    """Ensure database tables, default responders, and websocket loop are initialized."""
     init_db()
+    # Register running asyncio loop for thread-safe cross-worker event broadcasting
+    try:
+        websocket_manager.set_loop(asyncio.get_running_loop())
+    except RuntimeError:
+        pass
     yield
 
 
@@ -46,6 +53,7 @@ app.include_router(analysis.router)
 app.include_router(incidents.router)
 app.include_router(resources.router)
 app.include_router(simulation.router)
+app.include_router(websockets.router)
 
 
 @app.get("/")

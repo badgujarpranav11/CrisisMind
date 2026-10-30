@@ -57,6 +57,25 @@ export default function CitizenPortal() {
     )
   }
 
+  // Auto-refresh tracked report status without exposing any private information or sockets
+  useEffect(() => {
+    const token = trackedReport?.tracking_token || submissionResult?.tracking_token
+    if (!token) return
+
+    const interval = setInterval(async () => {
+      try {
+        const data = await trackEmergencyReport(token)
+        if (data.incident) {
+          setTrackedReport(data.incident)
+        }
+      } catch {
+        // Silently preserve current status on transient network glitch
+      }
+    }, 10000)
+
+    return () => clearInterval(interval)
+  }, [trackedReport?.tracking_token, submissionResult?.tracking_token])
+
   async function handleReportSubmit(e) {
     e.preventDefault()
     if (location.trim().length < 2) {
@@ -260,13 +279,27 @@ export default function CitizenPortal() {
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn-new-report"
-                  onClick={() => setSubmissionResult(null)}
-                >
-                  Submit Another Report
-                </button>
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn-new-report"
+                    onClick={() => {
+                      setTrackingIdInput(submissionResult.tracking_token)
+                      setTrackedReport(submissionResult)
+                      setActiveTab('track')
+                    }}
+                  >
+                    Track Status Live →
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-new-report"
+                    style={{ background: 'rgba(255,255,255,0.08)' }}
+                    onClick={() => setSubmissionResult(null)}
+                  >
+                    Submit Another Report
+                  </button>
+                </div>
               </div>
             )}
           </section>
@@ -311,6 +344,10 @@ export default function CitizenPortal() {
                   <div>
                     <span className="tracked-token-pill">{trackedReport.tracking_token}</span>
                     <h3>{trackedReport.location}</h3>
+                    <small style={{ color: '#38bdf8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
+                      Auto-refreshing status
+                    </small>
                   </div>
                   <span className={`status-badge-live ${String(trackedReport.status || 'reported').toLowerCase()}`}>
                     {String(trackedReport.status || 'reported').toUpperCase()}
@@ -346,3 +383,4 @@ export default function CitizenPortal() {
     </div>
   )
 }
+

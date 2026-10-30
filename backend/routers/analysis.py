@@ -184,7 +184,16 @@ def build_analysis_response(
         "longitude": coordinates["longitude"] if coordinates else None,
         "coordinates_available": coordinates is not None,
     }
-    return save_incident(unpersisted_data)
+    saved_incident = save_incident(unpersisted_data)
+
+    # Publish real-time event to authorized command center responders
+    try:
+        from services.websocket_manager import publish_incident_created
+        publish_incident_created(saved_incident)
+    except Exception as exc:
+        logger.warning("Failed to broadcast INCIDENT_CREATED event: %s", exc)
+
+    return saved_incident
 
 
 @router.post("/analyze-report")
