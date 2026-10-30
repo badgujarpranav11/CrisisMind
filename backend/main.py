@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
-from routers import analysis, incidents, resources, simulation
+from routers import analysis, auth, incidents, resources, simulation
 
 # Re-export key models and functions for legacy compatibility
 from routers.analysis import EmergencyReport, build_analysis_response
@@ -41,6 +41,7 @@ app.add_middleware(
 )
 
 # Register modular API routers
+app.include_router(auth.router)
 app.include_router(analysis.router)
 app.include_router(incidents.router)
 app.include_router(resources.router)

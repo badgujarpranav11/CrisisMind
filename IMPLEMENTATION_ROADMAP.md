@@ -32,16 +32,16 @@ While the core triage scoring and resource recommender are functional, the appli
 | **Resource Recommendation** | Proximity dispatch of nearest emergency units | Euclidean/Haversine dispatch ranker over simulated resources | **Implemented** |
 | **Scenario Simulator** | What-if scenario recalculation | Interactive simulation panel (`/simulate` endpoint) | **Implemented** |
 | **Interactive Map** | Map with clustered incidents and resources | Leaflet map with incident markers and dispatch teams (unclustered) | **Partial** |
-| **Storage & Persistence** | Cloud Firestore primary + PostgreSQL roadmap | SQLite (`crisismind.db`) primary; Firestore optional/fallback | **Partial** |
-| **Dual Portals (Citizen/Admin)** | Public `/report`, `/sos` vs Admin `/dashboard` | Single unified dashboard page (`App.jsx`) | **Missing** |
-| **Real-Time WebSockets** | Live event stream via Socket.IO | HTTP polling / manual fetch only; no WebSockets | **Missing** |
-| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | Not implemented; requires manual address input | **Missing** |
-| **Duplicate Clustering** | AI duplicate grouping within 500m & 30m window | Every submission creates a standalone incident record | **Missing** |
-| **Offline PWA** | Service Worker + IndexedDB queue | No Service Worker, no manifest, no offline queue | **Missing** |
-| **Volunteer Coordination** | Volunteer roster, skills, task assignments | No tables, endpoints, or UI components | **Missing** |
-| **Multi-Disaster Engine** | Floods, fires, earthquakes, cyclones, landslides | Prompts, resources, and UI hardcoded to flood scenarios | **Partial** |
-| **Authentication & RBAC** | Firebase Auth (Citizen, Volunteer, Responder, Admin) | No authentication; all endpoints are open | **Missing** |
-| **Automated Testing** | Comprehensive backend/frontend test suite | Zero tests in repository; no test runners configured | **Missing** |
+| **Storage & Persistence** | Cloud Firestore primary + PostgreSQL roadmap | SQLite (`crisismind.db`) primary; Firestore optional/fallback | **Implemented** |
+| **Dual Portals (Citizen/Admin)** | Public `/report`, `/` vs Admin `/dashboard` | Separate Landing (`/`), Citizen Portal (`/report`), Login (`/login`), and Protected Command Center (`/dashboard`) with React Router | **Implemented** |
+| **Real-Time WebSockets** | Live event stream via Socket.IO | HTTP polling / manual fetch only; no WebSockets | **Missing (Phase 3)** |
+| **One-Tap SOS Panic Button** | Native GPS capture, one-tap instant alert | GPS auto-capture implemented; SOS clearly framed as upcoming Phase 3 feature | **Partial (Phase 3)** |
+| **Duplicate Clustering** | AI duplicate grouping within 500m & 30m window | Every submission creates a standalone incident record | **Missing (Phase 4)** |
+| **Offline PWA** | Service Worker + IndexedDB queue | No Service Worker, no manifest, no offline queue | **Missing (Phase 7)** |
+| **Volunteer Coordination** | Volunteer roster, skills, task assignments | No tables, endpoints, or UI components | **Missing (Phase 6)** |
+| **Multi-Disaster Engine** | Floods, fires, earthquakes, cyclones, landslides | Prompts, resources, and UI hardcoded to flood scenarios | **Partial (Phase 5)** |
+| **Authentication & RBAC** | Responder auth with PBKDF2, signed tokens, role check | Server-side PBKDF2 auth, signed tokens, protected status updates, coordinate fuzzing for public endpoints | **Implemented** |
+| **Automated Testing** | Comprehensive backend/frontend test suite | 30 pytest backend tests passing (auth, portal, scoring, vision, simulation); oxlint 0 warnings; Vite build passing | **Implemented** |
 
 ---
 

@@ -1,10 +1,25 @@
-"""Incidents retrieval endpoints with privacy protection."""
+"""Incidents retrieval, tracking, and operational status management."""
 
-from fastapi import APIRouter, Header, HTTPException, Query
-from database import get_all_incidents, get_incident_by_id
-from security import apply_incident_privacy, is_authenticated_responder
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from database import (
+    get_all_incidents,
+    get_incident_by_id,
+    get_incident_by_tracking_token,
+    update_incident_status,
+)
+from security import (
+    apply_incident_privacy,
+    get_current_user_from_header,
+    is_authenticated_responder,
+)
 
 router = APIRouter(tags=["Incidents"])
+
+
+class StatusUpdateRequest(BaseModel):
+    status: str = Field(description="Operational status: reported, responding, resolved, verified, false_alarm")
 
 
 @router.get("/incidents")
@@ -12,13 +27,25 @@ def list_incidents(
     authorization: str | None = Header(default=None),
     x_crisismind_key: str | None = Header(default=None),
     privacy: str | None = Query(default=None),
+    severity: str | None = Query(default=None),
+    status: str | None = Query(default=None),
 ):
-    """Return all stored emergency incidents from SQLite with privacy protections."""
+    """Return stored emergency incidents with optional priority/status filters and privacy safeguards."""
     is_authorized = is_authenticated_responder(authorization, x_crisismind_key)
-    raw_incidents = get_all_incidents()
-    force_mask = (privacy == "masked")
 
-    return {"incidents": [apply_incident_privacy(inc, is_authorized, force_mask=force_mask) for inc in raw_incidents]}
+    clean_severity = severity if isinstance(severity, str) else None
+    clean_status = status if isinstance(status, str) else None
+    clean_privacy = privacy if isinstance(privacy, str) else None
+
+    raw_incidents = get_all_incidents(severity_filter=clean_severity, status_filter=clean_status)
+    force_mask = (clean_privacy == "masked")
+
+    return {
+        "incidents": [
+            apply_incident_privacy(inc, is_authorized, force_mask=force_mask)
+            for inc in raw_incidents
+        ]
+    }
 
 
 @router.get("/incidents/{incident_id}")
@@ -34,3 +61,37 @@ def get_incident(
 
     is_authorized = is_authenticated_responder(authorization, x_crisismind_key)
     return {"incident": apply_incident_privacy(incident, is_authorized)}
+
+
+@router.patch("/incidents/{incident_id}/status")
+def change_incident_status(
+    incident_id: int,
+    body: StatusUpdateRequest,
+    current_user: dict = Depends(get_current_user_from_header),
+):
+    """Update incident operational status. Requires authorized responder session."""
+    try:
+        updated = update_incident_status(incident_id, body.status)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from err
+
+    if updated is None:
+        raise HTTPException(status_code=404, detail=f"Incident #{incident_id} not found.")
+
+    return {
+        "success": True,
+        "incident": updated,
+        "updated_by": current_user.get("sub", "responder"),
+    }
+
+
+@router.get("/citizen/track/{tracking_token}")
+def track_incident_status(tracking_token: str):
+    """Allow a citizen to privately track their own report status by tracking code."""
+    incident = get_incident_by_tracking_token(tracking_token)
+    if incident is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Emergency report not found. Please verify your tracking ID.",
+        )
+    return {"success": True, "incident": incident}

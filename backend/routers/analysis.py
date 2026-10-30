@@ -1,6 +1,7 @@
 """Analysis endpoints for emergency text reports and uploaded images."""
 
 import re
+import secrets
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
@@ -153,12 +154,15 @@ def build_analysis_response(
         explanation,
         get_recommendation(score),
     )
+    tracking_token = f"CM-{secrets.token_hex(6).upper()}"
     unpersisted_data = {
         "success": True,
         "location": clean_location,
         "description": clean_description,
         "disaster": structured_analysis.disaster_type,
         "severity": severity,
+        "status": "reported",
+        "tracking_token": tracking_token,
         "crisis_score": score,
         "risk_level": risk_level,
         "priority_rank": priority_rank,
@@ -242,3 +246,4 @@ async def analyze_uploaded_image(image: UploadFile = File(...)):
 
     mime_type = image.content_type if image.content_type != "application/octet-stream" else "image/jpeg"
     return analyze_image_with_gemini(image_bytes, mime_type) or mock_vision_analysis()
+

@@ -4,21 +4,31 @@ import { isFirebaseConfigured } from '../firebase.js'
 import './IncidentHistory.css'
 
 function formatTimestamp(timestamp) {
-  if (!timestamp) return 'Saving timestamp…'
+  if (!timestamp) return 'Just now'
 
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(timestamp))
+  const date = new Date(timestamp)
+  return Number.isNaN(date.getTime())
+    ? 'Just now'
+    : new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(date)
 }
 
-function IncidentHistory({ refreshToken }) {
+function IncidentHistory({ refreshToken, incidentsList, onSelectIncident }) {
   const [history, setHistory] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let isCurrent = true
+
+    if (Array.isArray(incidentsList)) {
+      setHistory(incidentsList)
+      setIsLoading(false)
+      setError('')
+      return () => { isCurrent = false }
+    }
 
     async function loadHistory() {
       setIsLoading(true)
@@ -29,7 +39,9 @@ function IncidentHistory({ refreshToken }) {
           setError('')
         }
       } catch (loadError) {
-        if (isCurrent) setError(loadError.message || 'Unable to load Firestore incident history.')
+        if (isCurrent && isFirebaseConfigured) {
+          setError(loadError.message || 'Unable to load incident history.')
+        }
       } finally {
         if (isCurrent) setIsLoading(false)
       }
@@ -37,25 +49,34 @@ function IncidentHistory({ refreshToken }) {
 
     loadHistory()
     return () => { isCurrent = false }
-  }, [refreshToken])
+  }, [refreshToken, incidentsList])
 
   return (
     <section className="incident-history-card" aria-labelledby="history-title">
       <div className="section-heading">
-        <p className="eyebrow">{isFirebaseConfigured ? 'FIRESTORE' : 'LOCAL DATABASE'}</p>
+        <p className="eyebrow">{isFirebaseConfigured ? 'FIRESTORE' : 'INCIDENT DATABASE'}</p>
         <h2 id="history-title">Incident History</h2>
-        <p>{isFirebaseConfigured ? 'Emergency reports securely saved to Firestore.' : 'Emergency reports securely saved to SQLite database.'}</p>
+        <p>
+          {isFirebaseConfigured
+            ? 'Emergency reports securely synchronized with Cloud Firestore.'
+            : 'Live emergency incident reports stored in SQLite database.'}
+        </p>
       </div>
 
       {isLoading && <p className="history-empty">Loading incident history…</p>}
       {!isLoading && error && isFirebaseConfigured && <p className="message error">{error}</p>}
-      {!isLoading && (!error || !isFirebaseConfigured) && history.length === 0 && (
-        <p className="history-empty">No incident reports yet.</p>
+      {!isLoading && history.length === 0 && (
+        <p className="history-empty">No emergency incidents found matching current filters.</p>
       )}
-      {!isLoading && !error && history.length > 0 && (
+      {!isLoading && history.length > 0 && (
         <div className="history-list">
           {history.map((incident) => (
-            <article className="history-item" key={incident.id}>
+            <article
+              className="history-item"
+              key={incident.id}
+              onClick={() => onSelectIncident?.(incident.id)}
+              style={{ cursor: onSelectIncident ? 'pointer' : 'default' }}
+            >
               <div className="history-item-top">
                 <strong>{incident.location || 'Unknown location'}</strong>
                 <span className={`severity-chip ${String(incident.severity || 'moderate').toLowerCase()}`}>
@@ -65,8 +86,12 @@ function IncidentHistory({ refreshToken }) {
               <p>{incident.description || 'No description provided.'}</p>
               <div className="history-meta">
                 <span>Score: {incident.crisis_score ?? '—'}/100</span>
-                <span>{incident.status || 'active'}</span>
-                <time dateTime={incident.timestamp || undefined}>{formatTimestamp(incident.timestamp)}</time>
+                <span className={`status-badge status-${String(incident.status || 'reported').toLowerCase()}`}>
+                  {incident.status || 'reported'}
+                </span>
+                <time dateTime={incident.timestamp || incident.created_at || undefined}>
+                  {formatTimestamp(incident.timestamp || incident.created_at)}
+                </time>
               </div>
             </article>
           ))}

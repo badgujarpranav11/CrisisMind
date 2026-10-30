@@ -10,3 +10,4 @@ router = APIRouter(tags=["Resources"])
 def list_resources():
     """Return stored simulated emergency resources from SQLite."""
     return {"resources": get_all_resources()}
+

@@ -120,3 +120,4 @@ def test_priority_ranks():
     assert get_priority_rank(65) == 2
     assert get_priority_rank(40) == 3
     assert get_priority_rank(15) == 4
+

@@ -85,3 +85,4 @@ def simulate_scenario(scenario: SimulationRequest):
         "score_delta": score_delta,
         "severity_transition": f"{incident['severity']} → {sim_severity}",
     }
+

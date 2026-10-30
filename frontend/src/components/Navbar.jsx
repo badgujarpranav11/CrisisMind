@@ -1,0 +1,68 @@
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { getCurrentUser, isAuthenticated, logout } from '../services/authService.js'
+import './Navbar.css'
+
+export default function Navbar() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const authenticated = isAuthenticated()
+  const user = getCurrentUser()
+
+  function handleLogout() {
+    logout()
+    navigate('/')
+  }
+
+  return (
+    <header className="crisismind-navbar">
+      <Link to="/" className="navbar-brand">
+        <span className="brand-symbol" aria-hidden="true">✦</span>
+        <div className="brand-titles">
+          <span className="brand-title">CRISIS MIND</span>
+          <span className="brand-subtitle">AI-Assisted Emergency Intelligence</span>
+        </div>
+      </Link>
+
+      <nav className="navbar-nav">
+        <Link
+          to="/"
+          className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}
+        >
+          Home
+        </Link>
+        <Link
+          to="/report"
+          className={`nav-link ${location.pathname === '/report' ? 'active' : ''}`}
+        >
+          Citizen Portal
+        </Link>
+        <Link
+          to="/dashboard"
+          className={`nav-link ${location.pathname === '/dashboard' ? 'active' : ''}`}
+        >
+          Command Center
+        </Link>
+      </nav>
+
+      <div className="navbar-actions">
+        <div className="system-live-badge">
+          <span className="status-dot-pulse" aria-hidden="true" />
+          <span>SYSTEM ONLINE</span>
+        </div>
+
+        {authenticated ? (
+          <div className="user-session-pill">
+            <span className="user-role-tag">{user?.role || 'Responder'}</span>
+            <button type="button" className="btn-logout" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
+        ) : (
+          <Link to="/login" className="btn-login-nav">
+            Responder Login
+          </Link>
+        )}
+      </div>
+    </header>
+  )
+}

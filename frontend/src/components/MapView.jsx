@@ -54,7 +54,8 @@ function formatTimestamp(timestamp) {
     : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
-function MapView({ incidents, selectedIncidentId, onSelectIncident }) {
+function MapView({ incidents, selectedIncidentId, activeIncidentId, onSelectIncident }) {
+  const currentActiveId = selectedIncidentId !== undefined ? selectedIncidentId : activeIncidentId
   const mapRef = useRef(null)
   const canvasRef = useRef(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -62,7 +63,7 @@ function MapView({ incidents, selectedIncidentId, onSelectIncident }) {
     () => incidents.filter(isMappableIncident),
     [incidents],
   )
-  const selectedIncident = incidents.find((incident) => String(incident.id) === String(selectedIncidentId))
+  const selectedIncident = incidents.find((incident) => String(incident.id) === String(currentActiveId))
 
   useEffect(() => {
     function handleFullscreenChange() {

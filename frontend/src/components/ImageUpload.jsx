@@ -5,13 +5,15 @@ const VISION_API_URL = 'http://127.0.0.1:8000/analyze-image'
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-function ImageUpload({ onFileChange, onVisionAnalysis }) {
+function ImageUpload({ onFileChange, onVisionAnalysis, onImageSelect }) {
   const inputRef = useRef(null)
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
   const [isDragging, setIsDragging] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [error, setError] = useState('')
+
+  const handleFile = onFileChange || onImageSelect
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview)
@@ -35,8 +37,8 @@ function ImageUpload({ onFileChange, onVisionAnalysis }) {
       if (currentPreview) URL.revokeObjectURL(currentPreview)
       return URL.createObjectURL(selectedFile)
     })
-    onFileChange(selectedFile)
-    onVisionAnalysis(null)
+    handleFile?.(selectedFile)
+    onVisionAnalysis?.(null)
   }
 
   function clearFile() {
@@ -46,8 +48,8 @@ function ImageUpload({ onFileChange, onVisionAnalysis }) {
       return ''
     })
     setError('')
-    onFileChange(null)
-    onVisionAnalysis(null)
+    handleFile?.(null)
+    onVisionAnalysis?.(null)
     if (inputRef.current) inputRef.current.value = ''
   }
 
