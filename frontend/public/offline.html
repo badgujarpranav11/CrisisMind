@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1117">
+  <title>Offline - CrisisMind Emergency Support</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .offline-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      max-width: 520px;
+      width: 100%;
+      padding: 2.25rem 2rem;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      margin-bottom: 1.25rem;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+    }
+    h1 {
+      font-size: 1.6rem;
+      color: #f0f6fc;
+      margin-bottom: 0.75rem;
+    }
+    p {
+      color: #8b949e;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+    .emergency-alert-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+    .emergency-alert-box h2 {
+      font-size: 0.95rem;
+      color: #fbbf24;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .emergency-alert-box ul {
+      list-style-type: none;
+      padding-left: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .emergency-alert-box li {
+      color: #fef3c7;
+    }
+    .emergency-alert-box strong {
+      color: #fff;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+    .btn-secondary {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+    }
+    .btn-secondary:hover {
+      background: #30363d;
+    }
+    .note {
+      font-size: 0.8rem;
+      color: #6e7681;
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="offline-card">
+    <div class="status-badge" role="status" aria-live="polite">
+      <span class="status-dot"></span>
+      <span>No Internet Connection</span>
+    </div>
+    <h1>You are currently offline</h1>
+    <p>
+      CrisisMind cannot reach the network right now. If you previously saved emergency drafts, they remain stored safely on your device in your offline queue.
+    </p>
+
+    <div class="emergency-alert-box">
+      <h2>Immediate Life Safety Alert</h2>
+      <p style="font-size:0.85rem; color:#fef3c7; margin-bottom:0.75rem;">
+        Do NOT wait for internet connectivity if you are in immediate danger. Call national emergency hotlines directly:
+      </p>
+      <ul>
+        <li>National Emergency: <strong>112</strong></li>
+        <li>Police: <strong>100</strong></li>
+        <li>Fire Services: <strong>101</strong></li>
+        <li>Ambulance / Medical: <strong>108</strong></li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="window.location.reload()">Retry Connection</button>
+      <a class="btn btn-secondary" href="/report">Go to Citizen Report Portal</a>
+    </div>
+
+    <p class="note">
+      Local emergency drafts saved in Citizen Portal will sync once your connection is restored.
+    </p>
+  </main>
+</body>
+</html>

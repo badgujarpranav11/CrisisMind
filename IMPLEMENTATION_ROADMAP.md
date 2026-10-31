@@ -188,15 +188,40 @@ While the core triage scoring and resource recommender are functional, the appli
 
 ---
 
-### Phase 7: Offline PWA & Low-Bandwidth Resilience
-* **Goal**: Enable citizens to submit reports even when cell towers fail during a disaster.
-* **Tasks**:
-  1. Configure `vite-plugin-pwa` with web app manifest and Service Worker.
-  2. Implement client-side offline storage via `IndexedDB` (`idb` package).
-  3. Offline Submission Queue:
-     - Queue reports locally with timestamp, cached coordinates, and compressed base64 images.
-     - Listen for `navigator.onLine` / `window.addEventListener('online')` to auto-replay the submission queue.
-  4. Low-bandwidth payload compression (JPEG quality reduction, text truncation).
+### Phase 7: Offline PWA & Low-Bandwidth Resilience [COMPLETED]
+* **Goal**: Enable citizens to save and queue emergency reports even during severe cellular network degradation or blackouts, with standards-compliant PWA capabilities, versioned cache isolation, client-side IndexedDB queue, canvas image downscaling, and backend idempotency protection.
+* **Delivered & Verified**:
+  1. **Standards-Compliant Web App Manifest & PWA Assets**:
+     - `frontend/public/manifest.webmanifest`: Configured standalone display mode, orientation, theme color (`#0d1117`), background color, and icons.
+     - Vector and high-resolution icons: `pwa-icon.svg`, `pwa-192x192.png`, `pwa-512x512.png`.
+     - Styled emergency fallback page: `frontend/public/offline.html` providing national emergency numbers (112, 100, 101, 108) and connection retry controls.
+     - Linked manifest and meta tags in `frontend/index.html`; registered Service Worker in `frontend/src/main.jsx`.
+  2. **Safe Versioned Service Worker Caching (`public/sw.js`)**:
+     - Pre-caches core app shell and offline fallback.
+     - Employs Stale-While-Revalidate for bundled static assets (`.js`, `.css`, SVG/PNG images).
+     - Network-First with `offline.html` fallback for HTML page navigation.
+     - **STRICT NETWORK-ONLY** policy for all sensitive and authenticated API endpoints (`/auth/`, `/volunteers/`, `/incidents/`, `/clusters/`, `/analyze-report`, `/analyze-image`, `/ws/`, `/simulation/`, `/resources/`, `/health`). Prevents cached stale reports from posing as live emergency intelligence.
+  3. **Client-Side Offline Incident Queue (`frontend/src/services/offlineQueueService.js`)**:
+     - Implemented native promise-based IndexedDB storage (`crisismind_offline_db` with `incident_drafts` store).
+     - Unique client-generated idempotency keys (`generateIdempotencyKey()`).
+     - Supports saving offline drafts with location, description, disaster category, compressed image data, and retry counts.
+     - Draft management: `saveOfflineDraft`, `getAllDrafts`, `getPendingDrafts`, `updateDraft`, `deleteDraft`, `clearSubmittedDrafts`, and `clearAllLocalDrafts` (privacy purge).
+     - Prominent UI disclaimers warning citizens that offline queued reports have **NOT** reached emergency dispatchers until synced.
+  4. **Backend Idempotency & Health Probe**:
+     - Database schema updated with unique index on `incidents(idempotency_key)`.
+     - Endpoints `/analyze-report` and `/analyze-report-with-image` accept `idempotency_key`. Replaying a key returns the existing incident record with `is_idempotent_replay: true`, preserving the original incident ID and `tracking_token` without creating duplicates or duplicate clusters.
+     - Added `/health` liveness probe endpoint in `backend/main.py`.
+  5. **In-Browser Image Compression & Low-Bandwidth Mode**:
+     - `frontend/src/utils/imageCompressor.js`: HTML Canvas downscaling reducing multi-megabyte photos to ~50–100KB JPEG payloads for cellular uplink resilience.
+     - `frontend/src/hooks/useNetworkStatus.js`: React hook tracking `navigator.onLine`, active `/health` polling, and persistent user low-bandwidth mode toggle.
+     - Citizen Portal Low-Bandwidth Mode automatically compresses photos before upload and reduces background polling frequency.
+  6. **Citizen Portal & Command Center Integration**:
+     - `CitizenPortal.jsx`: Added live network resilience status pill, low-bandwidth mode switch, dedicated "Offline Queue" tab with pending badge, manual "Transmit Now" and "Sync All" controls, and tracking token preservation.
+     - Disconnected warning banners in `CommandDashboard.jsx` and `VolunteerDashboard.jsx` warning responders that live radar streams and dispatch operations are paused while offline.
+  7. **Comprehensive Verification**:
+     - 73 backend automated pytest tests passing in 2.68s (4 new idempotency and health tests).
+     - `oxlint` passing with 0 errors and 0 warnings on 34 files.
+     - Vite production build passing cleanly.
 
 ---
 

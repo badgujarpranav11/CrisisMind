@@ -6,12 +6,21 @@ import { getAuthHeaders } from './authService.js'
 
 const API_BASE = 'http://127.0.0.1:8000'
 
-export async function submitEmergencyReport(location, description, imageFile = null, disasterType = 'Auto-Detect') {
+export async function submitEmergencyReport(
+  location,
+  description,
+  imageFile = null,
+  disasterType = 'Auto-Detect',
+  idempotencyKey = null,
+) {
   if (imageFile) {
     const formData = new FormData()
     formData.append('location', location)
     formData.append('description', description)
     formData.append('disaster_type', disasterType)
+    if (idempotencyKey) {
+      formData.append('idempotency_key', idempotencyKey)
+    }
     formData.append('image', imageFile)
 
     const response = await fetch(`${API_BASE}/analyze-report-with-image`, {
@@ -25,10 +34,15 @@ export async function submitEmergencyReport(location, description, imageFile = n
     return response.json()
   }
 
+  const payload = { location, description, disaster_type: disasterType }
+  if (idempotencyKey) {
+    payload.idempotency_key = idempotencyKey
+  }
+
   const response = await fetch(`${API_BASE}/analyze-report`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ location, description, disaster_type: disasterType }),
+    body: JSON.stringify(payload),
   })
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))

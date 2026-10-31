@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar.jsx'
+import { useNetworkStatus } from '../hooks/useNetworkStatus.js'
 import {
   fetchMyVolunteerProfile,
   updateMyVolunteerAvailability,
@@ -18,6 +19,7 @@ const disasterIcons = {
 }
 
 export default function VolunteerDashboard() {
+  const { isFullyConnected } = useNetworkStatus()
   const [profile, setProfile] = useState(null)
   const [assignments, setAssignments] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -57,6 +59,10 @@ export default function VolunteerDashboard() {
   }, [loadData])
 
   const handleAvailabilityChange = async (newAvailability) => {
+    if (!isFullyConnected) {
+      setError('Cannot update availability while offline. Connect to network first.')
+      return
+    }
     setAvailabilityUpdating(true)
     setActionMessage('')
     try {
@@ -72,6 +78,10 @@ export default function VolunteerDashboard() {
   }
 
   const handleTaskStatusTransition = async (taskId, newStatus) => {
+    if (!isFullyConnected) {
+      setError('Cannot update task status while offline. Connect to network first.')
+      return
+    }
     setUpdatingTaskId(taskId)
     setActionMessage('')
     try {
@@ -125,6 +135,16 @@ export default function VolunteerDashboard() {
             </button>
           </div>
         </header>
+
+        {/* Offline notice */}
+        {!isFullyConnected && (
+          <div className="volunteer-offline-banner" role="alert">
+            <span className="banner-icon" aria-hidden="true">⚠️</span>
+            <div>
+              <strong>OFFLINE / CONNECTION PAUSED:</strong> You are currently disconnected from the CrisisMind server. Volunteer profile changes, availability toggles, and task check-ins require an active connection and cannot be committed offline.
+            </div>
+          </div>
+        )}
 
         {/* Action / Error Banners */}
         {actionMessage && (
@@ -393,3 +413,4 @@ export default function VolunteerDashboard() {
     </div>
   )
 }
+

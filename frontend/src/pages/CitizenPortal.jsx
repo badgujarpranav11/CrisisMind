@@ -1,16 +1,34 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
 import { submitEmergencyReport, trackEmergencyReport } from '../services/apiService.js'
+import { useNetworkStatus } from '../hooks/useNetworkStatus.js'
+import {
+  saveOfflineDraft,
+  getAllDrafts,
+  updateDraft,
+  deleteDraft,
+  clearSubmittedDrafts,
+  clearAllLocalDrafts,
+} from '../services/offlineQueueService.js'
+import { compressImageFile, dataURLtoFile } from '../utils/imageCompressor.js'
 import './CitizenPortal.css'
 
 export default function CitizenPortal() {
-  const [activeTab, setActiveTab] = useState('report') // 'report' | 'track'
+  const {
+    isFullyConnected,
+    lowBandwidthMode,
+    toggleLowBandwidthMode,
+    checkConnectivity,
+  } = useNetworkStatus()
+
+  const [activeTab, setActiveTab] = useState('report') // 'report' | 'queue' | 'track'
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [imageFile, setImageFile] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const [offlineNotice, setOfflineNotice] = useState('')
   const [isDetectingGps, setIsDetectingGps] = useState(false)
 
   // Report submission result state
@@ -22,6 +40,12 @@ export default function CitizenPortal() {
   const [isTrackingLoading, setIsTrackingLoading] = useState(false)
   const [trackingError, setTrackingError] = useState('')
   const [disasterType, setDisasterType] = useState('Auto-Detect')
+
+  // Offline queue state
+  const [drafts, setDrafts] = useState([])
+  const [pendingDraftsCount, setPendingDraftsCount] = useState(0)
+  const [isSyncingAll, setIsSyncingAll] = useState(false)
+  const [syncFeedback, setSyncFeedback] = useState('')
 
   const quickPhrasesByDisaster = {
     'Auto-Detect': [
@@ -63,6 +87,21 @@ export default function CitizenPortal() {
 
   const currentQuickPhrases = quickPhrasesByDisaster[disasterType] || quickPhrasesByDisaster['Auto-Detect']
 
+  const refreshDrafts = useCallback(async () => {
+    try {
+      const records = await getAllDrafts()
+      setDrafts(records)
+      const pending = records.filter((d) => d.status === 'queued' || d.status === 'failed')
+      setPendingDraftsCount(pending.length)
+    } catch {
+      // IndexedDB access issue
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshDrafts()
+  }, [refreshDrafts])
+
   function appendQuickPhrase(phrase) {
     setDescription((prev) => (prev ? `${prev}, ${phrase}` : phrase))
   }
@@ -90,11 +129,12 @@ export default function CitizenPortal() {
     )
   }
 
-  // Auto-refresh tracked report status without exposing any private information or sockets
+  // Auto-refresh tracked report status (lower frequency in low-bandwidth mode)
   useEffect(() => {
     const token = trackedReport?.tracking_token || submissionResult?.tracking_token
     if (!token) return
 
+    const pollInterval = lowBandwidthMode ? 35000 : 10000
     const interval = setInterval(async () => {
       try {
         const data = await trackEmergencyReport(token)
@@ -104,10 +144,59 @@ export default function CitizenPortal() {
       } catch {
         // Silently preserve current status on transient network glitch
       }
-    }, 10000)
+    }, pollInterval)
 
     return () => clearInterval(interval)
-  }, [trackedReport?.tracking_token, submissionResult?.tracking_token])
+  }, [trackedReport?.tracking_token, submissionResult?.tracking_token, lowBandwidthMode])
+
+  async function handleSaveOfflineDraft() {
+    if (location.trim().length < 2) {
+      setError('Please provide a valid location or landmark.')
+      return
+    }
+    if (description.trim().length < 10) {
+      setError('Please describe the emergency in at least 10 characters.')
+      return
+    }
+
+    setIsLoading(true)
+    setError('')
+    setOfflineNotice('')
+
+    try {
+      let imageDataUrl = null
+      let imageName = null
+
+      if (imageFile) {
+        const compressed = await compressImageFile(imageFile, {
+          maxWidth: lowBandwidthMode ? 800 : 1024,
+          quality: lowBandwidthMode ? 0.5 : 0.7,
+        })
+        imageDataUrl = compressed.dataUrl
+        imageName = compressed.file.name
+      }
+
+      await saveOfflineDraft({
+        location: location.trim(),
+        description: description.trim(),
+        disaster_type: disasterType,
+        image_data: imageDataUrl,
+        image_name: imageName,
+      })
+
+      setLocation('')
+      setDescription('')
+      setImageFile(null)
+      await refreshDrafts()
+      setOfflineNotice(
+        'Emergency report saved to local queue on your device. NOTICE: It has NOT reached dispatchers yet. Please sync when online or dial 112 in immediate life threat.',
+      )
+    } catch (err) {
+      setError(err.message || 'Unable to save offline draft.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   async function handleReportSubmit(e) {
     e.preventDefault()
@@ -120,19 +209,145 @@ export default function CitizenPortal() {
       return
     }
 
+    // If completely offline or backend unreachable, route to offline queue automatically
+    if (!isFullyConnected) {
+      await handleSaveOfflineDraft()
+      return
+    }
+
     setIsLoading(true)
     setError('')
+    setOfflineNotice('')
 
     try {
-      const data = await submitEmergencyReport(location.trim(), description.trim(), imageFile, disasterType)
+      let uploadFile = imageFile
+      if (imageFile && lowBandwidthMode) {
+        // Compress image in browser before sending to save cellular uplink bandwidth
+        const compressed = await compressImageFile(imageFile, { maxWidth: 800, quality: 0.5 })
+        uploadFile = compressed.file
+      }
+
+      const data = await submitEmergencyReport(location.trim(), description.trim(), uploadFile, disasterType)
       setSubmissionResult(data)
       setLocation('')
       setDescription('')
       setImageFile(null)
     } catch (err) {
-      setError(err.message || 'Unable to submit emergency report. Please try again.')
+      // If network transmission fails, offer or save as offline draft
+      setError(
+        `${err.message || 'Unable to submit report.'} You can save it as an offline draft to sync when connection stabilizes.`,
+      )
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  async function handleSyncSingleDraft(draft) {
+    try {
+      await updateDraft(draft.id, { status: 'submitting' })
+      await refreshDrafts()
+
+      let fileToUpload = null
+      if (draft.image_data) {
+        fileToUpload = dataURLtoFile(draft.image_data, draft.image_name || 'draft_image.jpg')
+      }
+
+      const res = await submitEmergencyReport(
+        draft.location,
+        draft.description,
+        fileToUpload,
+        draft.disaster_type,
+        draft.idempotency_key,
+      )
+
+      await updateDraft(draft.id, {
+        status: 'confirmed',
+        tracking_token: res.tracking_token,
+        server_incident_id: res.id,
+        last_error: null,
+      })
+      await refreshDrafts()
+      setSyncFeedback(`Draft for "${draft.location}" confirmed! Tracking ID: ${res.tracking_token}`)
+    } catch (err) {
+      await updateDraft(draft.id, {
+        status: 'failed',
+        retry_count: (draft.retry_count || 0) + 1,
+        last_error: err.message || 'Transmission failed.',
+      })
+      await refreshDrafts()
+      setSyncFeedback(`Failed to sync draft: ${err.message}`)
+    }
+  }
+
+  async function handleSyncAllDrafts() {
+    if (!isFullyConnected) {
+      setSyncFeedback('Cannot sync: no live connection to CrisisMind server.')
+      return
+    }
+
+    const pending = drafts.filter((d) => d.status === 'queued' || d.status === 'failed')
+    if (pending.length === 0) {
+      setSyncFeedback('No pending drafts to sync.')
+      return
+    }
+
+    setIsSyncingAll(true)
+    setSyncFeedback(`Syncing ${pending.length} local reports to Command Center…`)
+    let successCount = 0
+
+    for (const draft of pending) {
+      try {
+        await updateDraft(draft.id, { status: 'submitting' })
+        await refreshDrafts()
+
+        let fileToUpload = null
+        if (draft.image_data) {
+          fileToUpload = dataURLtoFile(draft.image_data, draft.image_name || 'draft_image.jpg')
+        }
+
+        const res = await submitEmergencyReport(
+          draft.location,
+          draft.description,
+          fileToUpload,
+          draft.disaster_type,
+          draft.idempotency_key,
+        )
+
+        await updateDraft(draft.id, {
+          status: 'confirmed',
+          tracking_token: res.tracking_token,
+          server_incident_id: res.id,
+          last_error: null,
+        })
+        successCount++
+      } catch (err) {
+        await updateDraft(draft.id, {
+          status: 'failed',
+          retry_count: (draft.retry_count || 0) + 1,
+          last_error: err.message || 'Transmission failed.',
+        })
+      }
+    }
+
+    setIsSyncingAll(false)
+    await refreshDrafts()
+    setSyncFeedback(`Sync complete: ${successCount} of ${pending.length} reports transmitted successfully.`)
+  }
+
+  async function handleDeleteDraft(id) {
+    await deleteDraft(id)
+    await refreshDrafts()
+  }
+
+  async function handleClearAllDrafts() {
+    if (
+      window.confirm(
+        'PRIVACY PURGE: Permanently delete all saved offline drafts and local incident records from this device?',
+      )
+    ) {
+      await clearAllLocalDrafts()
+      await refreshDrafts()
+      setSyncFeedback('All local offline data cleared.')
     }
   }
 
@@ -169,6 +384,35 @@ export default function CitizenPortal() {
         </p>
       </div>
 
+      <div className="network-resilience-bar">
+        <div className="network-status-indicator">
+          <span className={`status-dot-pulse ${isFullyConnected ? 'online' : 'offline'}`} />
+          <span className="network-status-text">
+            {isFullyConnected ? 'ONLINE: Connected to CrisisMind' : 'OFFLINE / UNREACHABLE: Local Queue Active'}
+          </span>
+          <button
+            type="button"
+            className="check-conn-btn"
+            onClick={checkConnectivity}
+            title="Probe backend reachability"
+          >
+            Probe
+          </button>
+        </div>
+
+        <div className="bandwidth-toggle-container">
+          <label className="toggle-label" htmlFor="low-bandwidth-mode-switch">
+            <span>Low-Bandwidth Mode</span>
+            <input
+              id="low-bandwidth-mode-switch"
+              type="checkbox"
+              checked={lowBandwidthMode}
+              onChange={toggleLowBandwidthMode}
+            />
+          </label>
+        </div>
+      </div>
+
       <main className="citizen-content-container">
         <div className="citizen-tabs-header">
           <button
@@ -177,6 +421,16 @@ export default function CitizenPortal() {
             onClick={() => setActiveTab('report')}
           >
             Report Emergency
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === 'queue' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveTab('queue')
+              refreshDrafts()
+            }}
+          >
+            Offline Queue {pendingDraftsCount > 0 && <span className="tab-badge">{pendingDraftsCount}</span>}
           </button>
           <button
             type="button"
@@ -197,7 +451,16 @@ export default function CitizenPortal() {
                   <p>Provide verified on-the-ground details to assist dispatch triage.</p>
                 </div>
 
-                {error && <div className="alert-message error" role="alert">{error}</div>}
+                {error && (
+                  <div className="alert-message error" role="alert">
+                    {error}
+                  </div>
+                )}
+                {offlineNotice && (
+                  <div className="alert-message warning" role="alert">
+                    {offlineNotice}
+                  </div>
+                )}
 
                 <form onSubmit={handleReportSubmit} className="citizen-form">
                   <div className="form-group">
@@ -267,7 +530,7 @@ export default function CitizenPortal() {
                   </div>
 
                   <div className="form-group">
-                    <label>Ground Photo (Optional)</label>
+                    <label>Ground Photo (Optional {lowBandwidthMode ? '— Auto-compressed' : ''})</label>
                     <ImageUpload
                       selectedFile={imageFile}
                       onImageSelect={setImageFile}
@@ -276,26 +539,46 @@ export default function CitizenPortal() {
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    className="submit-emergency-btn"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'ANALYZING & TRANSMITTING…' : 'TRANSMIT EMERGENCY REPORT'}
-                  </button>
+                  <div className="form-action-buttons">
+                    <button
+                      type="submit"
+                      className={`submit-emergency-btn ${!isFullyConnected ? 'btn-offline-mode' : ''}`}
+                      disabled={isLoading}
+                    >
+                      {isLoading
+                        ? 'TRANSMITTING / SAVING…'
+                        : isFullyConnected
+                        ? 'TRANSMIT EMERGENCY REPORT'
+                        : 'SAVE OFFLINE DRAFT (LOCAL QUEUE)'}
+                    </button>
+
+                    {isFullyConnected && (
+                      <button
+                        type="button"
+                        className="save-offline-secondary-btn"
+                        onClick={handleSaveOfflineDraft}
+                        disabled={isLoading}
+                        title="Save report locally to device instead of immediate network transmission"
+                      >
+                        💾 Save as Offline Draft
+                      </button>
+                    )}
+                  </div>
                 </form>
 
                 <div className="sos-upcoming-box">
-                  <div className="sos-badge">UPCOMING FEATURE (PHASE 3)</div>
-                  <h3>One-Tap SOS Panic Button</h3>
+                  <div className="sos-badge">OFFLINE CAPABLE PWA</div>
+                  <h3>Install CrisisMind App</h3>
                   <p>
-                    Automatic emergency transmission with continuous GPS beaconing is in development for low-bandwidth devices.
+                    CrisisMind operates offline with low-bandwidth image compression and local IndexedDB queuing. Install to your home screen for rapid access during network blackouts.
                   </p>
                 </div>
               </>
             ) : (
               <div className="submission-success-view">
-                <div className="success-icon-badge" aria-hidden="true">✓</div>
+                <div className="success-icon-badge" aria-hidden="true">
+                  ✓
+                </div>
                 <h2>Report Transmitted to Command Center</h2>
                 <p>Your emergency has been registered in the active triage response queue.</p>
 
@@ -310,7 +593,15 @@ export default function CitizenPortal() {
                 <div className="triage-status-preview">
                   <div className="triage-pill-header">
                     <span>DISASTER & TRIAGE:</span>
-                    <span className="disaster-tag-badge" style={{ padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', fontSize: '0.85rem' }}>
+                    <span
+                      className="disaster-tag-badge"
+                      style={{
+                        padding: '0.2rem 0.5rem',
+                        background: 'rgba(255,255,255,0.08)',
+                        borderRadius: '4px',
+                        fontSize: '0.85rem',
+                      }}
+                    >
                       {submissionResult.disaster === 'Fire' && '🔥 '}
                       {submissionResult.disaster === 'Earthquake' && '🏚️ '}
                       {submissionResult.disaster === 'Cyclone' && '🌀 '}
@@ -361,6 +652,140 @@ export default function CitizenPortal() {
           </section>
         )}
 
+        {activeTab === 'queue' && (
+          <section className="portal-card" aria-labelledby="queue-heading">
+            <div className="card-header-clean">
+              <span className="portal-tag">LOCAL OFFLINE QUEUE</span>
+              <h1 id="queue-heading">Stored Incident Reports</h1>
+              <p>
+                Emergency reports created while offline remain securely stored on this device until synced.
+              </p>
+            </div>
+
+            <div className="queue-warning-banner">
+              <strong>⚠️ Critical Disclaimer:</strong> Reports in this offline queue have <strong>NOT</strong> reached emergency responders. If you or someone nearby is in immediate life danger, call <strong>112 / 100</strong> directly.
+            </div>
+
+            {syncFeedback && (
+              <div className="alert-message info" role="status">
+                {syncFeedback}
+              </div>
+            )}
+
+            <div className="queue-controls-bar">
+              <button
+                type="button"
+                className="sync-all-btn"
+                onClick={handleSyncAllDrafts}
+                disabled={isSyncingAll || !isFullyConnected || pendingDraftsCount === 0}
+              >
+                {isSyncingAll ? 'SYNCING DRAFTS…' : `Sync All Pending (${pendingDraftsCount})`}
+              </button>
+
+              <div className="queue-secondary-actions">
+                <button
+                  type="button"
+                  className="queue-action-link"
+                  onClick={async () => {
+                    await clearSubmittedDrafts()
+                    await refreshDrafts()
+                  }}
+                >
+                  Clear Confirmed
+                </button>
+                <button
+                  type="button"
+                  className="queue-action-link danger"
+                  onClick={handleClearAllDrafts}
+                >
+                  Privacy Purge
+                </button>
+              </div>
+            </div>
+
+            {drafts.length === 0 ? (
+              <div className="empty-queue-state">
+                <p>No offline incident reports stored on this device.</p>
+                <button
+                  type="button"
+                  className="btn-new-report"
+                  onClick={() => setActiveTab('report')}
+                >
+                  Create New Report
+                </button>
+              </div>
+            ) : (
+              <div className="drafts-list">
+                {drafts.map((draft) => (
+                  <article key={draft.id} className={`draft-card status-${draft.status}`}>
+                    <div className="draft-card-header">
+                      <div className="draft-meta">
+                        <span className="draft-disaster-badge">{draft.disaster_type}</span>
+                        <span className={`draft-status-pill ${draft.status}`}>
+                          {draft.status.toUpperCase()}
+                        </span>
+                        {draft.tracking_token && (
+                          <span className="draft-tracking-token">{draft.tracking_token}</span>
+                        )}
+                      </div>
+                      <small className="draft-time">
+                        {new Date(draft.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </small>
+                    </div>
+
+                    <h3 className="draft-location">{draft.location}</h3>
+                    <p className="draft-description">{draft.description}</p>
+
+                    {draft.image_data && (
+                      <div className="draft-image-preview">
+                        <img src={draft.image_data} alt="Report attachment" />
+                        <span className="draft-image-label">Photo Attached</span>
+                      </div>
+                    )}
+
+                    {draft.last_error && (
+                      <p className="draft-error-text">Last error: {draft.last_error}</p>
+                    )}
+
+                    <div className="draft-actions">
+                      {draft.status === 'confirmed' ? (
+                        <button
+                          type="button"
+                          className="draft-action-btn track"
+                          onClick={() => {
+                            setTrackingIdInput(draft.tracking_token)
+                            setActiveTab('track')
+                          }}
+                        >
+                          Track Incident Live →
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="draft-action-btn submit"
+                          onClick={() => handleSyncSingleDraft(draft)}
+                          disabled={!isFullyConnected}
+                          title={!isFullyConnected ? 'Connect to internet to transmit' : 'Transmit now'}
+                        >
+                          Transmit Now
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="draft-action-btn delete"
+                        onClick={() => handleDeleteDraft(draft.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
         {activeTab === 'track' && (
           <section className="portal-card" aria-labelledby="track-heading">
             <div className="card-header-clean">
@@ -369,7 +794,11 @@ export default function CitizenPortal() {
               <p>Enter your private tracking ID to see live response updates.</p>
             </div>
 
-            {trackingError && <div className="alert-message error" role="alert">{trackingError}</div>}
+            {trackingError && (
+              <div className="alert-message error" role="alert">
+                {trackingError}
+              </div>
+            )}
 
             <form onSubmit={handleTrackSubmit} className="citizen-form">
               <div className="form-group">
@@ -400,9 +829,25 @@ export default function CitizenPortal() {
                   <div>
                     <span className="tracked-token-pill">{trackedReport.tracking_token}</span>
                     <h3>{trackedReport.location}</h3>
-                    <small style={{ color: '#38bdf8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                      <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
-                      Auto-refreshing status
+                    <small
+                      style={{
+                        color: '#38bdf8',
+                        fontSize: '0.75rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          width: '6px',
+                          height: '6px',
+                          borderRadius: '50%',
+                          backgroundColor: '#22c55e',
+                        }}
+                      />
+                      Auto-refreshing status {lowBandwidthMode && '(low-bandwidth cadence)'}
                     </small>
                   </div>
                   <span className={`status-badge-live ${String(trackedReport.status || 'reported').toLowerCase()}`}>
@@ -439,4 +884,3 @@ export default function CitizenPortal() {
     </div>
   )
 }
-

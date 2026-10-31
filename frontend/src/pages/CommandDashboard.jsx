@@ -381,6 +381,20 @@ export default function CommandDashboard() {
         </div>
       </header>
 
+      {(!navigator.onLine || connectionStatus === 'DISCONNECTED') && (
+        <div className="offline-command-banner" role="alert">
+          <span className="offline-banner-icon">⚠️</span>
+          <div className="offline-banner-text">
+            <strong>OFFLINE / DISPATCH RADAR PAUSED:</strong> Live emergency telemetry and WebSocket streams are disconnected. Showing last verified local cache. Tactical dispatches and status changes require an active connection.
+          </div>
+          {connectionStatus !== 'CONNECTED' && (
+            <button type="button" onClick={reconnect} className="btn-banner-reconnect">
+              Reconnect Radar
+            </button>
+          )}
+        </div>
+      )}
+
       {liveToast && (
         <div className="live-toast-banner" role="alert">
           <span className="toast-icon" aria-hidden="true">📡</span>

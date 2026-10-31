@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from database import save_incident
+from database import get_incident_by_idempotency_key, save_incident
 from services.alert_service import trigger_emergency_alert
 from services.crisis_engine import get_priority_rank
 from services.crisis_score import calculate_crisis_priority, get_recommendation, get_severity
@@ -30,6 +30,7 @@ class EmergencyReport(BaseModel):
     location: str = Field(min_length=2, max_length=120)
     description: str = Field(min_length=10, max_length=2000)
     disaster_type: str | None = Field(default="Auto-Detect", max_length=50)
+    idempotency_key: str | None = Field(default=None, max_length=64)
 
 
 def _normalize_gemini_urgency(urgency: str, fallback: str) -> str:
@@ -101,6 +102,7 @@ def build_analysis_response(
     image_analysis: dict[str, Any],
     vision_analysis: dict[str, Any] | None = None,
     disaster_hint: str = "Auto-Detect",
+    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Run analysis, geocode the report location, save the incident, and return it."""
     clean_location = sanitize_input_text(location)
@@ -192,6 +194,7 @@ def build_analysis_response(
         "latitude": coordinates["latitude"] if coordinates else None,
         "longitude": coordinates["longitude"] if coordinates else None,
         "coordinates_available": coordinates is not None,
+        "idempotency_key": idempotency_key,
     }
     saved_incident = save_incident(unpersisted_data)
 
@@ -220,11 +223,26 @@ def build_analysis_response(
 
 @router.post("/analyze-report")
 def analyze_report(report: EmergencyReport):
-    """Analyze one text report using NLP/Gemini with the unified scoring engine."""
+    """Analyze one text report using NLP/Gemini with the unified scoring engine and idempotency support."""
+    clean_key = sanitize_input_text(report.idempotency_key) if report.idempotency_key else None
+    if clean_key:
+        existing = get_incident_by_idempotency_key(clean_key)
+        if existing:
+            logger.info("Idempotent replay detected for key '%s'. Returning existing incident #%s", clean_key, existing["id"])
+            replay = dict(existing)
+            replay["is_idempotent_replay"] = True
+            return replay
+
     location = report.location.strip()
     description = report.description.strip()
     disaster_hint = (report.disaster_type or "Auto-Detect").strip()
-    return build_analysis_response(location, description, no_image_analysis(), disaster_hint=disaster_hint)
+    return build_analysis_response(
+        location,
+        description,
+        no_image_analysis(),
+        disaster_hint=disaster_hint,
+        idempotency_key=clean_key,
+    )
 
 
 @router.post("/analyze-report-with-image")
@@ -232,9 +250,19 @@ async def analyze_report_with_image(
     location: str = Form(min_length=2, max_length=120),
     description: str = Form(min_length=10, max_length=2000),
     disaster_type: str = Form(default="Auto-Detect"),
+    idempotency_key: str | None = Form(default=None),
     image: UploadFile | None = File(default=None),
 ):
-    """Analyze a report with an optional image and optional disaster selector."""
+    """Analyze a report with an optional image, disaster selector, and idempotency key."""
+    clean_key = sanitize_input_text(idempotency_key) if idempotency_key else None
+    if clean_key:
+        existing = get_incident_by_idempotency_key(clean_key)
+        if existing:
+            logger.info("Idempotent replay detected for key '%s' (with image). Returning existing incident #%s", clean_key, existing["id"])
+            replay = dict(existing)
+            replay["is_idempotent_replay"] = True
+            return replay
+
     image_analysis = no_image_analysis()
     vision_analysis = None
     clean_disaster = (disaster_type or "Auto-Detect").strip()
@@ -264,6 +292,7 @@ async def analyze_report_with_image(
         image_analysis,
         vision_analysis,
         disaster_hint=clean_disaster,
+        idempotency_key=clean_key,
     )
 
 

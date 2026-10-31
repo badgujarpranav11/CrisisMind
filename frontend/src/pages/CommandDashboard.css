@@ -404,3 +404,41 @@
   color: #ffffff;
 }
 
+/* Offline banner for command dispatch radar */
+.offline-command-banner {
+  background: rgba(220, 38, 38, 0.18);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.offline-banner-icon {
+  font-size: 1.15rem;
+}
+
+.offline-banner-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.btn-banner-reconnect {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-banner-reconnect:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+

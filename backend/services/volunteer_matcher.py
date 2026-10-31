@@ -192,3 +192,4 @@ def match_volunteers_for_incident(
     )
 
     return ranked_candidates[:max_recommendations]
+

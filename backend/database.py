@@ -74,6 +74,9 @@ def init_db() -> None:
             cursor.execute("ALTER TABLE incidents ADD COLUMN cluster_status TEXT NOT NULL DEFAULT 'unassigned'")
         if "cluster_match_confidence" not in incident_columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN cluster_match_confidence REAL NOT NULL DEFAULT 0.0")
+        if "idempotency_key" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN idempotency_key TEXT DEFAULT NULL")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_idempotency ON incidents(idempotency_key) WHERE idempotency_key IS NOT NULL")
 
         # Incident Clusters table for spatiotemporal grouping
         cursor.execute("""
@@ -429,6 +432,7 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
         created_at = datetime.now(timezone.utc).isoformat()
         status = str(data.get("status") or "reported").strip()
         tracking_token = str(data.get("tracking_token") or f"CM-{secrets.token_hex(6).upper()}").strip()
+        idempotency_key = str(data.get("idempotency_key")).strip() if data.get("idempotency_key") else None
 
         cursor.execute(
             """
@@ -437,8 +441,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 severity, factors, explanation, recommendation, analysis,
                 recommended_resources, resource_summary, image_analysis,
                 visual_adjustment, ai_analysis, coordinates_available,
-                status, tracking_token, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                status, tracking_token, idempotency_key, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 data["location"],
@@ -460,6 +464,7 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 int(coordinates_available),
                 status,
                 tracking_token,
+                idempotency_key,
                 created_at,
             ),
         )
@@ -474,8 +479,22 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
     saved["coordinates_available"] = coordinates_available
     saved["status"] = status
     saved["tracking_token"] = tracking_token
+    saved["idempotency_key"] = idempotency_key
     saved["created_at"] = created_at
     return saved
+
+
+def get_incident_by_idempotency_key(idempotency_key: str | None) -> dict[str, Any] | None:
+    """Retrieve an existing emergency incident by client idempotency key to prevent duplicate retries."""
+    if not idempotency_key or not str(idempotency_key).strip():
+        return None
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM incidents WHERE idempotency_key = ?", (str(idempotency_key).strip(),))
+        row = cursor.fetchone()
+    if not row:
+        return None
+    return _row_to_incident(row)
 
 
 def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
@@ -485,6 +504,7 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
     cluster_id = row["cluster_id"] if "cluster_id" in row_keys else None
     cluster_status = row["cluster_status"] if "cluster_status" in row_keys else "unassigned"
     cluster_match_confidence = row["cluster_match_confidence"] if "cluster_match_confidence" in row_keys else 0.0
+    idempotency_key = row["idempotency_key"] if "idempotency_key" in row_keys else None
 
     return {
         "id": row["id"],
@@ -508,6 +528,7 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
         "ai_analysis": json.loads(row["ai_analysis"]),
         "status": status,
         "tracking_token": tracking_token,
+        "idempotency_key": idempotency_key,
         "cluster_id": cluster_id,
         "cluster_status": cluster_status,
         "cluster_match_confidence": float(cluster_match_confidence),

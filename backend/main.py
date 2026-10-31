@@ -62,3 +62,15 @@ app.include_router(websockets.router)
 def home():
     """Service health check endpoint."""
     return {"message": "CrisisMind backend is running!"}
+
+
+@app.get("/health")
+def health_check():
+    """Liveness and connectivity probe for offline detection and low-bandwidth clients."""
+    import time
+    return {
+        "status": "ok",
+        "service": "CrisisMind API",
+        "version": "1.0.0",
+        "timestamp": int(time.time()),
+    }
