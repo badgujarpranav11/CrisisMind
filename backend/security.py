@@ -7,9 +7,10 @@ import json
 import os
 import re
 import secrets
+import threading
 import time
-from typing import Any
-from fastapi import Depends, Header, HTTPException, status
+from typing import Any, Callable
+from fastapi import Depends, Header, HTTPException, Request, status
 
 # Secret key for signing session tokens; can be set via env var in production.
 SECRET_KEY = os.getenv("CRISIS_SECRET_KEY", "crisismind-emergency-secret-key-2026")
@@ -21,6 +22,63 @@ TOKEN_EXPIRATION_SECONDS = 60 * 60 * 24  # 24 hours
 # Maximum string lengths to prevent payload inflation / DoS
 MAX_LOCATION_LENGTH = 120
 MAX_DESCRIPTION_LENGTH = 2000
+
+
+class RateLimiter:
+    """Thread-safe sliding-window rate limiter preventing brute force and DoS attacks."""
+
+    def __init__(self, max_requests: int, window_seconds: int) -> None:
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._requests: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
+
+    def is_allowed(self, client_id: str) -> tuple[bool, int]:
+        """Check whether request from client_id is within limits; returns (allowed, retry_after)."""
+        now = time.time()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            timestamps = self._requests.get(client_id, [])
+            # Prune timestamps older than window
+            timestamps = [t for t in timestamps if t > cutoff]
+            if len(timestamps) >= self.max_requests:
+                earliest = timestamps[0]
+                retry_after = max(1, int(earliest + self.window_seconds - now))
+                self._requests[client_id] = timestamps
+                return False, retry_after
+
+            timestamps.append(now)
+            self._requests[client_id] = timestamps
+            return True, 0
+
+    def reset(self) -> None:
+        """Reset internal rate limiting records (useful for test isolation)."""
+        with self._lock:
+            self._requests.clear()
+
+
+# Pre-configured operational limiters
+auth_rate_limiter = RateLimiter(max_requests=10, window_seconds=60)
+report_rate_limiter = RateLimiter(max_requests=30, window_seconds=60)
+tracking_rate_limiter = RateLimiter(max_requests=60, window_seconds=60)
+volunteer_reg_rate_limiter = RateLimiter(max_requests=15, window_seconds=60)
+
+
+def check_rate_limit(limiter: RateLimiter) -> Callable[[Request], None]:
+    """FastAPI dependency factory enforcing rate limits by client IP."""
+    def dependency(request: Request) -> None:
+        if os.getenv("CRISIS_DISABLE_RATE_LIMIT", "").lower() in ("true", "1", "yes"):
+            return
+
+        client_ip = request.client.host if request.client else "127.0.0.1"
+        allowed, retry_after = limiter.is_allowed(client_ip)
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Rate limit exceeded. Please wait {retry_after} seconds before retrying.",
+                headers={"Retry-After": str(retry_after)},
+            )
+    return dependency
 
 
 def hash_password(password: str, salt: str | None = None) -> tuple[str, str]:

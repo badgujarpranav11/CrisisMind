@@ -132,3 +132,4 @@ self.addEventListener('fetch', (event) => {
 
   // Default: Network fetch
 });
+

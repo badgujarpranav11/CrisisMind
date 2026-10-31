@@ -62,6 +62,8 @@ export async function saveOfflineDraft(draftInput) {
     coordinates: draftInput.coordinates || null,
     image_data: draftInput.image_data || null, // Base64 data URL
     image_name: draftInput.image_name || null,
+    is_sos: Boolean(draftInput.is_sos),
+    report_type: draftInput.report_type || (draftInput.is_sos ? 'sos' : 'standard'),
     status: 'queued', // queued | submitting | confirmed | failed
     created_at: new Date().toISOString(),
     retry_count: 0,
@@ -176,3 +178,4 @@ export async function clearAllLocalDrafts() {
     request.onerror = () => reject(request.error)
   })
 }
+

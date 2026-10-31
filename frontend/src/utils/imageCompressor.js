@@ -111,3 +111,4 @@ export function dataURLtoFile(dataUrl, filename = 'compressed_report.jpg') {
   }
   return new File([u8arr], filename, { type: mime })
 }
+

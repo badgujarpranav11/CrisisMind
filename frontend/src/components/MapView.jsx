@@ -21,10 +21,10 @@ function markerColor(score) {
   return '#d74754'
 }
 
-function createIncidentIcon(score, isActive) {
+function createIncidentIcon(score, isActive, isSos = false) {
   return divIcon({
-    className: 'live-map-marker-wrapper',
-    html: `<span class="live-map-marker${isActive ? ' live-map-marker--active' : ''}" style="--marker-color: ${markerColor(Number(score) || 0)}"></span>`,
+    className: `live-map-marker-wrapper${isSos ? ' live-map-marker-wrapper--sos' : ''}`,
+    html: `<span class="live-map-marker${isActive ? ' live-map-marker--active' : ''}${isSos ? ' live-map-marker--sos' : ''}" style="--marker-color: ${isSos ? '#dc2626' : markerColor(Number(score) || 0)}"></span>`,
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -30],
@@ -200,7 +200,7 @@ function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentI
             <Marker
               key={incident.id}
               position={[Number(incident.latitude), Number(incident.longitude)]}
-              icon={createIncidentIcon(incident.crisis_score, String(incident.id) === String(selectedIncidentId))}
+              icon={createIncidentIcon(incident.crisis_score, String(incident.id) === String(selectedIncidentId), Boolean(incident.is_sos))}
               eventHandlers={{ click: () => onSelectIncident?.(incident.id) }}
             >
               <Popup>
@@ -209,6 +209,11 @@ function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentI
                     <span className="live-map-popup__severity" style={{ backgroundColor: markerColor(Number(incident.crisis_score) || 0) }}>
                       {incident.severity || 'Moderate'}
                     </span>
+                    {incident.is_sos && (
+                      <span style={{ fontSize: '0.68rem', fontWeight: 800, backgroundColor: '#dc2626', color: '#ffffff', padding: '0.15rem 0.45rem', borderRadius: '4px' }}>
+                        🚨 SOS BEACON
+                      </span>
+                    )}
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0f172a' }}>
                       {incident.disaster === 'Fire' && '🔥 Fire'}
                       {incident.disaster === 'Earthquake' && '🏚️ Earthquake'}

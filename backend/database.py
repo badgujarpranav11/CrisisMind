@@ -76,6 +76,10 @@ def init_db() -> None:
             cursor.execute("ALTER TABLE incidents ADD COLUMN cluster_match_confidence REAL NOT NULL DEFAULT 0.0")
         if "idempotency_key" not in incident_columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN idempotency_key TEXT DEFAULT NULL")
+        if "is_sos" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN is_sos INTEGER NOT NULL DEFAULT 0")
+        if "report_type" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN report_type TEXT NOT NULL DEFAULT 'standard'")
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_idempotency ON incidents(idempotency_key) WHERE idempotency_key IS NOT NULL")
 
         # Incident Clusters table for spatiotemporal grouping
@@ -431,8 +435,10 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
 
         created_at = datetime.now(timezone.utc).isoformat()
         status = str(data.get("status") or "reported").strip()
-        tracking_token = str(data.get("tracking_token") or f"CM-{secrets.token_hex(6).upper()}").strip()
+        tracking_token = str(data.get("tracking_token") or f"CM-{secrets.token_hex(8).upper()}").strip()
         idempotency_key = str(data.get("idempotency_key")).strip() if data.get("idempotency_key") else None
+        is_sos = 1 if data.get("is_sos") else 0
+        report_type = str(data.get("report_type") or ("sos" if is_sos else "standard")).strip()
 
         cursor.execute(
             """
@@ -441,8 +447,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 severity, factors, explanation, recommendation, analysis,
                 recommended_resources, resource_summary, image_analysis,
                 visual_adjustment, ai_analysis, coordinates_available,
-                status, tracking_token, idempotency_key, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                status, tracking_token, idempotency_key, is_sos, report_type, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 data["location"],
@@ -465,6 +471,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 status,
                 tracking_token,
                 idempotency_key,
+                is_sos,
+                report_type,
                 created_at,
             ),
         )
@@ -480,6 +488,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
     saved["status"] = status
     saved["tracking_token"] = tracking_token
     saved["idempotency_key"] = idempotency_key
+    saved["is_sos"] = bool(is_sos)
+    saved["report_type"] = report_type
     saved["created_at"] = created_at
     return saved
 
@@ -505,6 +515,8 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
     cluster_status = row["cluster_status"] if "cluster_status" in row_keys else "unassigned"
     cluster_match_confidence = row["cluster_match_confidence"] if "cluster_match_confidence" in row_keys else 0.0
     idempotency_key = row["idempotency_key"] if "idempotency_key" in row_keys else None
+    is_sos = bool(row["is_sos"]) if "is_sos" in row_keys else False
+    report_type = row["report_type"] if "report_type" in row_keys else ("sos" if is_sos else "standard")
 
     return {
         "id": row["id"],
@@ -529,6 +541,8 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
         "status": status,
         "tracking_token": tracking_token,
         "idempotency_key": idempotency_key,
+        "is_sos": is_sos,
+        "report_type": report_type,
         "cluster_id": cluster_id,
         "cluster_status": cluster_status,
         "cluster_match_confidence": float(cluster_match_confidence),
@@ -536,8 +550,12 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def get_all_incidents(severity_filter: str | None = None, status_filter: str | None = None) -> list[dict[str, Any]]:
-    """Retrieve persisted incidents with optional severity or status filtering."""
+def get_all_incidents(
+    severity_filter: str | None = None,
+    status_filter: str | None = None,
+    is_sos_filter: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Retrieve persisted incidents with optional severity, status, or SOS filtering."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         query = "SELECT * FROM incidents WHERE 1=1"
@@ -550,6 +568,10 @@ def get_all_incidents(severity_filter: str | None = None, status_filter: str | N
         if status_filter and status_filter.lower() != "all":
             query += " AND LOWER(status) = LOWER(?)"
             params.append(status_filter)
+
+        if is_sos_filter is not None and isinstance(is_sos_filter, bool):
+            query += " AND is_sos = ?"
+            params.append(1 if is_sos_filter else 0)
 
         query += " ORDER BY id DESC"
         cursor.execute(query, params)

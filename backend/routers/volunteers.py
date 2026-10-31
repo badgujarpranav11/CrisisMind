@@ -37,10 +37,12 @@ from database import (
     update_volunteer_status,
 )
 from security import (
+    check_rate_limit,
     get_current_user_from_header,
     require_responder_or_admin,
     require_volunteer_or_responder,
     sanitize_input_text,
+    volunteer_reg_rate_limiter,
 )
 from services.volunteer_matcher import match_volunteers_for_incident
 from services.websocket_manager import (
@@ -115,7 +117,10 @@ class CancelAssignmentRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def register_volunteer(payload: VolunteerRegisterRequest):
+def register_volunteer(
+    payload: VolunteerRegisterRequest,
+    _rate_limit: None = Depends(check_rate_limit(volunteer_reg_rate_limiter)),
+):
     """Register a new volunteer profile with initial 'pending' status awaiting responder review."""
     clean_username = sanitize_input_text(payload.username).lower()
     clean_email = payload.email.strip().lower()

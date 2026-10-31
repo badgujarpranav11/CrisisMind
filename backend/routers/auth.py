@@ -4,7 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from database import get_user_by_username
-from security import create_access_token, get_current_user_from_header, verify_password
+from security import (
+    auth_rate_limiter,
+    check_rate_limit,
+    create_access_token,
+    get_current_user_from_header,
+    verify_password,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -15,7 +21,10 @@ class LoginRequest(BaseModel):
 
 
 @router.post("/login")
-def login(credentials: LoginRequest):
+def login(
+    credentials: LoginRequest,
+    _rate_limit: None = Depends(check_rate_limit(auth_rate_limiter)),
+):
     """Authenticate responder/commander and return a signed bearer access token."""
     username = credentials.username.strip().lower()
     user = get_user_by_username(username)

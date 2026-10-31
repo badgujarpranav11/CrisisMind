@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
-import { submitEmergencyReport, trackEmergencyReport } from '../services/apiService.js'
+import { submitEmergencyReport, submitEmergencySOS, trackEmergencyReport } from '../services/apiService.js'
 import { useNetworkStatus } from '../hooks/useNetworkStatus.js'
 import {
   saveOfflineDraft,
@@ -10,6 +10,7 @@ import {
   deleteDraft,
   clearSubmittedDrafts,
   clearAllLocalDrafts,
+  generateIdempotencyKey,
 } from '../services/offlineQueueService.js'
 import { compressImageFile, dataURLtoFile } from '../utils/imageCompressor.js'
 import './CitizenPortal.css'
@@ -30,6 +31,16 @@ export default function CitizenPortal() {
   const [error, setError] = useState('')
   const [offlineNotice, setOfflineNotice] = useState('')
   const [isDetectingGps, setIsDetectingGps] = useState(false)
+
+  // Demo SOS modal state
+  const [isSosModalOpen, setIsSosModalOpen] = useState(false)
+  const [isAcquiringSosGps, setIsAcquiringSosGps] = useState(false)
+  const [sosLocation, setSosLocation] = useState('')
+  const [sosCoords, setSosCoords] = useState(null)
+  const [sosDisaster, setSosDisaster] = useState('Flood')
+  const [sosDescription, setSosDescription] = useState('Urgent SOS Beacon Activated. Immediate triage decision support needed.')
+  const [isTransmittingSos, setIsTransmittingSos] = useState(false)
+  const [sosError, setSosError] = useState('')
 
   // Report submission result state
   const [submissionResult, setSubmissionResult] = useState(null)
@@ -129,6 +140,104 @@ export default function CitizenPortal() {
     )
   }
 
+  const acquireSosGps = useCallback(() => {
+    if (!navigator.geolocation) {
+      setSosError('Browser geolocation is not available. Enter your location manually below.')
+      return
+    }
+
+    setIsAcquiringSosGps(true)
+    setSosError('')
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords
+        setSosCoords({ latitude, longitude, accuracy })
+        setSosLocation(`GPS Beacon: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`)
+        setIsAcquiringSosGps(false)
+      },
+      (err) => {
+        setIsAcquiringSosGps(false)
+        setSosError(`GPS permission denied or unavailable (${err.message}). Please enter your landmark or street manually below.`)
+      },
+      { timeout: 7000, enableHighAccuracy: true },
+    )
+  }, [])
+
+  function handleOpenSosModal() {
+    setIsSosModalOpen(true)
+    setSosError('')
+    setSosDisaster(disasterType !== 'Auto-Detect' ? disasterType : 'Flood')
+    setSosDescription('Simulated Emergency Panic Beacon Activated. Rapid decision-support dispatch requested.')
+    acquireSosGps()
+  }
+
+  async function handleConfirmSosTransmission() {
+    if (!sosLocation.trim()) {
+      setSosError('Please provide a valid location or landmark for the SOS beacon.')
+      return
+    }
+
+    if (!isFullyConnected) {
+      await handleSaveOfflineSosDraft()
+      return
+    }
+
+    setIsTransmittingSos(true)
+    setSosError('')
+
+    try {
+      const idempotencyKey = generateIdempotencyKey()
+      const data = await submitEmergencySOS(
+        sosLocation.trim(),
+        sosDescription.trim(),
+        sosDisaster,
+        sosCoords,
+        idempotencyKey,
+      )
+
+      setIsSosModalOpen(false)
+      setSubmissionResult(data)
+    } catch (err) {
+      setSosError(
+        `${err.message || 'Transmission failed.'} You can save this as an offline draft to sync when connection restores.`,
+      )
+    } finally {
+      setIsTransmittingSos(false)
+    }
+  }
+
+  async function handleSaveOfflineSosDraft() {
+    if (!sosLocation.trim()) {
+      setSosError('Please provide a valid location or landmark for the offline SOS draft.')
+      return
+    }
+
+    setIsTransmittingSos(true)
+    setSosError('')
+
+    try {
+      await saveOfflineDraft({
+        location: sosLocation.trim(),
+        description: sosDescription.trim(),
+        disaster_type: sosDisaster,
+        coordinates: sosCoords,
+        is_sos: true,
+        report_type: 'sos',
+      })
+
+      setIsSosModalOpen(false)
+      await refreshDrafts()
+      setOfflineNotice(
+        'Simulated SOS draft saved to device queue. NOTICE: Offline reports have NOT reached dispatchers. In actual danger, call 112 directly.',
+      )
+    } catch (err) {
+      setSosError(err.message || 'Unable to save offline SOS draft.')
+    } finally {
+      setIsTransmittingSos(false)
+    }
+  }
+
   // Auto-refresh tracked report status (lower frequency in low-bandwidth mode)
   useEffect(() => {
     const token = trackedReport?.tracking_token || submissionResult?.tracking_token
@@ -182,6 +291,8 @@ export default function CitizenPortal() {
         disaster_type: disasterType,
         image_data: imageDataUrl,
         image_name: imageName,
+        is_sos: false,
+        report_type: 'standard',
       })
 
       setLocation('')
@@ -252,13 +363,21 @@ export default function CitizenPortal() {
         fileToUpload = dataURLtoFile(draft.image_data, draft.image_name || 'draft_image.jpg')
       }
 
-      const res = await submitEmergencyReport(
-        draft.location,
-        draft.description,
-        fileToUpload,
-        draft.disaster_type,
-        draft.idempotency_key,
-      )
+      const res = draft.is_sos
+        ? await submitEmergencySOS(
+            draft.location,
+            draft.description,
+            draft.disaster_type,
+            draft.coordinates,
+            draft.idempotency_key,
+          )
+        : await submitEmergencyReport(
+            draft.location,
+            draft.description,
+            fileToUpload,
+            draft.disaster_type,
+            draft.idempotency_key,
+          )
 
       await updateDraft(draft.id, {
         status: 'confirmed',
@@ -305,13 +424,21 @@ export default function CitizenPortal() {
           fileToUpload = dataURLtoFile(draft.image_data, draft.image_name || 'draft_image.jpg')
         }
 
-        const res = await submitEmergencyReport(
-          draft.location,
-          draft.description,
-          fileToUpload,
-          draft.disaster_type,
-          draft.idempotency_key,
-        )
+        const res = draft.is_sos
+          ? await submitEmergencySOS(
+              draft.location,
+              draft.description,
+              draft.disaster_type,
+              draft.coordinates,
+              draft.idempotency_key,
+            )
+          : await submitEmergencyReport(
+              draft.location,
+              draft.description,
+              fileToUpload,
+              draft.disaster_type,
+              draft.idempotency_key,
+            )
 
         await updateDraft(draft.id, {
           status: 'confirmed',
@@ -451,6 +578,30 @@ export default function CitizenPortal() {
                   <p>Provide verified on-the-ground details to assist dispatch triage.</p>
                 </div>
 
+                {/* Simulated Emergency GPS SOS Module */}
+                <div className="demo-sos-module">
+                  <div className="demo-sos-badge">PROTOTYPE EXERCISE SIMULATION</div>
+                  <div className="demo-sos-header">
+                    <span className="demo-sos-icon" aria-hidden="true">🚨</span>
+                    <div>
+                      <h3>One-Touch Demo GPS SOS</h3>
+                      <p>
+                        Prototype simulation only: Generates a priority triage beacon using device GPS.
+                        <strong> Does NOT contact 911/112 or dispatch real responders.</strong>
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn-trigger-sos"
+                    onClick={handleOpenSosModal}
+                  >
+                    <span className="sos-beacon-ping" />
+                    <span>ACTIVATE DEMO SOS BEACON</span>
+                  </button>
+                </div>
+
                 {error && (
                   <div className="alert-message error" role="alert">
                     {error}
@@ -579,8 +730,16 @@ export default function CitizenPortal() {
                 <div className="success-icon-badge" aria-hidden="true">
                   ✓
                 </div>
-                <h2>Report Transmitted to Command Center</h2>
-                <p>Your emergency has been registered in the active triage response queue.</p>
+                <h2>
+                  {submissionResult.is_sos
+                    ? 'Simulated SOS Beacon Registered'
+                    : 'Report Transmitted to Command Center'}
+                </h2>
+                <p>
+                  {submissionResult.is_sos
+                    ? 'SIMULATION ONLY: Emergency panic beacon received in prototype triage radar. No real dispatch has occurred.'
+                    : 'Your emergency has been registered in the active triage response queue.'}
+                </p>
 
                 <div className="tracking-code-card">
                   <span className="tracking-label">YOUR PRIVATE TRACKING ID</span>
@@ -608,6 +767,9 @@ export default function CitizenPortal() {
                       {(!submissionResult.disaster || submissionResult.disaster === 'Flood') && '🌊 '}
                       {submissionResult.disaster || 'Flood'}
                     </span>
+                    {submissionResult.is_sos && (
+                      <span className="sos-pill-badge">🚨 SIMULATED SOS</span>
+                    )}
                     <strong className={`status-pill ${String(submissionResult.severity || 'moderate').toLowerCase()}`}>
                       {submissionResult.severity || 'Moderate'} Priority
                     </strong>
@@ -623,6 +785,7 @@ export default function CitizenPortal() {
                     <li>Move to higher ground or upper floor if water is rising.</li>
                     <li>Avoid touching electrical outlets, fallen cables, or submerged wiring.</li>
                     <li>Keep your mobile device battery conserved for rescue coordinator contact.</li>
+                    <li><strong>In immediate life danger, call 112 / 100 / 108 directly.</strong></li>
                   </ul>
                 </div>
 
@@ -721,6 +884,9 @@ export default function CitizenPortal() {
                     <div className="draft-card-header">
                       <div className="draft-meta">
                         <span className="draft-disaster-badge">{draft.disaster_type}</span>
+                        {draft.is_sos && (
+                          <span className="draft-sos-badge">🚨 DEMO SOS</span>
+                        )}
                         <span className={`draft-status-pill ${draft.status}`}>
                           {draft.status.toUpperCase()}
                         </span>
@@ -850,9 +1016,14 @@ export default function CitizenPortal() {
                       Auto-refreshing status {lowBandwidthMode && '(low-bandwidth cadence)'}
                     </small>
                   </div>
-                  <span className={`status-badge-live ${String(trackedReport.status || 'reported').toLowerCase()}`}>
-                    {String(trackedReport.status || 'reported').toUpperCase()}
-                  </span>
+                  <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                    {trackedReport.is_sos && (
+                      <span className="sos-pill-badge">🚨 SOS</span>
+                    )}
+                    <span className={`status-badge-live ${String(trackedReport.status || 'reported').toLowerCase()}`}>
+                      {String(trackedReport.status || 'reported').toUpperCase()}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="tracked-details-grid">
@@ -881,6 +1052,122 @@ export default function CitizenPortal() {
           </section>
         )}
       </main>
+
+      {/* Demo GPS SOS Confirmation & Manual Fallback Modal */}
+      {isSosModalOpen && (
+        <div className="sos-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sos-modal-title">
+          <div className="sos-modal-card">
+            <div className="sos-modal-header">
+              <span className="sos-modal-alert-icon" aria-hidden="true">🚨</span>
+              <div>
+                <span className="sos-modal-tag">PROTOTYPE EXERCISE ONLY</span>
+                <h2 id="sos-modal-title">Simulated Emergency SOS Beacon</h2>
+              </div>
+            </div>
+
+            <div className="sos-modal-warning">
+              <strong>CRITICAL DISCLAIMER:</strong> This is a prototype decision-support demo. Pressing confirm will <strong>NOT</strong> dispatch real police, fire, or ambulance services. If you or someone is in immediate life-threatening danger, call <strong>112 / 100 / 108</strong> now.
+            </div>
+
+            <div className="sos-modal-body">
+              <div className="form-group">
+                <label htmlFor="sos-disaster-select">Disaster Scenario</label>
+                <select
+                  id="sos-disaster-select"
+                  className="form-input"
+                  value={sosDisaster}
+                  onChange={(e) => setSosDisaster(e.target.value)}
+                >
+                  <option value="Flood">🌊 Flood (Rising Water / Trapped)</option>
+                  <option value="Fire">🔥 Fire (Smoke / Structural)</option>
+                  <option value="Earthquake">🏚️ Earthquake (Tremor / Rubble)</option>
+                  <option value="Cyclone">🌀 Cyclone (Gale / Storm Surge)</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <div className="label-with-action">
+                  <label htmlFor="sos-location-input">Beacon Location / Coordinates</label>
+                  <button
+                    type="button"
+                    className="gps-btn"
+                    onClick={acquireSosGps}
+                    disabled={isAcquiringSosGps}
+                  >
+                    {isAcquiringSosGps ? 'Locating GPS…' : '📍 Refresh GPS'}
+                  </button>
+                </div>
+
+                {sosCoords && (
+                  <div className="sos-gps-badge">
+                    <span>GPS Acquired: {sosCoords.latitude.toFixed(5)}, {sosCoords.longitude.toFixed(5)}</span>
+                    <small>(Accuracy: ±{sosCoords.accuracy ? Math.round(sosCoords.accuracy) : 10}m)</small>
+                  </div>
+                )}
+
+                <input
+                  id="sos-location-input"
+                  type="text"
+                  className="form-input"
+                  placeholder="Street address or nearby landmark"
+                  value={sosLocation}
+                  onChange={(e) => setSosLocation(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="sos-notes-input">Emergency Condition (Optional)</label>
+                <input
+                  id="sos-notes-input"
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. 4 people trapped on roof, water waist high"
+                  value={sosDescription}
+                  onChange={(e) => setSosDescription(e.target.value)}
+                />
+              </div>
+
+              {sosError && (
+                <div className="alert-message error" role="alert">
+                  {sosError}
+                </div>
+              )}
+            </div>
+
+            <div className="sos-modal-footer">
+              <button
+                type="button"
+                className="btn-cancel-sos"
+                onClick={() => setIsSosModalOpen(false)}
+                disabled={isTransmittingSos}
+              >
+                Cancel
+              </button>
+
+              {isFullyConnected ? (
+                <button
+                  type="button"
+                  className="btn-confirm-sos"
+                  onClick={handleConfirmSosTransmission}
+                  disabled={isTransmittingSos}
+                >
+                  {isTransmittingSos ? 'TRANSMITTING BEACON…' : 'TRANSMIT DEMO SOS'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-confirm-sos offline"
+                  onClick={handleSaveOfflineSosDraft}
+                  disabled={isTransmittingSos}
+                >
+                  SAVE AS OFFLINE SOS DRAFT
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

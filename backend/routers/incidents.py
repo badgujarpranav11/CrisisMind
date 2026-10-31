@@ -11,8 +11,10 @@ from database import (
 )
 from security import (
     apply_incident_privacy,
+    check_rate_limit,
     get_current_user_from_header,
     is_authenticated_responder,
+    tracking_rate_limiter,
 )
 
 router = APIRouter(tags=["Incidents"])
@@ -29,15 +31,21 @@ def list_incidents(
     privacy: str | None = Query(default=None),
     severity: str | None = Query(default=None),
     status: str | None = Query(default=None),
+    is_sos: bool | None = Query(default=None),
 ):
-    """Return stored emergency incidents with optional priority/status filters and privacy safeguards."""
+    """Return stored emergency incidents with optional priority/status/SOS filters and privacy safeguards."""
     is_authorized = is_authenticated_responder(authorization, x_crisismind_key)
 
     clean_severity = severity if isinstance(severity, str) else None
     clean_status = status if isinstance(status, str) else None
     clean_privacy = privacy if isinstance(privacy, str) else None
+    clean_is_sos = is_sos if isinstance(is_sos, bool) else None
 
-    raw_incidents = get_all_incidents(severity_filter=clean_severity, status_filter=clean_status)
+    raw_incidents = get_all_incidents(
+        severity_filter=clean_severity,
+        status_filter=clean_status,
+        is_sos_filter=clean_is_sos,
+    )
     force_mask = (clean_privacy == "masked")
 
     return {
@@ -98,7 +106,10 @@ def change_incident_status(
 
 
 @router.get("/citizen/track/{tracking_token}")
-def track_incident_status(tracking_token: str):
+def track_incident_status(
+    tracking_token: str,
+    _rate_limit: None = Depends(check_rate_limit(tracking_rate_limiter)),
+):
     """Allow a citizen to privately track their own report status by tracking code."""
     incident = get_incident_by_tracking_token(tracking_token)
     if incident is None:

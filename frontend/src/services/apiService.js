@@ -51,6 +51,36 @@ export async function submitEmergencyReport(
   return response.json()
 }
 
+export async function submitEmergencySOS(
+  location,
+  description = 'Simulated Emergency Panic Beacon Activated.',
+  disasterType = 'Auto-Detect',
+  coords = null,
+  idempotencyKey = null,
+) {
+  const payload = {
+    location,
+    description,
+    disaster_type: disasterType,
+    latitude: coords?.latitude ?? null,
+    longitude: coords?.longitude ?? null,
+  }
+  if (idempotencyKey) {
+    payload.idempotency_key = idempotencyKey
+  }
+
+  const response = await fetch(`${API_BASE}/analyze-sos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Unable to transmit simulated SOS beacon.')
+  }
+  return response.json()
+}
+
 export async function trackEmergencyReport(trackingToken) {
   const token = trackingToken.trim()
   const response = await fetch(`${API_BASE}/citizen/track/${encodeURIComponent(token)}`)
@@ -61,10 +91,11 @@ export async function trackEmergencyReport(trackingToken) {
   return response.json()
 }
 
-export async function fetchIncidents(severity = '', status = '') {
+export async function fetchIncidents(severity = '', status = '', isSos = null) {
   const params = new URLSearchParams()
   if (severity && severity !== 'all') params.append('severity', severity)
   if (status && status !== 'all') params.append('status', status)
+  if (isSos !== null && isSos !== undefined) params.append('is_sos', String(isSos))
 
   const url = `${API_BASE}/incidents${params.toString() ? `?${params.toString()}` : ''}`
   const response = await fetch(url, {

@@ -4,7 +4,7 @@ import logging
 import re
 import secrets
 from typing import Any
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from database import get_incident_by_idempotency_key, save_incident
@@ -20,7 +20,7 @@ from services.recommendation_service import recommend_best_resource
 from services.resource_recommender import recommend_resources
 from services.vision_service import analyze_image_with_gemini, mock_vision_analysis
 from services.weather_service import get_weather, get_weather_severity
-from security import sanitize_input_text
+from security import check_rate_limit, report_rate_limiter, sanitize_input_text
 
 logger = logging.getLogger("crisismind.analysis")
 router = APIRouter(tags=["Analysis"])
@@ -30,6 +30,20 @@ class EmergencyReport(BaseModel):
     location: str = Field(min_length=2, max_length=120)
     description: str = Field(min_length=10, max_length=2000)
     disaster_type: str | None = Field(default="Auto-Detect", max_length=50)
+    idempotency_key: str | None = Field(default=None, max_length=64)
+    is_sos: bool = Field(default=False)
+    report_type: str | None = Field(default="standard", max_length=20)
+
+
+class SOSReportRequest(BaseModel):
+    location: str = Field(min_length=2, max_length=120)
+    description: str | None = Field(
+        default="Simulated Emergency Panic Beacon Activated. Rapid decision-support dispatch requested.",
+        max_length=2000,
+    )
+    disaster_type: str | None = Field(default="Auto-Detect", max_length=50)
+    latitude: float | None = Field(default=None)
+    longitude: float | None = Field(default=None)
     idempotency_key: str | None = Field(default=None, max_length=64)
 
 
@@ -103,8 +117,11 @@ def build_analysis_response(
     vision_analysis: dict[str, Any] | None = None,
     disaster_hint: str = "Auto-Detect",
     idempotency_key: str | None = None,
+    is_sos: bool = False,
+    report_type: str = "standard",
+    provided_coords: dict[str, float] | None = None,
 ) -> dict[str, Any]:
-    """Run analysis, geocode the report location, save the incident, and return it."""
+    """Run analysis, geocode or attach coordinates, save the incident, and return it."""
     clean_location = sanitize_input_text(location)
     clean_description = sanitize_input_text(description)
 
@@ -116,13 +133,30 @@ def build_analysis_response(
     base_score, factors, explanation = calculate_crisis_priority(structured_analysis)
     visual_adjustment, visual_explanation = get_visual_risk_adjustment(image_analysis)
 
-    final_score = min(base_score + visual_adjustment, 100)
+    # Moderate explainable boost for simulated SOS beacon without overriding risk factors or clamping to 100
+    sos_adjustment = 15 if is_sos else 0
+    if is_sos:
+        factors["sos_beacon"] = sos_adjustment
+        explanation.append("Simulated citizen GPS emergency beacon activated (Demo Prototype)")
+
+    final_score = min(base_score + visual_adjustment + sos_adjustment, 100)
     if visual_adjustment > 0:
         factors["visual_adjustment"] = visual_adjustment
         if visual_explanation and visual_explanation not in explanation:
             explanation.append(visual_explanation)
 
-    coordinates = geocode_location(clean_location)
+    if (
+        provided_coords
+        and provided_coords.get("latitude") is not None
+        and provided_coords.get("longitude") is not None
+    ):
+        coordinates = {
+            "latitude": float(provided_coords["latitude"]),
+            "longitude": float(provided_coords["longitude"]),
+        }
+    else:
+        coordinates = geocode_location(clean_location)
+
     weather = get_weather(
         coordinates["latitude"] if coordinates else None,
         coordinates["longitude"] if coordinates else None,
@@ -165,7 +199,7 @@ def build_analysis_response(
         recommendation_text,
     )
 
-    tracking_token = f"CM-{secrets.token_hex(6).upper()}"
+    tracking_token = f"CM-{secrets.token_hex(8).upper()}"
     unpersisted_data = {
         "success": True,
         "location": clean_location,
@@ -195,6 +229,9 @@ def build_analysis_response(
         "longitude": coordinates["longitude"] if coordinates else None,
         "coordinates_available": coordinates is not None,
         "idempotency_key": idempotency_key,
+        "is_sos": is_sos,
+        "report_type": report_type,
+        "is_demo_simulation": is_sos,
     }
     saved_incident = save_incident(unpersisted_data)
 
@@ -222,7 +259,10 @@ def build_analysis_response(
 
 
 @router.post("/analyze-report")
-def analyze_report(report: EmergencyReport):
+def analyze_report(
+    report: EmergencyReport,
+    _rate_limit: None = Depends(check_rate_limit(report_rate_limiter)),
+):
     """Analyze one text report using NLP/Gemini with the unified scoring engine and idempotency support."""
     clean_key = sanitize_input_text(report.idempotency_key) if report.idempotency_key else None
     if clean_key:
@@ -242,6 +282,49 @@ def analyze_report(report: EmergencyReport):
         no_image_analysis(),
         disaster_hint=disaster_hint,
         idempotency_key=clean_key,
+        is_sos=bool(report.is_sos),
+        report_type=report.report_type or ("sos" if report.is_sos else "standard"),
+    )
+
+
+@router.post("/analyze-sos")
+def analyze_sos(
+    report: SOSReportRequest,
+    _rate_limit: None = Depends(check_rate_limit(report_rate_limiter)),
+):
+    """Process a simulated citizen GPS SOS panic beacon with idempotency and duplicate clustering."""
+    clean_key = sanitize_input_text(report.idempotency_key) if report.idempotency_key else None
+    if clean_key:
+        existing = get_incident_by_idempotency_key(clean_key)
+        if existing:
+            logger.info("Idempotent replay detected for SOS key '%s'. Returning existing incident #%s", clean_key, existing["id"])
+            replay = dict(existing)
+            replay["is_idempotent_replay"] = True
+            return replay
+
+    provided_coords = None
+    if report.latitude is not None and report.longitude is not None:
+        try:
+            provided_coords = {
+                "latitude": float(report.latitude),
+                "longitude": float(report.longitude),
+            }
+        except (ValueError, TypeError):
+            provided_coords = None
+
+    location = report.location.strip()
+    description = (report.description or "Simulated Emergency Panic Beacon Activated.").strip()
+    disaster_hint = (report.disaster_type or "Auto-Detect").strip()
+
+    return build_analysis_response(
+        location,
+        description,
+        no_image_analysis(),
+        disaster_hint=disaster_hint,
+        idempotency_key=clean_key,
+        is_sos=True,
+        report_type="sos",
+        provided_coords=provided_coords,
     )
 
 
@@ -251,7 +334,9 @@ async def analyze_report_with_image(
     description: str = Form(min_length=10, max_length=2000),
     disaster_type: str = Form(default="Auto-Detect"),
     idempotency_key: str | None = Form(default=None),
+    is_sos: bool = Form(default=False),
     image: UploadFile | None = File(default=None),
+    _rate_limit: None = Depends(check_rate_limit(report_rate_limiter)),
 ):
     """Analyze a report with an optional image, disaster selector, and idempotency key."""
     clean_key = sanitize_input_text(idempotency_key) if idempotency_key else None
@@ -293,6 +378,8 @@ async def analyze_report_with_image(
         vision_analysis,
         disaster_hint=clean_disaster,
         idempotency_key=clean_key,
+        is_sos=is_sos,
+        report_type="sos" if is_sos else "standard",
     )
 
 

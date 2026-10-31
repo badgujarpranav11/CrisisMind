@@ -139,6 +139,8 @@ def publish_incident_created(incident: dict[str, Any]) -> dict[str, Any]:
         "ai_analysis": incident.get("ai_analysis"),
         "image_analysis": incident.get("image_analysis"),
         "visual_adjustment": incident.get("visual_adjustment", 0),
+        "is_sos": bool(incident.get("is_sos")),
+        "report_type": str(incident.get("report_type") or "standard"),
         "created_at": incident.get("created_at"),
     }
     return websocket_manager.broadcast_sync("INCIDENT_CREATED", event_data)

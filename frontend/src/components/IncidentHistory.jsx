@@ -78,7 +78,12 @@ function IncidentHistory({ refreshToken, incidentsList, onSelectIncident }) {
               style={{ cursor: onSelectIncident ? 'pointer' : 'default' }}
             >
               <div className="history-item-top">
-                <strong>{incident.location || 'Unknown location'}</strong>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <strong>{incident.location || 'Unknown location'}</strong>
+                  {incident.is_sos && (
+                    <span className="sos-incident-tag">🚨 SOS</span>
+                  )}
+                </div>
                 <span className={`severity-chip ${String(incident.severity || 'moderate').toLowerCase()}`}>
                   {incident.severity || 'Moderate'}
                 </span>

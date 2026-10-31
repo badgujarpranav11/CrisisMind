@@ -83,6 +83,7 @@ export default function CommandDashboard() {
   const [severityFilter, setSeverityFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [disasterFilter, setDisasterFilter] = useState('all')
+  const [sosOnlyFilter, setSosOnlyFilter] = useState(false)
   const [intakeDisaster, setIntakeDisaster] = useState('Auto-Detect')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusUpdating, setStatusUpdating] = useState(false)
@@ -134,6 +135,8 @@ export default function CommandDashboard() {
         weather: inc.weather,
         ai_analysis: inc.ai_analysis,
         image_analysis: inc.image_analysis,
+        is_sos: Boolean(inc.is_sos),
+        report_type: inc.report_type || (inc.is_sos ? 'sos' : 'standard'),
         created_at: inc.created_at,
       }
 
@@ -142,7 +145,9 @@ export default function CommandDashboard() {
       setLiveToast({
         id: event.event_id,
         type: 'INCIDENT_CREATED',
-        title: `🚨 Live Alert: New ${inc.severity || 'Critical'} Incident`,
+        title: inc.is_sos
+          ? `🚨 LIVE SOS BEACON ACTIVATED (${inc.disaster || 'Emergency'})`
+          : `🚨 Live Alert: New ${inc.severity || 'Critical'} Incident`,
         location: inc.location || 'Unknown location',
         description: inc.description || 'Emergency assistance requested.',
       })
@@ -210,6 +215,9 @@ export default function CommandDashboard() {
 
   const filteredIncidents = useMemo(() => {
     return incidents.filter((incident) => {
+      if (sosOnlyFilter && !incident.is_sos) {
+        return false
+      }
       if (severityFilter !== 'all' && String(incident.severity || '').toLowerCase() !== severityFilter.toLowerCase()) {
         return false
       }
@@ -227,11 +235,12 @@ export default function CommandDashboard() {
       }
       return true
     })
-  }, [incidents, severityFilter, statusFilter, disasterFilter, searchQuery])
+  }, [incidents, severityFilter, statusFilter, disasterFilter, sosOnlyFilter, searchQuery])
 
   const selectedIncident = incidents.find((inc) => String(inc.id) === String(selectedIncidentId))
 
   const criticalIncidentCount = incidents.filter((incident) => incident.severity === 'Critical').length
+  const sosIncidentCount = incidents.filter((incident) => incident.is_sos).length
   const unreadAlertCount = alerts.filter((alert) => !alert.read).length
   const dashboardStats = [
     { label: 'Critical Incidents', value: String(criticalIncidentCount).padStart(2, '0'), tone: 'critical', source: 'Live Database' },
@@ -497,6 +506,17 @@ export default function CommandDashboard() {
             />
           </div>
 
+          <div className="filter-group">
+            <button
+              type="button"
+              className={`filter-sos-btn ${sosOnlyFilter ? 'active' : ''}`}
+              onClick={() => setSosOnlyFilter((prev) => !prev)}
+              title="Filter to simulated GPS SOS beacons only"
+            >
+              🚨 SOS Beacons ({sosIncidentCount})
+            </button>
+          </div>
+
           <div className="filter-summary">
             Showing <strong>{filteredIncidents.length}</strong> of {incidents.length} incidents
           </div>
@@ -507,6 +527,11 @@ export default function CommandDashboard() {
           <section className="selected-incident-status-bar">
             <div className="status-bar-info">
               <span className="status-label-badge">ACTIVE INCIDENT #{selectedIncident.id}</span>
+              {selectedIncident.is_sos && (
+                <span className="sos-beacon-live-badge">
+                  🚨 SIMULATED SOS
+                </span>
+              )}
               <strong>{selectedIncident.location}</strong>
               <span className={`incident-current-status ${String(selectedIncident.status || 'reported').toLowerCase()}`}>
                 STATUS: {String(selectedIncident.status || 'reported').toUpperCase()}
