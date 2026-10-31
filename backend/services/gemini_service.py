@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from services.disaster_engine import CANONICAL_DISASTERS, normalize_disaster_type
+
 try:
     from dotenv import load_dotenv
 except ImportError:
@@ -25,7 +27,7 @@ DEFAULT_MODEL = "gemini-2.5-flash"
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
-        "disaster_type": {"type": "string"},
+        "disaster_type": {"type": "string", "enum": ["Flood", "Fire", "Earthquake", "Cyclone"]},
         "severity": {"type": "string"},
         "people_at_risk": {"type": "string"},
         "urgency": {"type": "string"},
@@ -50,7 +52,9 @@ RESPONSE_SCHEMA = {
 
 
 def _prompt(location: str, description: str) -> str:
-    return f"""You are an emergency-intelligence analyst. Assess the report below for emergency-response planning.
+    return f"""You are an emergency-intelligence analyst specializing in rapid triage across Flood, Fire, Earthquake, and Cyclone disasters.
+Assess the report below for emergency-response planning.
+Classify disaster_type as exactly one of: Flood, Fire, Earthquake, Cyclone.
 Return JSON only, with no markdown, commentary, or fields outside the requested schema.
 
 Use concise, operational wording. Severity must be one of Low, Moderate, High, Critical. Confidence must be a number from 0 to 100.
@@ -91,22 +95,24 @@ def _validate_response(value: Any) -> dict[str, Any] | None:
     if severity not in {"Low", "Moderate", "High", "Critical"}:
         return None
 
+    canonical_disaster = normalize_disaster_type(value["disaster_type"])
+
     return {
-        "disaster_type": value["disaster_type"].strip(),
+        "disaster_type": canonical_disaster,
         "severity": severity,
         "people_at_risk": value["people_at_risk"].strip(),
         "urgency": value["urgency"].strip(),
         "recommended_resources": lists["recommended_resources"],
         "recommended_actions": lists["recommended_actions"],
         "reasoning": lists["reasoning"],
-        "confidence": round(max(0, min(confidence, 100))),
+        "confidence": round(max(0.0, min(confidence, 100.0)), 1),
         "estimated_response_time": value["estimated_response_time"].strip(),
         "provider": "gemini",
     }
 
 
 def analyze_emergency_with_gemini(location: str, description: str) -> dict[str, Any] | None:
-    """Analyze a report with Gemini and return validated JSON, or None on any failure."""
+    """Return a validated Gemini response, or None to trigger the deterministic fallback."""
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key or genai is None:
         return None
@@ -117,7 +123,7 @@ def analyze_emergency_with_gemini(location: str, description: str) -> dict[str, 
             model=os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
             contents=_prompt(location, description),
             config={
-                "temperature": 0.2,
+                "temperature": 0.1,
                 "response_mime_type": "application/json",
                 "response_json_schema": RESPONSE_SCHEMA,
             },
@@ -129,5 +135,5 @@ def analyze_emergency_with_gemini(location: str, description: str) -> dict[str, 
             parsed = parsed.model_dump()
         return _validate_response(parsed)
     except Exception:
-        # API/network/model errors must never prevent an emergency report from being handled.
+        # A network or service issue with Gemini must never prevent incident intake.
         return None

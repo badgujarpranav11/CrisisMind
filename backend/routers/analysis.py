@@ -1,14 +1,17 @@
 """Analysis endpoints for emergency text reports and uploaded images."""
 
+import logging
 import re
 import secrets
+from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from database import save_incident
 from services.alert_service import trigger_emergency_alert
-from services.crisis_engine import calculate_crisis_priority as calculate_explainable_priority, get_priority_rank
+from services.crisis_engine import get_priority_rank
 from services.crisis_score import calculate_crisis_priority, get_recommendation, get_severity
+from services.disaster_engine import normalize_disaster_type
 from services.emergency_analyzer import EmergencyAnalysis, extract_emergency_information
 from services.gemini_service import analyze_emergency_with_gemini
 from services.geocoding_service import geocode_location
@@ -19,12 +22,14 @@ from services.vision_service import analyze_image_with_gemini, mock_vision_analy
 from services.weather_service import get_weather, get_weather_severity
 from security import sanitize_input_text
 
+logger = logging.getLogger("crisismind.analysis")
 router = APIRouter(tags=["Analysis"])
 
 
 class EmergencyReport(BaseModel):
     location: str = Field(min_length=2, max_length=120)
     description: str = Field(min_length=10, max_length=2000)
+    disaster_type: str | None = Field(default="Auto-Detect", max_length=50)
 
 
 def _normalize_gemini_urgency(urgency: str, fallback: str) -> str:
@@ -49,19 +54,22 @@ def _gemini_people_estimate(value: str, fallback: int | None) -> tuple[int | Non
     return estimates.get(value.lower(), fallback), value.lower() in estimates
 
 
-def _analysis_from_gemini(gemini: dict, fallback: EmergencyAnalysis) -> EmergencyAnalysis:
-    people_at_risk, is_estimated = _gemini_people_estimate(gemini["people_at_risk"], fallback.people_at_risk)
+def _analysis_from_gemini(gemini: dict[str, Any], fallback: EmergencyAnalysis) -> EmergencyAnalysis:
+    people_at_risk, is_estimated = _gemini_people_estimate(str(gemini.get("people_at_risk", "")), fallback.people_at_risk)
+    disaster = normalize_disaster_type(gemini.get("disaster_type") or fallback.disaster_type)
     return EmergencyAnalysis(
-        disaster_type=gemini["disaster_type"],
+        disaster_type=disaster,
         people_at_risk=people_at_risk,
         people_at_risk_estimated=is_estimated or fallback.people_at_risk_estimated,
         people_at_risk_unit="people" if people_at_risk is not None else None,
         vulnerable_people=fallback.vulnerable_people,
-        urgency=_normalize_gemini_urgency(gemini["urgency"], fallback.urgency),
-        severity=gemini["severity"],
+        urgency=_normalize_gemini_urgency(gemini.get("urgency", ""), fallback.urgency),
+        severity=gemini.get("severity", fallback.severity),
         road_status=fallback.road_status,
+        hazard_condition=fallback.hazard_condition,
         water_condition=fallback.water_condition,
-        key_risk_indicators=gemini["reasoning"] or fallback.key_risk_indicators,
+        structural_damage=fallback.structural_damage,
+        key_risk_indicators=gemini.get("reasoning") or fallback.key_risk_indicators,
     )
 
 
@@ -71,7 +79,7 @@ def _fallback_ai_analysis(
     recommendations: list[dict],
     reasoning: list[str],
     recommendation: str,
-) -> dict:
+) -> dict[str, Any]:
     people_at_risk = "Not reported" if analysis.people_at_risk is None else str(analysis.people_at_risk)
     return {
         "disaster_type": analysis.disaster_type,
@@ -90,47 +98,45 @@ def _fallback_ai_analysis(
 def build_analysis_response(
     location: str,
     description: str,
-    image_analysis: dict,
-    vision_analysis: dict | None = None,
-) -> dict:
+    image_analysis: dict[str, Any],
+    vision_analysis: dict[str, Any] | None = None,
+    disaster_hint: str = "Auto-Detect",
+) -> dict[str, Any]:
     """Run analysis, geocode the report location, save the incident, and return it."""
     clean_location = sanitize_input_text(location)
     clean_description = sanitize_input_text(description)
 
-    fallback_analysis = extract_emergency_information(clean_description)
+    fallback_analysis = extract_emergency_information(clean_description, disaster_hint=disaster_hint)
     gemini_analysis = analyze_emergency_with_gemini(clean_location, clean_description)
     structured_analysis = _analysis_from_gemini(gemini_analysis, fallback_analysis) if gemini_analysis else fallback_analysis
-    _, factors, _ = calculate_crisis_priority(structured_analysis)
+
+    # Unified explainable priority score & factor breakdown contract
+    base_score, factors, explanation = calculate_crisis_priority(structured_analysis)
     visual_adjustment, visual_explanation = get_visual_risk_adjustment(image_analysis)
 
-    text_intelligence = gemini_analysis or {
-        "disaster_type": structured_analysis.disaster_type,
-        "severity": structured_analysis.severity,
-        "people_at_risk": "Not reported" if structured_analysis.people_at_risk is None else str(structured_analysis.people_at_risk),
-        "urgency": structured_analysis.urgency,
-        "confidence": 0,
-        "reasoning": structured_analysis.key_risk_indicators,
-    }
+    final_score = min(base_score + visual_adjustment, 100)
+    if visual_adjustment > 0:
+        factors["visual_adjustment"] = visual_adjustment
+        if visual_explanation and visual_explanation not in explanation:
+            explanation.append(visual_explanation)
+
     coordinates = geocode_location(clean_location)
     weather = get_weather(
         coordinates["latitude"] if coordinates else None,
         coordinates["longitude"] if coordinates else None,
     )
-    priority = calculate_explainable_priority(
-        text_intelligence,
-        vision_analysis,
-        weather_severity=get_weather_severity(weather),
-    )
-    score = min(priority["crisis_score"] + visual_adjustment, 100)
-    explanation = priority["explanation"]
-    if visual_explanation:
-        explanation = [*explanation, visual_explanation]
 
-    recommended_resources, resource_summary = recommend_resources(structured_analysis, score)
-    risk_level = get_severity(score).upper()
+    recommended_resources, resource_summary = recommend_resources(structured_analysis, final_score)
+    risk_level = get_severity(final_score).upper()
     severity = risk_level.title()
-    priority_rank = get_priority_rank(score)
-    road_blocked = bool(vision_analysis and vision_analysis.get("road_blocked")) or structured_analysis.road_status == "Blocked"
+    priority_rank = get_priority_rank(final_score)
+    recommendation_text = get_recommendation(final_score, structured_analysis.disaster_type)
+
+    road_blocked = (
+        bool(vision_analysis and vision_analysis.get("road_blocked"))
+        or structured_analysis.road_status == "Blocked"
+    )
+
     resource_recommendation = recommend_best_resource(
         coordinates["latitude"] if coordinates else None,
         coordinates["longitude"] if coordinates else None,
@@ -140,20 +146,23 @@ def build_analysis_response(
         priority_rank=priority_rank,
         road_blocked=road_blocked,
     )
+
     emergency_alert = trigger_emergency_alert(
-        score,
+        final_score,
         risk_level,
         clean_location,
         structured_analysis.disaster_type,
         resource_recommendation,
     )
+
     ai_analysis = gemini_analysis or _fallback_ai_analysis(
         structured_analysis,
         severity,
         recommended_resources,
         explanation,
-        get_recommendation(score),
+        recommendation_text,
     )
+
     tracking_token = f"CM-{secrets.token_hex(6).upper()}"
     unpersisted_data = {
         "success": True,
@@ -163,18 +172,18 @@ def build_analysis_response(
         "severity": severity,
         "status": "reported",
         "tracking_token": tracking_token,
-        "crisis_score": score,
+        "crisis_score": final_score,
         "risk_level": risk_level,
         "priority_rank": priority_rank,
         "factors": factors,
         "explanation": explanation,
-        "recommendation": get_recommendation(score),
+        "recommendation": recommendation_text,
         "analysis": structured_analysis.to_dict(),
         "recommended_resources": recommended_resources,
         "resource_summary": resource_summary,
         "resource_recommendation": resource_recommendation,
         "emergency_alert": emergency_alert,
-        "resource_data_note": "All resource locations, availability, and distances are simulated demo data.",
+        "resource_data_note": "All resource locations, availability, and distances are simulated demo decision support.",
         "weather": weather,
         "image_analysis": image_analysis,
         "vision_analysis": vision_analysis,
@@ -211,21 +220,25 @@ def build_analysis_response(
 
 @router.post("/analyze-report")
 def analyze_report(report: EmergencyReport):
-    """Analyze a simulated urban flood report with prototype NLP rules."""
+    """Analyze one text report using NLP/Gemini with the unified scoring engine."""
     location = report.location.strip()
     description = report.description.strip()
-    return build_analysis_response(location, description, no_image_analysis())
+    disaster_hint = (report.disaster_type or "Auto-Detect").strip()
+    return build_analysis_response(location, description, no_image_analysis(), disaster_hint=disaster_hint)
 
 
 @router.post("/analyze-report-with-image")
 async def analyze_report_with_image(
     location: str = Form(min_length=2, max_length=120),
     description: str = Form(min_length=10, max_length=2000),
+    disaster_type: str = Form(default="Auto-Detect"),
     image: UploadFile | None = File(default=None),
 ):
-    """Analyze a report with an optional image while preserving JSON endpoint support."""
+    """Analyze a report with an optional image and optional disaster selector."""
     image_analysis = no_image_analysis()
     vision_analysis = None
+    clean_disaster = (disaster_type or "Auto-Detect").strip()
+
     if image is not None:
         allowed_content_types = {"image/jpeg", "image/png", "image/webp", "application/octet-stream"}
         if image.content_type not in allowed_content_types:
@@ -238,14 +251,20 @@ async def analyze_report_with_image(
             raise HTTPException(status_code=400, detail="The uploaded image is empty.")
 
         try:
-            image_analysis = analyze_image(image_bytes)
+            image_analysis = analyze_image(image_bytes, disaster_hint=clean_disaster)
         except ValueError as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
 
         mime_type = image.content_type if image.content_type != "application/octet-stream" else "image/jpeg"
         vision_analysis = analyze_image_with_gemini(image_bytes, mime_type) or mock_vision_analysis()
 
-    return build_analysis_response(location.strip(), description.strip(), image_analysis, vision_analysis)
+    return build_analysis_response(
+        location.strip(),
+        description.strip(),
+        image_analysis,
+        vision_analysis,
+        disaster_hint=clean_disaster,
+    )
 
 
 @router.post("/analyze-image")
@@ -268,4 +287,3 @@ async def analyze_uploaded_image(image: UploadFile = File(...)):
 
     mime_type = image.content_type if image.content_type != "application/octet-stream" else "image/jpeg"
     return analyze_image_with_gemini(image_bytes, mime_type) or mock_vision_analysis()
-

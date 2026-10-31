@@ -21,14 +21,47 @@ export default function CitizenPortal() {
   const [trackedReport, setTrackedReport] = useState(null)
   const [isTrackingLoading, setIsTrackingLoading] = useState(false)
   const [trackingError, setTrackingError] = useState('')
+  const [disasterType, setDisasterType] = useState('Auto-Detect')
 
-  const quickPhrases = [
-    'Rising floodwater',
-    'People trapped on roof',
-    'Elderly residents need help',
-    'Road completely submerged',
-    'Power lines down in water',
-  ]
+  const quickPhrasesByDisaster = {
+    'Auto-Detect': [
+      'People trapped and need rescue',
+      'Elderly or children present',
+      'Road access blocked',
+      'Critical medical emergency',
+      'Power lines down',
+    ],
+    Flood: [
+      'Rising floodwater',
+      'People trapped on roof',
+      'Elderly residents need help',
+      'Road completely submerged',
+      'Water entered homes',
+    ],
+    Fire: [
+      'Flames spreading fast',
+      'Dense smoke inhalation hazard',
+      'Trapped on upper floors',
+      'Exit staircase blocked by fire',
+      'Chemical fumes / burn victims',
+    ],
+    Earthquake: [
+      'Building partially collapsed',
+      'Victims trapped under rubble',
+      'Strong aftershocks shaking',
+      'Gas leak / smell detected',
+      'Deep fissures on road',
+    ],
+    Cyclone: [
+      'Roofs blown off',
+      'Uprooted trees blocking roads',
+      'Power poles and wires down',
+      'Extreme wind gusts & debris',
+      'Storm surge coastal flooding',
+    ],
+  }
+
+  const currentQuickPhrases = quickPhrasesByDisaster[disasterType] || quickPhrasesByDisaster['Auto-Detect']
 
   function appendQuickPhrase(phrase) {
     setDescription((prev) => (prev ? `${prev}, ${phrase}` : phrase))
@@ -91,7 +124,7 @@ export default function CitizenPortal() {
     setError('')
 
     try {
-      const data = await submitEmergencyReport(location.trim(), description.trim(), imageFile)
+      const data = await submitEmergencyReport(location.trim(), description.trim(), imageFile, disasterType)
       setSubmissionResult(data)
       setLocation('')
       setDescription('')
@@ -168,6 +201,22 @@ export default function CitizenPortal() {
 
                 <form onSubmit={handleReportSubmit} className="citizen-form">
                   <div className="form-group">
+                    <label htmlFor="citizen-disaster">Disaster Category</label>
+                    <select
+                      id="citizen-disaster"
+                      className="form-input"
+                      value={disasterType}
+                      onChange={(e) => setDisasterType(e.target.value)}
+                    >
+                      <option value="Auto-Detect">Auto-Detect (AI Classification)</option>
+                      <option value="Flood">🌊 Flood (Water / Inundation)</option>
+                      <option value="Fire">🔥 Fire (Structural / Wildfire)</option>
+                      <option value="Earthquake">🏚️ Earthquake (Tremors / Collapse)</option>
+                      <option value="Cyclone">🌀 Cyclone (Gale Storm / Flying Debris)</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
                     <div className="label-with-action">
                       <label htmlFor="citizen-location">Location / Address</label>
                       <button
@@ -204,7 +253,7 @@ export default function CitizenPortal() {
 
                     <div className="quick-tags-container">
                       <span className="quick-tags-label">Quick add:</span>
-                      {quickPhrases.map((phrase) => (
+                      {currentQuickPhrases.map((phrase) => (
                         <button
                           key={phrase}
                           type="button"
@@ -260,7 +309,14 @@ export default function CitizenPortal() {
 
                 <div className="triage-status-preview">
                   <div className="triage-pill-header">
-                    <span>TRIAGE LEVEL:</span>
+                    <span>DISASTER & TRIAGE:</span>
+                    <span className="disaster-tag-badge" style={{ padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', fontSize: '0.85rem' }}>
+                      {submissionResult.disaster === 'Fire' && '🔥 '}
+                      {submissionResult.disaster === 'Earthquake' && '🏚️ '}
+                      {submissionResult.disaster === 'Cyclone' && '🌀 '}
+                      {(!submissionResult.disaster || submissionResult.disaster === 'Flood') && '🌊 '}
+                      {submissionResult.disaster || 'Flood'}
+                    </span>
                     <strong className={`status-pill ${String(submissionResult.severity || 'moderate').toLowerCase()}`}>
                       {submissionResult.severity || 'Moderate'} Priority
                     </strong>

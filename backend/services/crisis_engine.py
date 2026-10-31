@@ -1,4 +1,8 @@
-"""Explainable, failure-safe weighted crisis-priority decision engine."""
+"""Explainable, failure-safe weighted crisis-priority decision engine.
+
+Calibrates composite scores across text AI, computer vision, road accessibility,
+emergency density, and severe weather signals for all canonical disaster types.
+"""
 
 import re
 from typing import Any, Mapping
@@ -58,9 +62,10 @@ def _people_score(value: Any, emergency_density: Any, people_visible: Any) -> in
 def _visual_score(vision: Mapping[str, Any]) -> int:
     damage_scores = {"low": 5, "moderate": 12, "high": 17, "critical": 20}
     damage = damage_scores.get(_text(vision.get("damage_level")), 0)
-    flood_probability = _number(vision.get("flood_probability"))
-    probability_score = 0 if flood_probability is None else _clamp(flood_probability, 100) * WEIGHTS["visual_damage"] / 100
-    # Damage level and flood probability are complementary evidence; neither can exceed its 20% allocation.
+    
+    # Check flood probability, fire probability, or general visual damage confidence
+    prob = _number(vision.get("flood_probability")) or _number(vision.get("damage_probability")) or _number(vision.get("hazard_probability"))
+    probability_score = 0 if prob is None else _clamp(prob, 100) * WEIGHTS["visual_damage"] / 100
     return round(max(damage, probability_score))
 
 
@@ -115,7 +120,7 @@ def _has_vulnerable_people(text_ai: Mapping[str, Any]) -> bool:
         [str(text_ai.get("people_at_risk", ""))]
         + [str(reason) for reason in text_ai.get("reasoning", []) if isinstance(reason, str)]
     ).lower()
-    return any(term in source_text for term in ("child", "elder", "infant", "disabled", "pregnant"))
+    return any(term in source_text for term in ("child", "elder", "infant", "disabled", "pregnant", "burn", "trapped"))
 
 
 def _explanation(
@@ -124,10 +129,10 @@ def _explanation(
     scores: Mapping[str, int],
 ) -> list[str]:
     explanation = []
-    disaster = _text(text_ai.get("disaster_type"))
+    disaster = _text(text_ai.get("disaster_type")) or "emergency"
     severity = _text(text_ai.get("severity"))
     if severity == "critical":
-        explanation.append(f"Critical {disaster or 'emergency'} detected")
+        explanation.append(f"Critical {disaster} detected")
     elif scores["severity"] >= 24:
         explanation.append("High urgency or severity detected")
 
@@ -138,7 +143,7 @@ def _explanation(
     if vision.get("road_blocked") is True or scores["road_accessibility"] >= 7:
         explanation.append("Road access is blocked or restricted")
     if scores["visual_damage"] >= 15:
-        explanation.append("High visual damage or flood probability detected")
+        explanation.append(f"High visual damage or {disaster} impact detected")
     if scores["ai_confidence"] >= 8:
         explanation.append("High AI confidence supports this assessment")
     if scores["weather"] >= 4:
@@ -172,6 +177,7 @@ def calculate_crisis_priority(
             "crisis_score": score,
             "risk_level": _risk_level(score),
             "priority_rank": get_priority_rank(score),
+            "factors": scores,
             "explanation": _explanation(text_ai, vision, scores),
         }
     except Exception:
@@ -180,5 +186,6 @@ def calculate_crisis_priority(
             "crisis_score": 0,
             "risk_level": "LOW",
             "priority_rank": 4,
+            "factors": {},
             "explanation": ["Priority could only be calculated from the available incident data"],
         }

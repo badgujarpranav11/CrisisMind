@@ -200,3 +200,4 @@ def link_incidents_to_cluster(
             logger.warning("Failed to broadcast manual cluster link: %s", exc)
 
     return {"success": True, "cluster": updated_cluster}
+

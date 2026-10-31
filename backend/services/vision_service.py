@@ -1,4 +1,4 @@
-"""Gemini Vision emergency-image assessment with a safe mock fallback."""
+"""Gemini Vision multi-disaster emergency-image assessment with a safe mock fallback."""
 
 import json
 import os
@@ -51,10 +51,18 @@ RESPONSE_SCHEMA = {
 
 
 def _prompt() -> str:
-    return """You are an emergency-image analyst. Examine this image only for visible emergency-response signals.
-Return JSON only, with no markdown, commentary, or fields outside the requested schema.
+    return """You are a certified emergency-image analyst specializing in multi-disaster triage (Flood, Fire, Earthquake, Cyclone).
+Examine this image only for visible emergency-response signals:
+- Flood: visible submergence, standing water, submerged vehicles.
+- Fire: visible flames, active blaze, smoke plumes, charred structures.
+- Earthquake: visible rubble, structural collapse, wall fissures, debris piles.
+- Cyclone: visible wind damage, uprooted trees, downed power poles, roof destruction.
 
-Use conservative estimates. Count only visibly discernible people, vehicles, and affected buildings. Do not identify people or infer personal attributes. If a signal cannot be determined from the image, use 0 or "Not assessed" and explain why in reasoning. Use severity values Low, Moderate, High, or Critical. Flood probability and confidence must be numbers from 0 to 100."""
+Return JSON only, with no markdown, commentary, or fields outside the requested schema.
+Use conservative estimates. Count only visibly discernible people, vehicles, and affected buildings.
+If a signal cannot be determined from the image, use 0 or "Not assessed" and explain why in reasoning.
+Use severity values Low, Moderate, High, or Critical.
+Confidence and hazard probability must be numbers from 0 to 100."""
 
 
 def _string_list(value: Any) -> list[str] | None:

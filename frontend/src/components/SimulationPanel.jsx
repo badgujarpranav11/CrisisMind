@@ -17,7 +17,29 @@ const factorLabels = {
   people_at_risk: 'People at risk',
   urgency: 'Urgency',
   vulnerable_people: 'Vulnerable people',
-  accessibility: 'Road / access',
+  accessibility: 'Hazard / Access',
+  visual_adjustment: 'Visual Signal',
+}
+
+const HAZARD_OPTIONS = {
+  Flood: ['Flooded homes', 'Rising water', 'Flooded', 'Waterlogged', 'Heavy rainfall', 'Not reported'],
+  Fire: ['Active blaze', 'Heavy smoke', 'Contained fire', 'Smoldering', 'Not reported'],
+  Earthquake: ['Building collapse', 'Severe structural damage', 'Aftershock threat', 'Minor shaking', 'Not reported'],
+  Cyclone: ['Storm surge', 'Extreme gale winds', 'High winds', 'Squall', 'Not reported'],
+}
+
+const HAZARD_LABELS = {
+  Flood: 'Water Condition',
+  Fire: 'Fire / Smoke Condition',
+  Earthquake: 'Structural Condition',
+  Cyclone: 'Storm / Wind Condition',
+}
+
+const DISASTER_ICONS = {
+  Flood: '🌊',
+  Fire: '🔥',
+  Earthquake: '🏚️',
+  Cyclone: '🌀',
 }
 
 function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
@@ -27,11 +49,12 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
   const [simError, setSimError] = useState('')
 
   // Scenario form controls state
+  const [disasterType, setDisasterType] = useState('Flood')
   const [peopleAtRisk, setPeopleAtRisk] = useState(20)
   const [urgency, setUrgency] = useState('Very High')
   const [severity, setSeverity] = useState('Critical')
   const [roadStatus, setRoadStatus] = useState('Blocked')
-  const [waterCondition, setWaterCondition] = useState('Flooded')
+  const [hazardCondition, setHazardCondition] = useState('Flooded')
   const [vulnerablePeople, setVulnerablePeople] = useState(['elderly'])
 
   const selectedIncident = incidents.find((inc) => String(inc.id) === String(selectedId))
@@ -49,11 +72,17 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
   useEffect(() => {
     if (selectedIncident) {
       const analysis = selectedIncident.analysis || {}
+      const dis = selectedIncident.disaster || analysis.disaster_type || 'Flood'
+      setDisasterType(dis)
       setPeopleAtRisk(analysis.people_at_risk ?? 20)
       setUrgency(analysis.urgency || selectedIncident.severity || 'Moderate')
       setSeverity(selectedIncident.severity || 'Moderate')
       setRoadStatus(analysis.road_status || 'Not reported')
-      setWaterCondition(analysis.water_condition || 'Flooded')
+      setHazardCondition(
+        analysis.hazard_condition
+        || analysis.water_condition
+        || (HAZARD_OPTIONS[dis] ? HAZARD_OPTIONS[dis][0] : 'Not reported'),
+      )
       setVulnerablePeople(analysis.vulnerable_people || [])
       setSimulationResult(null)
     }
@@ -62,11 +91,17 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
   function resetControls() {
     if (selectedIncident) {
       const analysis = selectedIncident.analysis || {}
+      const dis = selectedIncident.disaster || analysis.disaster_type || 'Flood'
+      setDisasterType(dis)
       setPeopleAtRisk(analysis.people_at_risk ?? 20)
       setUrgency(analysis.urgency || selectedIncident.severity || 'Moderate')
       setSeverity(selectedIncident.severity || 'Moderate')
       setRoadStatus(analysis.road_status || 'Not reported')
-      setWaterCondition(analysis.water_condition || 'Flooded')
+      setHazardCondition(
+        analysis.hazard_condition
+        || analysis.water_condition
+        || (HAZARD_OPTIONS[dis] ? HAZARD_OPTIONS[dis][0] : 'Not reported'),
+      )
       setVulnerablePeople(analysis.vulnerable_people || [])
       setSimulationResult(null)
       setSimError('')
@@ -85,13 +120,17 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
     setIsSimulating(true)
     setSimError('')
     try {
+      const targetDisaster = overrides.disasterType ?? disasterType
+      const targetHazard = overrides.hazardCondition ?? hazardCondition
       const payload = {
         incident_id: Number(selectedId),
+        disaster_type: targetDisaster,
         people_at_risk: overrides.peopleAtRisk ?? peopleAtRisk,
         urgency: overrides.urgency ?? urgency,
         severity: overrides.severity ?? severity,
         road_status: overrides.roadStatus ?? roadStatus,
-        water_condition: overrides.waterCondition ?? waterCondition,
+        hazard_condition: targetHazard,
+        water_condition: targetDisaster === 'Flood' ? targetHazard : 'Not reported',
         vulnerable_people: overrides.vulnerablePeople ?? vulnerablePeople,
       }
 
@@ -111,6 +150,64 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
       setIsSimulating(false)
     }
   }
+
+  function applyPreset(preset) {
+    if (preset.params.disasterType) setDisasterType(preset.params.disasterType)
+    if (preset.params.peopleAtRisk !== undefined) setPeopleAtRisk(preset.params.peopleAtRisk)
+    if (preset.params.urgency) setUrgency(preset.params.urgency)
+    if (preset.params.severity) setSeverity(preset.params.severity)
+    if (preset.params.roadStatus) setRoadStatus(preset.params.roadStatus)
+    if (preset.params.hazardCondition) setHazardCondition(preset.params.hazardCondition)
+    if (preset.params.vulnerablePeople) setVulnerablePeople(preset.params.vulnerablePeople)
+    runSimulation(preset.params)
+  }
+
+  const scenarioPresets = {
+    Flood: [
+      {
+        label: '🌊 Flash Surge',
+        params: { peopleAtRisk: 45, severity: 'Critical', urgency: 'Very High', roadStatus: 'Blocked', hazardCondition: 'Rising water', vulnerablePeople: ['elderly', 'children'] },
+      },
+      {
+        label: '🟢 Receding Waters',
+        params: { peopleAtRisk: 4, severity: 'Low', urgency: 'Low', roadStatus: 'Not reported', hazardCondition: 'Waterlogged', vulnerablePeople: [] },
+      },
+    ],
+    Fire: [
+      {
+        label: '🔥 Fire Spread',
+        params: { peopleAtRisk: 35, severity: 'Critical', urgency: 'Very High', roadStatus: 'Blocked', hazardCondition: 'Active blaze', vulnerablePeople: ['elderly', 'injured'] },
+      },
+      {
+        label: '🧯 Blaze Contained',
+        params: { peopleAtRisk: 3, severity: 'Moderate', urgency: 'Moderate', roadStatus: 'Restricted', hazardCondition: 'Smoldering', vulnerablePeople: [] },
+      },
+    ],
+    Earthquake: [
+      {
+        label: '🏚️ Aftershock Collapse',
+        params: { peopleAtRisk: 50, severity: 'Critical', urgency: 'Very High', roadStatus: 'Blocked', hazardCondition: 'Building collapse', vulnerablePeople: ['injured', 'disabled people'] },
+      },
+      {
+        label: '🔍 Minor Tremor',
+        params: { peopleAtRisk: 5, severity: 'Low', urgency: 'Low', roadStatus: 'Not reported', hazardCondition: 'Minor shaking', vulnerablePeople: [] },
+      },
+    ],
+    Cyclone: [
+      {
+        label: '🌀 Gale Storm Surge',
+        params: { peopleAtRisk: 60, severity: 'Critical', urgency: 'Very High', roadStatus: 'Blocked', hazardCondition: 'Storm surge', vulnerablePeople: ['elderly', 'children'] },
+      },
+      {
+        label: '⛅ Squall Subsiding',
+        params: { peopleAtRisk: 6, severity: 'Moderate', urgency: 'Low', roadStatus: 'Restricted', hazardCondition: 'Squall', vulnerablePeople: [] },
+      },
+    ],
+  }
+
+  const currentPresets = scenarioPresets[disasterType] || scenarioPresets.Flood
+  const hazardOptions = HAZARD_OPTIONS[disasterType] || HAZARD_OPTIONS.Flood
+  const hazardLabel = HAZARD_LABELS[disasterType] || 'Hazard Condition'
 
   if (incidents.length === 0) {
     return (
@@ -149,10 +246,26 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
         >
           {incidents.map((inc) => (
             <option key={inc.id} value={inc.id}>
-              #{inc.id} — {inc.location} ({inc.severity} · Score: {inc.crisis_score})
+              #{inc.id} — {inc.location} ({DISASTER_ICONS[inc.disaster] || '⚠️'} {inc.disaster || 'Flood'} · {inc.severity} · Score: {inc.crisis_score})
             </option>
           ))}
         </select>
+      </div>
+
+      {/* Quick Scenario Preset Chips */}
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>Quick Presets:</span>
+        {currentPresets.map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            className="quick-tag-chip"
+            style={{ fontSize: '0.78rem', padding: '0.2rem 0.6rem' }}
+            onClick={() => applyPreset(preset)}
+          >
+            {preset.label}
+          </button>
+        ))}
       </div>
 
       <div className="simulation-body">
@@ -164,6 +277,41 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
           }}
         >
           <h3>Scenario Controls</h3>
+
+          <div className="control-row">
+            <div className="control-group">
+              <label htmlFor="sim-disaster">Disaster Category</label>
+              <select
+                id="sim-disaster"
+                value={disasterType}
+                onChange={(e) => {
+                  const newDis = e.target.value
+                  setDisasterType(newDis)
+                  if (HAZARD_OPTIONS[newDis]) {
+                    setHazardCondition(HAZARD_OPTIONS[newDis][0])
+                  }
+                }}
+              >
+                <option value="Flood">🌊 Flood</option>
+                <option value="Fire">🔥 Fire</option>
+                <option value="Earthquake">🏚️ Earthquake</option>
+                <option value="Cyclone">🌀 Cyclone</option>
+              </select>
+            </div>
+
+            <div className="control-group">
+              <label htmlFor="sim-hazard">{hazardLabel}</label>
+              <select
+                id="sim-hazard"
+                value={hazardCondition}
+                onChange={(e) => setHazardCondition(e.target.value)}
+              >
+                {hazardOptions.map((opt) => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           <div className="control-group">
             <label htmlFor="sim-people">People at Risk: <strong>{peopleAtRisk}</strong></label>
@@ -200,27 +348,13 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
             </div>
           </div>
 
-          <div className="control-row">
-            <div className="control-group">
-              <label htmlFor="sim-road">Road Status</label>
-              <select id="sim-road" value={roadStatus} onChange={(e) => setRoadStatus(e.target.value)}>
-                <option value="Not reported">Not reported</option>
-                <option value="Restricted">Restricted</option>
-                <option value="Blocked">Blocked</option>
-              </select>
-            </div>
-
-            <div className="control-group">
-              <label htmlFor="sim-water">Water Condition</label>
-              <select id="sim-water" value={waterCondition} onChange={(e) => setWaterCondition(e.target.value)}>
-                <option value="Not reported">Not reported</option>
-                <option value="Heavy rainfall">Heavy rainfall</option>
-                <option value="Waterlogged">Waterlogged</option>
-                <option value="Flooded">Flooded</option>
-                <option value="Flooded homes">Flooded homes</option>
-                <option value="Rising water">Rising water</option>
-              </select>
-            </div>
+          <div className="control-group">
+            <label htmlFor="sim-road">Road Status</label>
+            <select id="sim-road" value={roadStatus} onChange={(e) => setRoadStatus(e.target.value)}>
+              <option value="Not reported">Not reported</option>
+              <option value="Restricted">Restricted</option>
+              <option value="Blocked">Blocked</option>
+            </select>
           </div>
 
           <div className="control-group">
@@ -289,7 +423,7 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
                     const diff = score - baseScore
                     return (
                       <div className="factor-item" key={factor}>
-                        <span>{factorLabels[factor] || factor}</span>
+                        <span>{factorLabels[factor] || factor.replace('_', ' ')}</span>
                         <strong>
                           {score}{' '}
                           {diff !== 0 && (
@@ -308,8 +442,8 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
                 <h4>Simulated Response Plan</h4>
                 <p className="resource-summary">{simulationResult.scenario.resource_summary}</p>
                 <ul className="sim-explanation-list">
-                  {simulationResult.scenario.explanation.map((reason) => (
-                    <li key={reason}>{reason}</li>
+                  {simulationResult.scenario.explanation.map((item) => (
+                    <li key={item}>{item}</li>
                   ))}
                 </ul>
               </div>

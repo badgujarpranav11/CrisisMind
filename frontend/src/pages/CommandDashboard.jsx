@@ -19,12 +19,20 @@ import { useEmergencySocket } from '../hooks/useEmergencySocket.js'
 import './CommandDashboard.css'
 import '../components/CrisisMap.css'
 
+const disasterIcons = {
+  Flood: '🌊',
+  Fire: '🔥',
+  Earthquake: '🏚️',
+  Cyclone: '🌀',
+}
+
 const factorLabels = {
   severity: 'Severity',
   people_at_risk: 'People at risk',
   urgency: 'Urgency',
   vulnerable_people: 'Vulnerable people',
-  accessibility: 'Road / access',
+  accessibility: 'Hazard / Access',
+  visual_adjustment: 'Visual Signal',
 }
 
 function formatPeopleAtRisk(nlpAnalysis) {
@@ -44,6 +52,14 @@ const resourceIcons = {
   'Road Clearance Team': '⚠',
   'Emergency Supply Vehicle': '▣',
   'Shelter Support Team': '⌂',
+  'Fire Brigade': '🚒',
+  'HazMat Team': '☣',
+  'USAR Team': '🏗️',
+  'Canine Unit': '🐕',
+  'Structural Assessment Team': '📐',
+  'Tree Clearance Crew': '🪓',
+  'Emergency Power Unit': '⚡',
+  'Evacuation Transport': '🚌',
 }
 
 export default function CommandDashboard() {
@@ -65,6 +81,8 @@ export default function CommandDashboard() {
   // Filters state
   const [severityFilter, setSeverityFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [disasterFilter, setDisasterFilter] = useState('all')
+  const [intakeDisaster, setIntakeDisaster] = useState('Auto-Detect')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusUpdating, setStatusUpdating] = useState(false)
   const [liveToast, setLiveToast] = useState(null)
@@ -197,6 +215,9 @@ export default function CommandDashboard() {
       if (statusFilter !== 'all' && String(incident.status || 'reported').toLowerCase() !== statusFilter.toLowerCase()) {
         return false
       }
+      if (disasterFilter !== 'all' && String(incident.disaster || 'Flood').toLowerCase() !== disasterFilter.toLowerCase()) {
+        return false
+      }
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase()
         const loc = String(incident.location || '').toLowerCase()
@@ -205,7 +226,7 @@ export default function CommandDashboard() {
       }
       return true
     })
-  }, [incidents, severityFilter, statusFilter, searchQuery])
+  }, [incidents, severityFilter, statusFilter, disasterFilter, searchQuery])
 
   const selectedIncident = incidents.find((inc) => String(inc.id) === String(selectedIncidentId))
 
@@ -231,7 +252,7 @@ export default function CommandDashboard() {
 
     setIsLoading(true)
     try {
-      const data = await submitEmergencyReport(location.trim(), description.trim(), imageFile)
+      const data = await submitEmergencyReport(location.trim(), description.trim(), imageFile, intakeDisaster)
 
       const incident = {
         id: data.incident_id || data.id || Date.now(),
@@ -418,6 +439,22 @@ export default function CommandDashboard() {
           </div>
 
           <div className="filter-group">
+            <label htmlFor="filter-disaster">Disaster Type:</label>
+            <select
+              id="filter-disaster"
+              className="filter-select"
+              value={disasterFilter}
+              onChange={(e) => setDisasterFilter(e.target.value)}
+            >
+              <option value="all">All Disasters</option>
+              <option value="Flood">🌊 Flood</option>
+              <option value="Fire">🔥 Fire</option>
+              <option value="Earthquake">🏚️ Earthquake</option>
+              <option value="Cyclone">🌀 Cyclone</option>
+            </select>
+          </div>
+
+          <div className="filter-group">
             <label htmlFor="filter-status">Status Filter:</label>
             <select
               id="filter-status"
@@ -498,6 +535,22 @@ export default function CommandDashboard() {
               <p>Enter new field emergency report for instant multi-factor assessment.</p>
             </div>
 
+            <label htmlFor="intake-disaster">Disaster Category</label>
+            <select
+              id="intake-disaster"
+              className="form-input"
+              style={{ marginBottom: '1rem' }}
+              value={intakeDisaster}
+              onChange={(e) => setIntakeDisaster(e.target.value)}
+              disabled={isLoading}
+            >
+              <option value="Auto-Detect">Auto-Detect (AI Classification)</option>
+              <option value="Flood">🌊 Flood</option>
+              <option value="Fire">🔥 Fire</option>
+              <option value="Earthquake">🏚️ Earthquake</option>
+              <option value="Cyclone">🌀 Cyclone</option>
+            </select>
+
             <label htmlFor="location">Location</label>
             <input
               id="location"
@@ -561,7 +614,7 @@ export default function CommandDashboard() {
               <div className="metrics-grid">
                 <div>
                   <small>Disaster Type</small>
-                  <strong>{analysis.disaster}</strong>
+                  <strong>{disasterIcons[analysis.disaster] || '⚠️'} {analysis.disaster || 'Flood'}</strong>
                 </div>
                 <div>
                   <small>People at Risk</small>

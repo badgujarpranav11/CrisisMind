@@ -1,12 +1,19 @@
-"""Deterministic NLP-style extraction for simulated urban flood reports.
+"""Deterministic NLP-style extraction for multi-disaster emergency reports.
 
-This module intentionally uses transparent rules. A future ML or LLM extractor
-can return the same EmergencyAnalysis structure without changing the API or the
-priority scoring engine.
+Supports canonical disasters: Flood, Fire, Earthquake, and Cyclone using
+modular disaster strategies with transparent explainable rules.
 """
 
 from dataclasses import asdict, dataclass, field
 import re
+from typing import Any
+
+from services.disaster_engine import (
+    CANONICAL_DISASTERS,
+    detect_disaster_from_text,
+    get_disaster_strategy,
+    normalize_disaster_type,
+)
 
 
 @dataclass
@@ -19,7 +26,9 @@ class EmergencyAnalysis:
     urgency: str = "Low"
     severity: str = "Low"
     road_status: str = "Not reported"
+    hazard_condition: str = "Not reported"
     water_condition: str = "Not reported"
+    structural_damage: str = "Not reported"
     key_risk_indicators: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -42,7 +51,7 @@ def has_unnegated_phrase(text: str, phrase: str) -> bool:
 
 def extract_people_at_risk(text: str) -> tuple[int | None, bool, str | None, list[str]]:
     """Extract explicit counts first; use labelled estimates only when needed."""
-    person_match = re.search(r"\b(\d{1,4})\s+(people|persons|residents|individuals)\b", text)
+    person_match = re.search(r"\b(\d{1,4})\s+(people|persons|residents|individuals|occupants|victims|citizens|workers|laborers|staff|patients)\b", text)
     if person_match:
         count = int(person_match.group(1))
         return count, False, "people", [f"{count} people reported"]
@@ -53,10 +62,11 @@ def extract_people_at_risk(text: str) -> tuple[int | None, bool, str | None, lis
         return count, True, "families", [f"{count} families reported; individual count is estimated"]
 
     estimates = [
-        (["many people", "large number of people"], 15, "people", "Many people reported; count is estimated"),
-        (["crowded area", "crowded"], 20, "people", "Crowded area reported; count is estimated"),
+        (["many people", "large number of people", "scores of people"], 15, "people", "Many people reported; count is estimated"),
+        (["crowded area", "crowded building", "crowded"], 20, "people", "Crowded area reported; count is estimated"),
         (["several people", "several residents"], 6, "people", "Several people reported; count is estimated"),
         (["several families", "families need assistance", "families need help"], 6, "families", "Several families reported; count is estimated"),
+        (["few people", "small group"], 3, "people", "Small group reported; count is estimated"),
     ]
     for phrases, estimate, unit, reason in estimates:
         if contains_any(text, phrases):
@@ -67,11 +77,11 @@ def extract_people_at_risk(text: str) -> tuple[int | None, bool, str | None, lis
 
 def extract_vulnerable_people(text: str) -> tuple[list[str], list[str]]:
     groups = {
-        "elderly": ["elderly", "senior", "older adult"],
-        "children": ["children", "child"],
-        "infants": ["infant", "baby"],
-        "injured": ["injured", "injury", "wounded"],
-        "disabled people": ["disabled", "disability", "wheelchair"],
+        "elderly": ["elderly", "senior", "older adult", "grandparents"],
+        "children": ["children", "child", "toddler", "students", "school"],
+        "infants": ["infant", "baby", "newborn"],
+        "injured": ["injured", "injury", "wounded", "burn victim", "fracture", "bleeding"],
+        "disabled people": ["disabled", "disability", "wheelchair", "bedridden"],
         "pregnant women": ["pregnant", "expectant mother"],
     }
     detected = [group for group, phrases in groups.items() if contains_any(text, phrases)]
@@ -80,9 +90,13 @@ def extract_vulnerable_people(text: str) -> tuple[list[str], list[str]]:
 
 
 def extract_urgency(text: str) -> tuple[str, list[str]]:
-    very_high = ["immediate danger", "life threatening", "life-threatening", "rescue needed", "need rescue"]
-    high = ["trapped", "stranded", "rising water", "missing", "emergency"]
-    moderate = ["need assistance", "need help", "assistance needed", "injured"]
+    very_high = [
+        "immediate danger", "life threatening", "life-threatening", "rescue needed",
+        "need rescue", "critical emergency", "may collapse", "trapped by fire",
+        "gas leak", "burning alive", "drowning",
+    ]
+    high = ["trapped", "stranded", "rising water", "missing", "emergency", "surrounded by flames", "buried"]
+    moderate = ["need assistance", "need help", "assistance needed", "injured", "smoke spreading", "debris", "evacuation", "evacuate", "needing evacuation"]
 
     if contains_any(text, very_high):
         return "Very High", ["immediate danger"]
@@ -98,77 +112,61 @@ def extract_urgency(text: str) -> tuple[str, list[str]]:
 
 
 def extract_conditions(text: str) -> tuple[str, str, list[str]]:
-    road_blocked = ["road blocked", "blocked road", "bridge blocked", "inaccessible", "vehicles unable to pass"]
-    road_flooded = ["flooded roads", "roads flooded", "roads are flooded", "road flooded", "road is flooded", "submerged roads"]
-    home_flooding = [
-        "water entering houses",
-        "water is entering houses",
-        "water entering homes",
-        "water is entering homes",
-        "houses flooded",
-        "homes flooded",
-    ]
-    rising_water = ["rising water", "water level increasing", "water level rising"]
-
-    indicators = []
-    if contains_any(text, road_blocked):
-        road_status = "Blocked"
-        indicators.append("blocked roads")
-    elif contains_any(text, road_flooded):
-        road_status = "Blocked"
-        indicators.append("flooded roads")
-    elif "access restricted" in text:
-        road_status = "Restricted"
-        indicators.append("restricted access")
-    else:
-        road_status = "Not reported"
-
-    if contains_any(text, home_flooding):
-        water_condition = "Flooded homes"
-        indicators.append("water entering houses")
-    elif contains_any(text, rising_water):
-        water_condition = "Rising water"
-        indicators.append("rising water")
-    elif contains_any(text, ["flood", "flooding", "inundat"]):
-        water_condition = "Flooded"
-        indicators.append("flooding")
-    elif "waterlogging" in text:
-        water_condition = "Waterlogged"
-        indicators.append("waterlogging")
-    elif contains_any(text, ["heavy rain", "heavy rainfall", "severe rain", "cloudburst"]):
-        water_condition = "Heavy rainfall"
-        indicators.append("heavy rainfall")
-    else:
-        water_condition = "Not reported"
-
-    return road_status, water_condition, indicators
+    """Legacy helper for flood condition extraction preserving exact signature."""
+    strategy = get_disaster_strategy("Flood")
+    res = strategy.extract_hazards(text)
+    return res.road_status, res.hazard_condition, res.indicators
 
 
 def extract_severity(text: str, urgency: str, water_condition: str) -> tuple[str, list[str]]:
-    severe_flooding = ["flash flood", "severe flooding", "homes submerged", "buildings submerged"]
-    if contains_any(text, severe_flooding) or (urgency == "Very High" and water_condition == "Flooded"):
-        return "Critical", ["critical flood conditions"]
-    if water_condition in ["Flooded homes", "Rising water", "Flooded"]:
-        return "High", ["significant flood conditions"]
-    if water_condition in ["Waterlogged", "Heavy rainfall"]:
-        return "Moderate", ["moderate flood conditions"]
-    return "Low", []
+    """Legacy helper for flood severity extraction preserving exact signature."""
+    strategy = get_disaster_strategy("Flood")
+    return strategy.extract_severity(text, urgency, water_condition)
 
 
-def extract_emergency_information(description: str) -> EmergencyAnalysis:
-    """Extract a structured, explainable interpretation of a demo report."""
+def extract_emergency_information(
+    description: str,
+    disaster_hint: str = "Auto-Detect",
+) -> EmergencyAnalysis:
+    """Extract a structured, explainable interpretation of an emergency report.
+    
+    If disaster_hint is Auto-Detect, classifies the disaster from keywords.
+    Otherwise enforces the requested canonical disaster strategy.
+    """
     text = description.lower()
+    
+    if not disaster_hint or disaster_hint == "Auto-Detect":
+        disaster_type = detect_disaster_from_text(text)
+    else:
+        disaster_type = normalize_disaster_type(disaster_hint)
+
+    strategy = get_disaster_strategy(disaster_type)
+
     people_at_risk, estimated, unit, people_indicators = extract_people_at_risk(text)
     vulnerable_people, vulnerable_indicators = extract_vulnerable_people(text)
     urgency, urgency_indicators = extract_urgency(text)
-    road_status, water_condition, condition_indicators = extract_conditions(text)
-    severity, severity_indicators = extract_severity(text, urgency, water_condition)
+    
+    hazard_res = strategy.extract_hazards(text)
+    road_status = hazard_res.road_status
+    hazard_condition = hazard_res.hazard_condition
+    structural_damage = hazard_res.structural_damage
+    
+    # Preserve legacy water_condition for Flood
+    water_condition = hazard_condition if disaster_type == "Flood" else "Not reported"
 
-    indicators = people_indicators + vulnerable_indicators + urgency_indicators + condition_indicators + severity_indicators
+    severity, severity_indicators = strategy.extract_severity(text, urgency, hazard_condition)
+
+    indicators = (
+        people_indicators
+        + vulnerable_indicators
+        + urgency_indicators
+        + hazard_res.indicators
+        + severity_indicators
+    )
     unique_indicators = list(dict.fromkeys(indicators))
 
     return EmergencyAnalysis(
-        disaster_type="Flood",
+        disaster_type=disaster_type,
         people_at_risk=people_at_risk,
         people_at_risk_estimated=estimated,
         people_at_risk_unit=unit,
@@ -176,6 +174,8 @@ def extract_emergency_information(description: str) -> EmergencyAnalysis:
         urgency=urgency,
         severity=severity,
         road_status=road_status,
+        hazard_condition=hazard_condition,
         water_condition=water_condition,
+        structural_damage=structural_damage,
         key_risk_indicators=unique_indicators,
     )

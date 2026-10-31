@@ -120,26 +120,23 @@ def init_db() -> None:
             )
         """)
 
-        # Seed simulated resources if resources table is empty
-        cursor.execute("SELECT COUNT(*) FROM resources")
-        resource_count = cursor.fetchone()[0]
-        if resource_count == 0:
-            for res in SIMULATED_RESOURCES:
-                cursor.execute(
-                    """
-                    INSERT INTO resources (id, name, type, latitude, longitude, status, capacity)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        res["id"],
-                        res["name"],
-                        res["type"],
-                        res["latitude"],
-                        res["longitude"],
-                        res["status"],
-                        res["capacity"],
-                    ),
-                )
+        # Seed simulated resources for all canonical disasters
+        for res in SIMULATED_RESOURCES:
+            cursor.execute(
+                """
+                INSERT OR IGNORE INTO resources (id, name, type, latitude, longitude, status, capacity)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    res["id"],
+                    res["name"],
+                    res["type"],
+                    res["latitude"],
+                    res["longitude"],
+                    res["status"],
+                    res["capacity"],
+                ),
+            )
 
         # Users table for responder/admin authentication
         cursor.execute("""

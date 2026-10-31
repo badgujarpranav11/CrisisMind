@@ -135,17 +135,19 @@ While the core triage scoring and resource recommender are functional, the appli
 
 ---
 
-### Phase 5: Multi-Disaster Engine Expansion
-* **Goal**: Expand beyond floods into Earthquakes, Wildfires, Cyclones, and Industrial Disasters.
-* **Tasks**:
-  1. Update AI Triage prompt schemas in `gemini_service.py` to classify and evaluate:
-     - **Flood**: Water height, current speed, submergence.
-     - **Earthquake**: Building collapse, trapped occupants, gas leaks, structural cracks.
-     - **Fire**: Smoke spread, wind direction, hazardous chemicals, containment percentage.
-     - **Cyclone/Storm**: Wind gusts, flying debris, power grid status.
-  2. Resource Catalog Expansion:
-     - Fire tenders, HazMat teams, Structural Search & Rescue (USAR), Tree cutting crews, Trauma ambulances.
-  3. Multi-disaster scenario controls in `SimulationPanel.jsx`.
+### Phase 5: Multi-Disaster Engine Expansion [COMPLETED]
+* **Goal**: Expand beyond floods into Earthquakes, Fires, and Cyclones with unified explainable scoring and tailored simulated response plans.
+* **Delivered & Verified**:
+  1. **Canonical Categories**: Consistent title-cased naming across database, APIs, and UI (`Flood`, `Fire`, `Earthquake`, `Cyclone`).
+  2. **Modular Strategy Engine**: `backend/services/disaster_engine.py` with extensible `DisasterStrategy` base class and concrete strategies (`FloodStrategy`, `FireStrategy`, `EarthquakeStrategy`, `CycloneStrategy`).
+  3. **Deterministic & AI Triage**: `emergency_analyzer.py` and `gemini_service.py` extract disaster-specific indicators (smoke/flames for fire, rubble/structural collapse for earthquake, storm surge/gale debris for cyclone, inundation for flood) with auto-detection fallback.
+  4. **Scoring Reconciled**: Unified explainable 0–100 scoring contract in `crisis_score.py` and `crisis_engine.py` ensuring the sum of factor breakdown points matches the displayed crisis score.
+  5. **Multimodal Vision Fallback**: `image_analyzer.py` and `vision_service.py` calibrated for fire/smoke hues, water submergence, and structural rubble with explicit prototype disclaimers.
+  6. **Simulated Resource Expansion**: `resource_recommender.py` expanded with `Fire Brigade`, `HazMat Team`, `USAR Team`, `Canine Unit`, `Structural Assessment Team`, `Tree Clearance Crew`, `Emergency Power Unit`, and `Evacuation Transport`.
+  7. **Multi-Disaster What-If Simulator**: `backend/routers/simulation.py` and `SimulationPanel.jsx` supporting dynamic disaster-specific condition overrides and quick scenario presets without persistent database mutation.
+  8. **Citizen & Command Portals**: `/report` updated with disaster selector and dynamic quick tags; `/dashboard` updated with disaster category filter, badges (`🌊`, `🔥`, `🏚️`, `🌀`), and map marker tags.
+  9. **Duplicate Clustering Isolation**: `clustering_service.py` prohibits grouping candidate reports across differing disaster types even at identical coordinates.
+  10. **Verification Suite**: 57 automated pytest tests passing in 1.80s; `oxlint` (0 errors) and Vite production build passing cleanly.
 
 ---
 

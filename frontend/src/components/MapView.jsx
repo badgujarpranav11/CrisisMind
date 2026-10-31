@@ -172,9 +172,17 @@ function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentI
             >
               <Popup>
                 <article className="live-map-popup">
-                  <span className="live-map-popup__severity" style={{ backgroundColor: markerColor(Number(incident.crisis_score) || 0) }}>
-                    {incident.severity || 'Moderate'}
-                  </span>
+                  <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', marginBottom: '0.3rem', flexWrap: 'wrap' }}>
+                    <span className="live-map-popup__severity" style={{ backgroundColor: markerColor(Number(incident.crisis_score) || 0) }}>
+                      {incident.severity || 'Moderate'}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0f172a' }}>
+                      {incident.disaster === 'Fire' && '🔥 Fire'}
+                      {incident.disaster === 'Earthquake' && '🏚️ Earthquake'}
+                      {incident.disaster === 'Cyclone' && '🌀 Cyclone'}
+                      {(!incident.disaster || incident.disaster === 'Flood') && '🌊 Flood'}
+                    </span>
+                  </div>
                   <h3>{incident.location}</h3>
                   <p><b>Crisis score:</b> {incident.crisis_score ?? 0}/100</p>
                   <p><b>Reported:</b> {formatTimestamp(incident.created_at || incident.timestamp)}</p>

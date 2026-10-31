@@ -1,11 +1,18 @@
-"""Explainable five-factor Crisis Priority Score engine."""
+"""Explainable multi-disaster Crisis Priority Score engine.
 
+Produces a calibrated 0–100 score, explainable factor breakdown,
+and disaster-tailored operational response recommendations.
+"""
+
+from typing import Any
+
+from services.disaster_engine import get_disaster_strategy
 from services.emergency_analyzer import EmergencyAnalysis
 
 
 def score_severity(analysis: EmergencyAnalysis) -> tuple[int, list[str]]:
     scores = {"Low": 5, "Moderate": 15, "High": 23, "Critical": 30}
-    score = scores[analysis.severity]
+    score = scores.get(analysis.severity, 5)
     if score:
         return score, [f"Incident severity classified as {analysis.severity.lower()}"]
     return 0, []
@@ -33,7 +40,7 @@ def score_people_at_risk(analysis: EmergencyAnalysis) -> tuple[int, list[str]]:
 
 def score_urgency(analysis: EmergencyAnalysis) -> tuple[int, list[str]]:
     scores = {"Low": 0, "Moderate": 8, "High": 14, "Very High": 20}
-    score = scores[analysis.urgency]
+    score = scores.get(analysis.urgency, 0)
     if score:
         return score, [f"Urgency classified as {analysis.urgency.lower()}"]
     return 0, []
@@ -49,11 +56,9 @@ def score_vulnerable_people(analysis: EmergencyAnalysis) -> tuple[int, list[str]
 
 
 def score_accessibility(analysis: EmergencyAnalysis) -> tuple[int, list[str]]:
-    if analysis.road_status == "Blocked":
-        return 9, ["Response access may be blocked"]
-    if analysis.road_status == "Restricted":
-        return 7, ["Response access is restricted"]
-    return 0, []
+    """Score access and hazard impediments using the disaster-specific strategy."""
+    strategy = get_disaster_strategy(analysis.disaster_type)
+    return strategy.score_hazard_impact(analysis.road_status, analysis.hazard_condition)
 
 
 def calculate_crisis_priority(analysis: EmergencyAnalysis) -> tuple[int, dict[str, int], list[str]]:
@@ -70,7 +75,7 @@ def calculate_crisis_priority(analysis: EmergencyAnalysis) -> tuple[int, dict[st
     score = max(0, min(sum(factors.values()), 100))
 
     if not explanation:
-        explanation.append("No high-priority flood indicators were detected in this report")
+        explanation.append(f"No high-priority {analysis.disaster_type.lower()} indicators were detected in this report")
     return score, factors, explanation
 
 
@@ -84,7 +89,36 @@ def get_severity(score: int) -> str:
     return "Critical"
 
 
-def get_recommendation(score: int) -> str:
+def get_recommendation(score: int, disaster_type: str = "Flood") -> str:
+    disaster = disaster_type.title()
+    if disaster == "Fire":
+        if score <= 25:
+            return "Monitor smoldering perimeter and maintain watchful eye on embers."
+        if score <= 50:
+            return "Alert local fire station; verify hydrant pressure and access corridors."
+        if score <= 75:
+            return "Dispatch Fire Brigade and establish containment lines; evacuate immediate structure."
+        return "Urgent: Full structural fire suppression and immediate search & rescue for trapped occupants."
+    
+    if disaster == "Earthquake":
+        if score <= 25:
+            return "Inspect for minor structural cracks and issue aftershock safety precautions."
+        if score <= 50:
+            return "Deploy structural engineers to assess building integrity and shut off gas utilities."
+        if score <= 75:
+            return "Dispatch USAR team to assess compromised structures; establish exclusion perimeter."
+        return "Critical: Deploy USAR and K-9 search teams for collapsed building victim extrication."
+
+    if disaster == "Cyclone":
+        if score <= 25:
+            return "Monitor gale advisories and advise residents to secure loose outdoor property."
+        if score <= 50:
+            return "Deploy tree clearance crews along primary emergency routes; check power line integrity."
+        if score <= 75:
+            return "Dispatch heavy clearance teams and stage evacuation transports in safe muster points."
+        return "Critical: Activate maximum cyclone response, clear fallen power lines, and execute mass evacuation."
+
+    # Default / Flood recommendations
     if score <= 25:
         return "Monitor the area and share flood-safety guidance with residents."
     if score <= 50:

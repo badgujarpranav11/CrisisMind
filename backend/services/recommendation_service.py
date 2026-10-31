@@ -2,10 +2,11 @@
 
 import json
 import math
-import re
 from pathlib import Path
+import re
 from typing import Any
 
+from services.resource_recommender import SIMULATED_RESOURCES
 
 RESOURCE_FILE = Path(__file__).resolve().parents[1] / "data" / "resources.json"
 EARTH_RADIUS_KM = 6371.0
@@ -43,14 +44,14 @@ def _people_count(value: Any) -> int:
 
 
 def _load_resources() -> list[dict[str, Any]]:
-    """Load valid demo assets, returning an empty list for any data problem."""
+    """Load valid demo assets, combining persistent and simulated fallback resources."""
     try:
         resources = json.loads(RESOURCE_FILE.read_text(encoding="utf-8"))
-        if not isinstance(resources, list):
-            return []
-        return [resource for resource in resources if isinstance(resource, dict)]
+        if isinstance(resources, list) and len(resources) > 0:
+            return [resource for resource in resources if isinstance(resource, dict)]
     except (OSError, ValueError, TypeError):
-        return []
+        pass
+    return SIMULATED_RESOURCES
 
 
 def _required_resource_type(disaster_type: Any, risk_level: Any, people_at_risk: int) -> str:
@@ -58,11 +59,15 @@ def _required_resource_type(disaster_type: Any, risk_level: Any, people_at_risk:
     risk = str(risk_level or "").upper()
     if "fire" in disaster:
         return "Fire Brigade"
+    if "earthquake" in disaster or "quake" in disaster or "collapse" in disaster:
+        return "USAR Team" if risk in {"HIGH", "CRITICAL"} else "Ambulance"
+    if "cyclone" in disaster or "storm" in disaster or "wind" in disaster:
+        return "Tree Clearance Crew" if risk in {"HIGH", "CRITICAL"} else "Shelter"
     if any(term in disaster for term in ("medical", "health", "injury", "accident")):
         return "Ambulance"
     if people_at_risk >= 60 or ("evacuation" in disaster and risk in {"HIGH", "CRITICAL"}):
         return "Shelter"
-    if any(term in disaster for term in ("flood", "water", "storm")):
+    if any(term in disaster for term in ("flood", "water")):
         return "Rescue Boat"
     return "Ambulance" if risk == "CRITICAL" else "Shelter"
 
@@ -70,7 +75,15 @@ def _required_resource_type(disaster_type: Any, risk_level: Any, people_at_risk:
 def _eta(distance_km: float | None, resource_type: str) -> str:
     if distance_km is None:
         return "ETA unavailable"
-    speeds_kmh = {"Ambulance": 40, "Fire Brigade": 35, "Rescue Boat": 20, "Shelter": 30}
+    speeds_kmh = {
+        "Ambulance": 40,
+        "Fire Brigade": 35,
+        "Rescue Boat": 20,
+        "Shelter": 30,
+        "USAR Team": 30,
+        "Tree Clearance Crew": 25,
+        "Emergency Power Unit": 25,
+    }
     minutes = max(5, math.ceil(distance_km / speeds_kmh.get(resource_type, 30) * 60))
     return f"{minutes} minutes"
 
@@ -81,7 +94,11 @@ def _reason(disaster_type: Any, risk_level: Any, road_blocked: bool, resource_ty
         suffix = " with blocked roads" if road_blocked else " requiring water-rescue capability"
         return f"{disaster} detected{suffix}; a Rescue Boat is the most suitable available resource."
     if resource_type == "Fire Brigade":
-        return "Fire emergency detected; the Fire Brigade is the most suitable available resource."
+        return "Fire emergency detected; Fire Brigade is the most suitable available resource."
+    if resource_type == "USAR Team":
+        return "Structural collapse or earthquake detected; USAR search teams prioritized for victim extrication."
+    if resource_type == "Tree Clearance Crew":
+        return "Cyclone damage or blocked roads detected; Tree Clearance Crew prioritized."
     if resource_type == "Ambulance":
         return "Medical response is prioritized; the nearest suitable Ambulance was selected."
     if resource_type == "Shelter":
@@ -109,52 +126,50 @@ def recommend_best_resource(
     priority_rank: Any = None,
     road_blocked: bool = False,
 ) -> dict[str, Any]:
-    """Choose the best available demo asset using type, capacity, priority, and Haversine distance."""
-    try:
-        people = _people_count(people_at_risk)
-        required_type = _required_resource_type(disaster_type, risk_level, people)
-        resources = [
-            resource for resource in _load_resources()
-            if resource.get("available") is True and resource.get("type") == required_type
+    """Find the single closest matching available resource."""
+    people_count = _people_count(people_at_risk)
+    required_type = _required_resource_type(disaster_type, risk_level, people_count)
+    reason = _reason(disaster_type, risk_level, road_blocked, required_type, people_count)
+
+    latitude = _number(incident_latitude)
+    longitude = _number(incident_longitude)
+    if latitude is None or longitude is None:
+        return _unavailable_recommendation(required_type, reason)
+
+    resources = _load_resources()
+    candidates = [
+        resource for resource in resources
+        if resource.get("type") == required_type
+        and resource.get("available", resource.get("status") == "Available")
+    ]
+    if not candidates:
+        # Fallback to any resource of the same type even if standby
+        candidates = [resource for resource in resources if resource.get("type") == required_type]
+    if not candidates:
+        # Fallback to general rescue team or ambulance
+        candidates = [
+            resource for resource in resources
+            if resource.get("type") in ("Ambulance", "Rescue Team", "Rescue Boat", "Fire Brigade")
         ]
-        if not resources:
-            return _unavailable_recommendation(required_type, f"No available {required_type} is listed in the demo resource inventory.")
+    if not candidates:
+        return _unavailable_recommendation(required_type, reason)
 
-        latitude = _number(incident_latitude)
-        longitude = _number(incident_longitude)
-        if latitude is None or longitude is None:
-            selected = max(resources, key=lambda resource: _number(resource.get("capacity")) or 0)
-            return {
-                "recommended_resource": selected["type"],
-                "resource_id": selected.get("id"),
-                "distance_km": None,
-                "eta": "ETA unavailable",
-                "reason": "Incident coordinates are unavailable; the highest-capacity suitable resource was selected.",
-            }
+    ranked: list[tuple[float, dict[str, Any]]] = []
+    for candidate in candidates:
+        res_lat = _number(candidate.get("latitude"))
+        res_lon = _number(candidate.get("longitude"))
+        if res_lat is not None and res_lon is not None:
+            dist = haversine_distance_km(latitude, longitude, res_lat, res_lon)
+            ranked.append((dist, candidate))
 
-        rank = int(_number(priority_rank) or 4)
-        urgency_multiplier = max(1, min(4, 5 - rank))
-        ranked = []
-        for resource in resources:
-            resource_latitude = _number(resource.get("latitude"))
-            resource_longitude = _number(resource.get("longitude"))
-            if resource_latitude is None or resource_longitude is None:
-                continue
-            distance = haversine_distance_km(latitude, longitude, resource_latitude, resource_longitude)
-            capacity = max(0, int(_number(resource.get("capacity")) or 0))
-            capacity_score = min(capacity / max(people, 1), 1) * 20 * urgency_multiplier
-            ranked.append((capacity_score - distance, resource, distance))
+    if not ranked:
+        return _unavailable_recommendation(required_type, reason)
 
-        if not ranked:
-            return _unavailable_recommendation(required_type, f"No valid coordinates are listed for available {required_type} resources.")
-
-        _, selected, distance = max(ranked, key=lambda candidate: candidate[0])
-        return {
-            "recommended_resource": selected["type"],
-            "resource_id": selected.get("id"),
-            "distance_km": round(distance, 1),
-            "eta": _eta(distance, selected["type"]),
-            "reason": _reason(disaster_type, risk_level, road_blocked, selected["type"], people),
-        }
-    except Exception:
-        return _unavailable_recommendation("Emergency resource", "The recommendation engine could not evaluate the available data.")
+    best_distance, best_resource = min(ranked, key=lambda pair: pair[0])
+    return {
+        "recommended_resource": best_resource.get("type", required_type),
+        "resource_id": best_resource.get("id"),
+        "distance_km": round(best_distance, 1),
+        "eta": _eta(best_distance, best_resource.get("type", required_type)),
+        "reason": reason,
+    }

@@ -25,7 +25,15 @@ STOP_WORDS = {
 }
 
 CRITICAL_EMERGENCY_KEYWORDS = {
-    "submerged", "submergence", "flood", "flooded", "flooding", "water", "overflow", "overflowing",
+    # Flood keywords
+    "submerged", "submergence", "flood", "flooded", "flooding", "water", "overflow", "overflowing", "inundat",
+    # Fire keywords
+    "fire", "flames", "smoke", "blaze", "burn", "burning", "hazmat", "inferno", "combust",
+    # Earthquake keywords
+    "earthquake", "quake", "tremor", "aftershock", "seismic", "rubble", "fissure", "slab",
+    # Cyclone keywords
+    "cyclone", "gale", "hurricane", "storm", "surge", "uprooted", "wind", "gust",
+    # Common emergency elements
     "trapped", "stranded", "stuck", "roof", "rooftop", "elderly", "infant", "child", "children",
     "injured", "pregnant", "medical", "hospital", "ambulance", "rescue", "boat", "blocked",
     "debris", "collapsed", "power", "electrical", "wire", "cable", "pole", "bus", "car", "vehicle",
@@ -264,3 +272,4 @@ def evaluate_duplicate_candidate(
         "reasons": reasons,
         "conflicts": conflicts,
     }
+

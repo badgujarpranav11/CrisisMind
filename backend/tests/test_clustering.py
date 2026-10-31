@@ -329,3 +329,4 @@ def test_cluster_events_publishing():
 
     evt_unlinked = publish_cluster_member_unlinked(99, 12, "responder1")
     assert evt_unlinked["type"] == "CLUSTER_MEMBER_UNLINKED"
+
