@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import json
 import os
+import re
 import secrets
 import sqlite3
 from typing import Any
@@ -193,6 +194,214 @@ def init_db() -> None:
                     ),
                 )
 
+        # Volunteers table for coordination and profiles
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS volunteers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER UNIQUE,
+                display_name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT,
+                service_area TEXT NOT NULL,
+                latitude REAL,
+                longitude REAL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                availability TEXT NOT NULL DEFAULT 'available',
+                availability_updated_at TEXT NOT NULL,
+                certifications TEXT DEFAULT '',
+                notes TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+            )
+        """)
+
+        # Volunteer skills junction table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS volunteer_skills (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                volunteer_id INTEGER NOT NULL,
+                skill_name TEXT NOT NULL,
+                FOREIGN KEY(volunteer_id) REFERENCES volunteers(id) ON DELETE CASCADE
+            )
+        """)
+
+        # Volunteer approval history audit log table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS volunteer_approval_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                volunteer_id INTEGER NOT NULL,
+                action TEXT NOT NULL,
+                admin_username TEXT NOT NULL,
+                notes TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(volunteer_id) REFERENCES volunteers(id) ON DELETE CASCADE
+            )
+        """)
+
+        # Simulated task assignments table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS volunteer_assignments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                incident_id INTEGER NOT NULL,
+                volunteer_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                disaster_type TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'proposed',
+                assigned_by TEXT NOT NULL,
+                is_simulation INTEGER NOT NULL DEFAULT 1,
+                notes TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(incident_id) REFERENCES incidents(id) ON DELETE CASCADE,
+                FOREIGN KEY(volunteer_id) REFERENCES volunteers(id) ON DELETE CASCADE
+            )
+        """)
+
+        # Assignment state transitions audit log
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS volunteer_assignment_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                assignment_id INTEGER NOT NULL,
+                previous_status TEXT NOT NULL,
+                new_status TEXT NOT NULL,
+                updated_by TEXT NOT NULL,
+                notes TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(assignment_id) REFERENCES volunteer_assignments(id) ON DELETE CASCADE
+            )
+        """)
+
+        # Seed initial demo volunteers if table is empty
+        cursor.execute("SELECT COUNT(*) FROM volunteers")
+        volunteer_count = cursor.fetchone()[0]
+        if volunteer_count == 0:
+            from security import hash_password
+
+            # Seed demo volunteer account
+            cursor.execute("SELECT id FROM users WHERE username = 'volunteer@crisismind.org'")
+            existing_vol_user = cursor.fetchone()
+            if existing_vol_user:
+                vol_user_id = existing_vol_user[0]
+            else:
+                vol_pwd_hash, vol_salt = hash_password("Volunteer2026!")
+                cursor.execute(
+                    """
+                    INSERT INTO users (username, password_hash, salt, role, full_name, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        "volunteer@crisismind.org",
+                        vol_pwd_hash,
+                        vol_salt,
+                        "volunteer",
+                        "Dr. Ananya Sharma",
+                        datetime.now(timezone.utc).isoformat(),
+                    ),
+                )
+                vol_user_id = cursor.lastrowid
+
+            demo_volunteers_seed = [
+                (
+                    vol_user_id,
+                    "Dr. Ananya Sharma",
+                    "ananya.sharma@delhi-medics.org",
+                    "+91-98112-34011",
+                    "Central Delhi",
+                    28.61,
+                    77.21,
+                    "approved",
+                    "available",
+                    "MBBS, BLS Certified, Disaster Medicine",
+                    "Medical triage lead, carries portable emergency trauma kit",
+                    ["first_aid", "logistics", "shelter_support"],
+                ),
+                (
+                    None,
+                    "Rajesh Kumar",
+                    "rajesh.kumar@delhi-floodrescue.org",
+                    "+91-98711-55022",
+                    "Yamuna Floodplain / North Delhi",
+                    28.67,
+                    77.23,
+                    "approved",
+                    "available",
+                    "Civil Defence Boat Handler, Swiftwater Rescue Lv 1",
+                    "Owns motorized inflatable boat and 10 lifejackets",
+                    ["boat_support", "evacuation_support", "logistics"],
+                ),
+                (
+                    None,
+                    "Priya Nair",
+                    "priya.nair@hamradio-delhi.net",
+                    "+91-99100-88033",
+                    "South Delhi",
+                    28.55,
+                    77.20,
+                    "approved",
+                    "busy",
+                    "Amateur Radio License VU2XXX, Drone Recon Pilot",
+                    "Mobile UHF/VHF repeater station, aerial mapping drone",
+                    ["communications", "technical_support", "logistics"],
+                ),
+                (
+                    None,
+                    "Vikram Singh",
+                    "vikram.singh@heavyops.in",
+                    "+91-98101-77044",
+                    "East Delhi / Shahdara",
+                    28.63,
+                    77.28,
+                    "pending",
+                    "available",
+                    "Heavy Machinery Operator, Chainsaw Safety Cert",
+                    "Has 4x4 recovery truck and two heavy chainsaws",
+                    ["debris_clearance", "logistics"],
+                ),
+            ]
+
+            now_iso = datetime.now(timezone.utc).isoformat()
+            for vol_data in demo_volunteers_seed:
+                cursor.execute(
+                    """
+                    INSERT INTO volunteers (
+                        user_id, display_name, email, phone, service_area, latitude, longitude,
+                        status, availability, availability_updated_at, certifications, notes, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        vol_data[0],
+                        vol_data[1],
+                        vol_data[2],
+                        vol_data[3],
+                        vol_data[4],
+                        vol_data[5],
+                        vol_data[6],
+                        vol_data[7],
+                        vol_data[8],
+                        now_iso,
+                        vol_data[9],
+                        vol_data[10],
+                        now_iso,
+                        now_iso,
+                    ),
+                )
+                new_vol_id = cursor.lastrowid
+                for skill in vol_data[11]:
+                    cursor.execute(
+                        "INSERT INTO volunteer_skills (volunteer_id, skill_name) VALUES (?, ?)",
+                        (new_vol_id, skill),
+                    )
+                if vol_data[7] == "approved":
+                    cursor.execute(
+                        """
+                        INSERT INTO volunteer_approval_logs (volunteer_id, action, admin_username, notes, created_at)
+                        VALUES (?, 'approved', 'system_seed', 'Auto-provisioned verified emergency baseline volunteer', ?)
+                        """,
+                        (new_vol_id, now_iso),
+                    )
+
         conn.commit()
 
 
@@ -235,19 +444,19 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                 data["location"],
                 latitude,
                 longitude,
-                data["description"],
-                data["disaster"],
-                data["crisis_score"],
-                data["severity"],
-                json.dumps(data["factors"]),
-                json.dumps(data["explanation"]),
-                data["recommendation"],
-                json.dumps(data["analysis"]),
-                json.dumps(data["recommended_resources"]),
-                data["resource_summary"],
-                json.dumps(data["image_analysis"]),
-                data["visual_adjustment"],
-                json.dumps(data["ai_analysis"]),
+                data.get("description", "Emergency incident"),
+                data.get("disaster", "Flood"),
+                data.get("crisis_score", 50),
+                data.get("severity", "Moderate"),
+                json.dumps(data.get("factors", {})),
+                json.dumps(data.get("explanation", [])),
+                data.get("recommendation", "Dispatch emergency responders."),
+                json.dumps(data.get("analysis", {})),
+                json.dumps(data.get("recommended_resources", [])),
+                data.get("resource_summary", "Simulated resource recommendation"),
+                json.dumps(data.get("image_analysis", {})),
+                data.get("visual_adjustment", 0),
+                json.dumps(data.get("ai_analysis", {})),
                 int(coordinates_available),
                 status,
                 tracking_token,
@@ -814,3 +1023,687 @@ def auto_cluster_incident(incident: dict[str, Any]) -> dict[str, Any]:
         "action": "created_new_cluster",
         "evaluation": None,
     }
+
+
+# ---------------------------------------------------------------------------
+# Volunteer and Field Responder Coordination Database Operations
+# ---------------------------------------------------------------------------
+
+VALID_VOLUNTEER_STATUSES = {"pending", "approved", "rejected", "suspended"}
+VALID_VOLUNTEER_AVAILABILITY = {"available", "busy", "offline"}
+VALID_ASSIGNMENT_STATUSES = {"proposed", "accepted", "declined", "in_progress", "completed", "cancelled"}
+
+
+def _mask_contact(email: str, phone: str | None) -> tuple[str, str]:
+    """Redact personal email and phone numbers for privacy protection."""
+    if not email:
+        masked_email = ""
+    elif "@" in email:
+        parts = email.split("@", 1)
+        name, domain = parts[0], parts[1]
+        masked_email = f"{name[:2]}***@{domain}" if len(name) >= 2 else f"*@{domain}"
+    else:
+        masked_email = "***"
+
+    if not phone:
+        masked_phone = ""
+    else:
+        clean_digits = re.sub(r"\D", "", phone)
+        masked_phone = f"+XX-XXXXX-XX{clean_digits[-2:]}" if len(clean_digits) >= 2 else "XXX-XXXX"
+
+    return masked_email, masked_phone
+
+
+def _row_to_volunteer(
+    row: sqlite3.Row,
+    skills: list[str] | None = None,
+    mask_contact: bool = False,
+    active_assignments_count: int = 0,
+) -> dict[str, Any]:
+    """Convert a database row into a standardized volunteer record."""
+    email = row["email"]
+    phone = row["phone"] or ""
+    if mask_contact:
+        email, phone = _mask_contact(email, phone)
+
+    return {
+        "id": row["id"],
+        "user_id": row["user_id"],
+        "display_name": row["display_name"],
+        "email": email,
+        "phone": phone,
+        "service_area": row["service_area"],
+        "latitude": row["latitude"],
+        "longitude": row["longitude"],
+        "status": row["status"],
+        "availability": row["availability"],
+        "availability_updated_at": row["availability_updated_at"],
+        "certifications": row["certifications"] or "",
+        "notes": row["notes"] or "",
+        "skills": sorted(list(set(skills))) if skills is not None else [],
+        "active_assignments_count": active_assignments_count,
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def _row_to_assignment(row: sqlite3.Row) -> dict[str, Any]:
+    """Convert a database row into a simulated task assignment record."""
+    item = {
+        "id": row["id"],
+        "incident_id": row["incident_id"],
+        "volunteer_id": row["volunteer_id"],
+        "title": row["title"],
+        "description": row["description"],
+        "disaster_type": row["disaster_type"],
+        "status": row["status"],
+        "assigned_by": row["assigned_by"],
+        "is_simulation": bool(row["is_simulation"]),
+        "notes": row["notes"] or "",
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+        "simulation_disclaimer": "DEMO / SIMULATION ONLY: This is a prototype emergency exercise simulation. No real dispatch or field deployment occurs.",
+    }
+    # Include joined fields if present in cursor
+    keys = row.keys()
+    if "incident_location" in keys:
+        item["incident_location"] = row["incident_location"]
+    if "incident_severity" in keys:
+        item["incident_severity"] = row["incident_severity"]
+    if "incident_disaster" in keys:
+        item["incident_disaster"] = row["incident_disaster"]
+    if "volunteer_name" in keys:
+        item["volunteer_name"] = row["volunteer_name"]
+    if "volunteer_service_area" in keys:
+        item["volunteer_service_area"] = row["volunteer_service_area"]
+    return item
+
+
+def create_volunteer(
+    display_name: str,
+    email: str,
+    service_area: str,
+    phone: str | None = None,
+    latitude: float | None = None,
+    longitude: float | None = None,
+    skills: list[str] | None = None,
+    certifications: str = "",
+    notes: str = "",
+    user_id: int | None = None,
+    status: str = "pending",
+    availability: str = "available",
+) -> dict[str, Any]:
+    """Register a new volunteer profile with approximate service area coordinates."""
+    norm_status = status.strip().lower()
+    if norm_status not in VALID_VOLUNTEER_STATUSES:
+        norm_status = "pending"
+
+    norm_avail = availability.strip().lower()
+    if norm_avail not in VALID_VOLUNTEER_AVAILABILITY:
+        norm_avail = "available"
+
+    # Fuzz coordinates to ~1.1km grid precision to protect residential privacy
+    fuzzed_lat = round(float(latitude), 2) if latitude is not None else None
+    fuzzed_lon = round(float(longitude), 2) if longitude is not None else None
+
+    clean_skills = [s.strip().lower() for s in (skills or []) if s.strip()]
+    now = datetime.now(timezone.utc).isoformat()
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO volunteers (
+                user_id, display_name, email, phone, service_area, latitude, longitude,
+                status, availability, availability_updated_at, certifications, notes, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user_id,
+                display_name.strip(),
+                email.strip().lower(),
+                phone.strip() if phone else None,
+                service_area.strip(),
+                fuzzed_lat,
+                fuzzed_lon,
+                norm_status,
+                norm_avail,
+                now,
+                certifications.strip(),
+                notes.strip(),
+                now,
+                now,
+            ),
+        )
+        volunteer_id = cursor.lastrowid
+
+        for skill in set(clean_skills):
+            cursor.execute(
+                "INSERT INTO volunteer_skills (volunteer_id, skill_name) VALUES (?, ?)",
+                (volunteer_id, skill),
+            )
+
+        if norm_status != "pending":
+            cursor.execute(
+                """
+                INSERT INTO volunteer_approval_logs (volunteer_id, action, admin_username, notes, created_at)
+                VALUES (?, ?, 'system', 'Initial provisioning status', ?)
+                """,
+                (volunteer_id, norm_status, now),
+            )
+
+        conn.commit()
+
+    volunteer = get_volunteer_by_id(volunteer_id)
+    return volunteer or {}
+
+
+def get_volunteer_by_id(volunteer_id: int, mask_contact: bool = False) -> dict[str, Any] | None:
+    """Retrieve full volunteer record and associated skills by ID."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM volunteers WHERE id = ?", (volunteer_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+
+        cursor.execute("SELECT skill_name FROM volunteer_skills WHERE volunteer_id = ?", (volunteer_id,))
+        skills = [r[0] for r in cursor.fetchall()]
+
+        cursor.execute(
+            """
+            SELECT COUNT(*) FROM volunteer_assignments
+            WHERE volunteer_id = ? AND status IN ('proposed', 'accepted', 'in_progress')
+            """,
+            (volunteer_id,),
+        )
+        active_count = cursor.fetchone()[0]
+
+    return _row_to_volunteer(row, skills, mask_contact=mask_contact, active_assignments_count=active_count)
+
+
+def get_volunteer_by_user_id(user_id: int, mask_contact: bool = False) -> dict[str, Any] | None:
+    """Retrieve volunteer record associated with an authenticated user account."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM volunteers WHERE user_id = ?", (user_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+
+        vol_id = row["id"]
+        cursor.execute("SELECT skill_name FROM volunteer_skills WHERE volunteer_id = ?", (vol_id,))
+        skills = [r[0] for r in cursor.fetchall()]
+
+        cursor.execute(
+            """
+            SELECT COUNT(*) FROM volunteer_assignments
+            WHERE volunteer_id = ? AND status IN ('proposed', 'accepted', 'in_progress')
+            """,
+            (vol_id,),
+        )
+        active_count = cursor.fetchone()[0]
+
+    return _row_to_volunteer(row, skills, mask_contact=mask_contact, active_assignments_count=active_count)
+
+
+def get_volunteer_by_email(email: str) -> dict[str, Any] | None:
+    """Retrieve volunteer record by email."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM volunteers WHERE LOWER(email) = LOWER(?)", (email.strip(),))
+        row = cursor.fetchone()
+
+    if not row:
+        return None
+    return get_volunteer_by_id(row["id"])
+
+
+def list_volunteers(
+    status_filter: str | None = None,
+    availability_filter: str | None = None,
+    skill_filter: str | None = None,
+    service_area: str | None = None,
+    mask_contact: bool = False,
+) -> list[dict[str, Any]]:
+    """List volunteers matching optional status, availability, or skill filters."""
+    query = "SELECT v.* FROM volunteers v"
+    params: list[Any] = []
+    clauses: list[str] = []
+
+    if status_filter:
+        clauses.append("LOWER(v.status) = LOWER(?)")
+        params.append(status_filter.strip())
+
+    if availability_filter:
+        clauses.append("LOWER(v.availability) = LOWER(?)")
+        params.append(availability_filter.strip())
+
+    if service_area:
+        clauses.append("LOWER(v.service_area) LIKE LOWER(?)")
+        params.append(f"%{service_area.strip()}%")
+
+    if skill_filter:
+        query += " JOIN volunteer_skills vs ON v.id = vs.volunteer_id"
+        clauses.append("LOWER(vs.skill_name) = LOWER(?)")
+        params.append(skill_filter.strip())
+
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
+
+    query += " ORDER BY v.created_at DESC"
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+        if not rows:
+            return []
+
+        volunteer_ids = [r["id"] for r in rows]
+        # Query skills for all volunteers in batch
+        placeholders = ",".join("?" for _ in volunteer_ids)
+        cursor.execute(
+            f"SELECT volunteer_id, skill_name FROM volunteer_skills WHERE volunteer_id IN ({placeholders})",
+            volunteer_ids,
+        )
+        skill_map: dict[int, list[str]] = {}
+        for vol_id, sk in cursor.fetchall():
+            skill_map.setdefault(vol_id, []).append(sk)
+
+        # Query active assignment counts in batch
+        cursor.execute(
+            f"""
+            SELECT volunteer_id, COUNT(*) FROM volunteer_assignments
+            WHERE volunteer_id IN ({placeholders}) AND status IN ('proposed', 'accepted', 'in_progress')
+            GROUP BY volunteer_id
+            """,
+            volunteer_ids,
+        )
+        active_counts = dict(cursor.fetchall())
+
+    results: list[dict[str, Any]] = []
+    for row in rows:
+        vid = row["id"]
+        results.append(
+            _row_to_volunteer(
+                row,
+                skills=skill_map.get(vid, []),
+                mask_contact=mask_contact,
+                active_assignments_count=active_counts.get(vid, 0),
+            )
+        )
+    return results
+
+
+def update_volunteer_status(
+    volunteer_id: int,
+    new_status: str,
+    admin_username: str,
+    notes: str = "",
+) -> dict[str, Any] | None:
+    """Update volunteer review status with audit logging (responder authorization required)."""
+    normalized = new_status.strip().lower()
+    if normalized not in VALID_VOLUNTEER_STATUSES:
+        raise ValueError(f"Invalid status '{new_status}'. Must be one of: {', '.join(sorted(VALID_VOLUNTEER_STATUSES))}")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE volunteers SET status = ?, updated_at = ? WHERE id = ?",
+            (normalized, now, volunteer_id),
+        )
+        if cursor.rowcount == 0:
+            return None
+
+        cursor.execute(
+            """
+            INSERT INTO volunteer_approval_logs (volunteer_id, action, admin_username, notes, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (volunteer_id, normalized, admin_username, notes.strip(), now),
+        )
+        conn.commit()
+
+    return get_volunteer_by_id(volunteer_id)
+
+
+def update_volunteer_availability(volunteer_id: int, new_availability: str) -> dict[str, Any] | None:
+    """Update volunteer availability state ('available', 'busy', 'offline')."""
+    normalized = new_availability.strip().lower()
+    if normalized not in VALID_VOLUNTEER_AVAILABILITY:
+        raise ValueError(f"Invalid availability '{new_availability}'. Must be one of: {', '.join(sorted(VALID_VOLUNTEER_AVAILABILITY))}")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE volunteers SET availability = ?, availability_updated_at = ?, updated_at = ? WHERE id = ?",
+            (normalized, now, now, volunteer_id),
+        )
+        if cursor.rowcount == 0:
+            return None
+        conn.commit()
+
+    return get_volunteer_by_id(volunteer_id)
+
+
+def create_volunteer_assignment(
+    incident_id: int,
+    volunteer_id: int,
+    title: str,
+    description: str,
+    disaster_type: str,
+    assigned_by: str,
+    notes: str = "",
+) -> dict[str, Any]:
+    """Create a simulated task assignment linking an approved volunteer to an incident."""
+    volunteer = get_volunteer_by_id(volunteer_id)
+    if not volunteer:
+        raise ValueError(f"Volunteer with ID {volunteer_id} does not exist.")
+    if volunteer["status"] != "approved":
+        raise ValueError(f"Cannot assign tasks to volunteer with status '{volunteer['status']}'. Only 'approved' volunteers can receive assignments.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO volunteer_assignments (
+                incident_id, volunteer_id, title, description, disaster_type,
+                status, assigned_by, is_simulation, notes, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, 'proposed', ?, 1, ?, ?, ?)
+            """,
+            (
+                incident_id,
+                volunteer_id,
+                title.strip(),
+                description.strip(),
+                disaster_type.strip(),
+                assigned_by.strip(),
+                notes.strip(),
+                now,
+                now,
+            ),
+        )
+        assignment_id = cursor.lastrowid
+
+        cursor.execute(
+            """
+            INSERT INTO volunteer_assignment_logs (assignment_id, previous_status, new_status, updated_by, notes, created_at)
+            VALUES (?, 'none', 'proposed', ?, ?, ?)
+            """,
+            (assignment_id, assigned_by.strip(), "Assignment proposed by commander", now),
+        )
+        conn.commit()
+
+    assignment = get_assignment_by_id(assignment_id)
+    return assignment or {}
+
+
+def get_assignment_by_id(assignment_id: int) -> dict[str, Any] | None:
+    """Retrieve simulated task assignment with joined incident and volunteer metadata."""
+    query = """
+        SELECT
+            a.*,
+            i.location as incident_location,
+            i.severity as incident_severity,
+            i.disaster as incident_disaster,
+            v.display_name as volunteer_name,
+            v.service_area as volunteer_service_area
+        FROM volunteer_assignments a
+        LEFT JOIN incidents i ON a.incident_id = i.id
+        LEFT JOIN volunteers v ON a.volunteer_id = v.id
+        WHERE a.id = ?
+    """
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(query, (assignment_id,))
+        row = cursor.fetchone()
+
+    if not row:
+        return None
+    return _row_to_assignment(row)
+
+
+def update_assignment_status(
+    assignment_id: int,
+    new_status: str,
+    updated_by: str,
+    notes: str = "",
+) -> dict[str, Any] | None:
+    """Update task assignment lifecycle state with validation and audit logging."""
+    normalized = new_status.strip().lower()
+    if normalized not in VALID_ASSIGNMENT_STATUSES:
+        raise ValueError(f"Invalid status '{new_status}'. Must be one of: {', '.join(sorted(VALID_ASSIGNMENT_STATUSES))}")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT status, volunteer_id FROM volunteer_assignments WHERE id = ?", (assignment_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+
+        previous_status = row["status"]
+        volunteer_id = row["volunteer_id"]
+
+        cursor.execute(
+            "UPDATE volunteer_assignments SET status = ?, notes = ?, updated_at = ? WHERE id = ?",
+            (normalized, notes.strip(), now, assignment_id),
+        )
+        cursor.execute(
+            """
+            INSERT INTO volunteer_assignment_logs (assignment_id, previous_status, new_status, updated_by, notes, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (assignment_id, previous_status, normalized, updated_by.strip(), notes.strip(), now),
+        )
+
+        # Update volunteer availability automatically during active work if applicable
+        if normalized in ("accepted", "in_progress"):
+            cursor.execute(
+                "UPDATE volunteers SET availability = 'busy', availability_updated_at = ?, updated_at = ? WHERE id = ?",
+                (now, now, volunteer_id),
+            )
+        elif normalized in ("completed", "declined", "cancelled"):
+            # Check if volunteer has any other active tasks
+            cursor.execute(
+                """
+                SELECT COUNT(*) FROM volunteer_assignments
+                WHERE volunteer_id = ? AND status IN ('accepted', 'in_progress') AND id != ?
+                """,
+                (volunteer_id, assignment_id),
+            )
+            other_active = cursor.fetchone()[0]
+            if other_active == 0:
+                cursor.execute(
+                    "UPDATE volunteers SET availability = 'available', availability_updated_at = ?, updated_at = ? WHERE id = ?",
+                    (now, now, volunteer_id),
+                )
+
+        conn.commit()
+
+    return get_assignment_by_id(assignment_id)
+
+
+def get_volunteer_assignments(
+    volunteer_id: int | None = None,
+    incident_id: int | None = None,
+    status_filter: str | None = None,
+) -> list[dict[str, Any]]:
+    """List task assignments with optional filters."""
+    query = """
+        SELECT
+            a.*,
+            i.location as incident_location,
+            i.severity as incident_severity,
+            i.disaster as incident_disaster,
+            v.display_name as volunteer_name,
+            v.service_area as volunteer_service_area
+        FROM volunteer_assignments a
+        LEFT JOIN incidents i ON a.incident_id = i.id
+        LEFT JOIN volunteers v ON a.volunteer_id = v.id
+    """
+    clauses: list[str] = []
+    params: list[Any] = []
+
+    if volunteer_id is not None:
+        clauses.append("a.volunteer_id = ?")
+        params.append(volunteer_id)
+
+    if incident_id is not None:
+        clauses.append("a.incident_id = ?")
+        params.append(incident_id)
+
+    if status_filter:
+        clauses.append("LOWER(a.status) = LOWER(?)")
+        params.append(status_filter.strip())
+
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
+
+    query += " ORDER BY a.created_at DESC"
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+
+    return [_row_to_assignment(r) for r in rows]
+
+
+def get_volunteer_approval_logs(volunteer_id: int) -> list[dict[str, Any]]:
+    """Retrieve complete status audit history for a volunteer."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM volunteer_approval_logs WHERE volunteer_id = ? ORDER BY id DESC",
+            (volunteer_id,),
+        )
+        rows = cursor.fetchall()
+
+    return [
+        {
+            "id": r["id"],
+            "volunteer_id": r["volunteer_id"],
+            "action": r["action"],
+            "admin_username": r["admin_username"],
+            "notes": r["notes"] or "",
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+
+
+def get_assignment_logs(assignment_id: int) -> list[dict[str, Any]]:
+    """Retrieve complete status transition audit history for an assignment."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM volunteer_assignment_logs WHERE assignment_id = ? ORDER BY id DESC",
+            (assignment_id,),
+        )
+        rows = cursor.fetchall()
+
+    return [
+        {
+            "id": r["id"],
+            "assignment_id": r["assignment_id"],
+            "previous_status": r["previous_status"],
+            "new_status": r["new_status"],
+            "updated_by": r["updated_by"],
+            "notes": r["notes"] or "",
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+
+
+def get_volunteer_stats() -> dict[str, int]:
+    """Calculate aggregate volunteer roster and assignment counters."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT status, availability, COUNT(*) FROM volunteers GROUP BY status, availability")
+        rows = cursor.fetchall()
+
+        total = 0
+        pending = 0
+        approved = 0
+        rejected = 0
+        suspended = 0
+        available = 0
+        busy = 0
+        offline = 0
+
+        for st, av, count in rows:
+            total += count
+            if st == "pending":
+                pending += count
+            elif st == "approved":
+                approved += count
+                if av == "available":
+                    available += count
+                elif av == "busy":
+                    busy += count
+                elif av == "offline":
+                    offline += count
+            elif st == "rejected":
+                rejected += count
+            elif st == "suspended":
+                suspended += count
+
+        cursor.execute("SELECT COUNT(*) FROM volunteer_assignments")
+        total_assignments = cursor.fetchone()[0]
+
+        cursor.execute(
+            "SELECT COUNT(*) FROM volunteer_assignments WHERE status IN ('proposed', 'accepted', 'in_progress')"
+        )
+        active_assignments = cursor.fetchone()[0]
+
+    return {
+        "total": total,
+        "pending": pending,
+        "approved": approved,
+        "rejected": rejected,
+        "suspended": suspended,
+        "available": available,
+        "busy": busy,
+        "offline": offline,
+        "total_assignments": total_assignments,
+        "active_assignments": active_assignments,
+    }
+
+
+def get_volunteer_service_areas() -> list[dict[str, Any]]:
+    """Return distinct approximate service area hubs with counts for map visualization."""
+    query = """
+        SELECT
+            service_area,
+            latitude,
+            longitude,
+            COUNT(*) as total_volunteers,
+            SUM(CASE WHEN availability = 'available' AND status = 'approved' THEN 1 ELSE 0 END) as available_count
+        FROM volunteers
+        WHERE status = 'approved' AND latitude IS NOT NULL AND longitude IS NOT NULL
+        GROUP BY service_area, latitude, longitude
+    """
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(query)
+        rows = cursor.fetchall()
+
+    return [
+        {
+            "service_area": r["service_area"],
+            "latitude": r["latitude"],
+            "longitude": r["longitude"],
+            "total_volunteers": r["total_volunteers"],
+            "available_count": r["available_count"],
+            "is_approximate": True,
+            "privacy_notice": "Centroid coordinates fuzzed to protect volunteer residence privacy.",
+        }
+        for r in rows
+    ]
+

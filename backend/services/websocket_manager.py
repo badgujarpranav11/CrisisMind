@@ -191,3 +191,77 @@ def publish_cluster_member_unlinked(cluster_id: int, incident_id: int, reviewer:
         "CLUSTER_MEMBER_UNLINKED",
         {"cluster_id": cluster_id, "incident_id": incident_id, "reviewer": reviewer},
     )
+
+
+def publish_volunteer_registered(volunteer: dict[str, Any]) -> dict[str, Any]:
+    """Publish event when a new citizen volunteer registers for coordination."""
+    sanitized = dict(volunteer)
+    # Mask contact info in broadcast payload for general transmission safety
+    if sanitized.get("email") and "@" in sanitized["email"]:
+        parts = sanitized["email"].split("@", 1)
+        sanitized["email"] = f"{parts[0][:2]}***@{parts[1]}"
+    if sanitized.get("phone"):
+        sanitized["phone"] = "+XX-XXXXX-XX" + str(sanitized["phone"])[-2:]
+    return websocket_manager.broadcast_sync("VOLUNTEER_REGISTERED", sanitized)
+
+
+def publish_volunteer_status_changed(
+    volunteer_id: int,
+    status: str,
+    reviewer: str,
+    notes: str = "",
+    volunteer: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Publish event when an emergency commander updates a volunteer review status."""
+    payload = {
+        "volunteer_id": volunteer_id,
+        "status": status,
+        "reviewer": reviewer,
+        "notes": notes,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    if volunteer:
+        payload["volunteer"] = volunteer
+    return websocket_manager.broadcast_sync("VOLUNTEER_STATUS_CHANGED", payload)
+
+
+def publish_volunteer_availability_changed(
+    volunteer_id: int,
+    availability: str,
+    updated_at: str | None = None,
+) -> dict[str, Any]:
+    """Publish event when a volunteer toggles their on-duty availability state."""
+    payload = {
+        "volunteer_id": volunteer_id,
+        "availability": availability,
+        "updated_at": updated_at or datetime.now(timezone.utc).isoformat(),
+    }
+    return websocket_manager.broadcast_sync("VOLUNTEER_AVAILABILITY_CHANGED", payload)
+
+
+def publish_assignment_created(assignment: dict[str, Any]) -> dict[str, Any]:
+    """Publish event when a simulated emergency task assignment is created."""
+    return websocket_manager.broadcast_sync("TASK_ASSIGNMENT_CREATED", assignment)
+
+
+def publish_assignment_status_updated(
+    assignment_id: int,
+    previous_status: str,
+    new_status: str,
+    updated_by: str,
+    notes: str = "",
+    assignment: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Publish event when a task assignment lifecycle status updates."""
+    payload = {
+        "assignment_id": assignment_id,
+        "previous_status": previous_status,
+        "new_status": new_status,
+        "updated_by": updated_by,
+        "notes": notes,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    if assignment:
+        payload["assignment"] = assignment
+    return websocket_manager.broadcast_sync("TASK_ASSIGNMENT_UPDATED", payload)
+

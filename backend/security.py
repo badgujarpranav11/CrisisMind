@@ -9,7 +9,7 @@ import re
 import secrets
 import time
 from typing import Any
-from fastapi import Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 
 # Secret key for signing session tokens; can be set via env var in production.
 SECRET_KEY = os.getenv("CRISIS_SECRET_KEY", "crisismind-emergency-secret-key-2026")
@@ -138,6 +138,40 @@ def get_current_user_from_header(authorization: str | None = Header(default=None
         )
 
     return payload
+
+
+def require_responder_or_admin(user: dict[str, Any] = Depends(get_current_user_from_header)) -> dict[str, Any]:
+    """Dependency: require user to have 'responder' or 'admin' role."""
+    role = user.get("role", "").lower()
+    if role not in ("responder", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access restricted: Authorized emergency responders and commanders only.",
+        )
+    return user
+
+
+def require_volunteer_or_responder(user: dict[str, Any] = Depends(get_current_user_from_header)) -> dict[str, Any]:
+    """Dependency: require user to have 'volunteer', 'responder', or 'admin' role."""
+    role = user.get("role", "").lower()
+    if role not in ("volunteer", "responder", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access restricted: Valid volunteer or emergency responder account required.",
+        )
+    return user
+
+
+def require_volunteer(user: dict[str, Any] = Depends(get_current_user_from_header)) -> dict[str, Any]:
+    """Dependency: require user to have 'volunteer' role (or responder/admin acting on behalf)."""
+    role = user.get("role", "").lower()
+    if role not in ("volunteer", "responder", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access restricted: Valid volunteer account required.",
+        )
+    return user
+
 
 
 def fuzz_coordinate(coord: float | None, precision: int = 2) -> float | None:

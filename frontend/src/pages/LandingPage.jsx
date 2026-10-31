@@ -31,6 +31,11 @@ export default function LandingPage() {
       title: 'What-If Crisis Simulator',
       desc: 'Simulate cascading disaster scenarios—water level increases, road blockages—to preview priority changes before dispatching.',
     },
+    {
+      icon: '🤝',
+      title: 'Volunteer & Field Coordination',
+      desc: 'Disaster-specific skill matching, commander verification workflows, and safe simulated task dispatch for community responders.',
+    },
   ]
 
   return (
@@ -67,6 +72,14 @@ export default function LandingPage() {
             <div>
               <strong>Report Emergency</strong>
               <small>Citizen Reporting Portal</small>
+            </div>
+          </Link>
+
+          <Link to="/volunteer/register" className="cta-btn tertiary-cta">
+            <span className="cta-icon" aria-hidden="true">🤝</span>
+            <div>
+              <strong>Join Volunteer Corps</strong>
+              <small>Community Relief Network</small>
             </div>
           </Link>
 

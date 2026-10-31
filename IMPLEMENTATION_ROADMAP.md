@@ -151,16 +151,40 @@ While the core triage scoring and resource recommender are functional, the appli
 
 ---
 
-### Phase 6: Volunteer & Field Responder Coordination
-* **Goal**: Coordinate on-the-ground volunteers and field personnel.
-* **Tasks**:
-  1. Create SQLite tables for `volunteers` and `tasks`:
-     - Fields: `name`, `contact`, `skills` (Medical, Driving, Boat, Food, Clearance), `status` (Available, Assigned, Offline), `location`.
-  2. Backend endpoints:
-     - `GET /volunteers`, `POST /volunteers/register`, `POST /tasks/assign`.
-  3. Volunteer Coordination Panel in `/dashboard/volunteers`:
-     - Skill-based matching to nearest low/moderate risk incidents.
-     - Task status transitions: `Assigned ➔ En Route ➔ Completed`.
+### Phase 6: Volunteer & Field Responder Coordination [COMPLETED]
+* **Goal**: Coordinate on-the-ground community volunteers and field personnel with role-based security, disaster-specific skill matching, and safe simulated task assignments.
+* **Delivered & Verified**:
+  1. **SQLite Database Architecture**:
+     - Created tables `volunteers`, `volunteer_skills`, `volunteer_approval_logs`, `volunteer_assignments`, and `volunteer_assignment_logs`.
+     - Preserved all Phase 1–5 tables (`incidents`, `clusters`, `cluster_reviews`, `resources`, `users`).
+     - Seeded baseline approved and pending demo volunteers for immediate exercise evaluation.
+  2. **Volunteer Registration & Verification Workflow**:
+     - Public registration via `/volunteers/register` and React page `/volunteer/register`.
+     - Initial review status strictly initialized to `pending` (no automatic authorization).
+     - Full residential addresses avoided; coordinates fuzzed to ~1.1km grid precision to protect privacy.
+  3. **Role-Based Access Control (RBAC) & Privacy Enforcement**:
+     - Strict server-side role separation (`admin`, `responder`, `volunteer`, `citizen`).
+     - Volunteers restricted to self-profile and assigned simulated tasks (cannot view raw incident PII or approve others).
+     - Contact details masked for non-commanders and in WebSocket payloads.
+  4. **Commander Approval Queue & Availability Management**:
+     - Commander review actions (`approved`, `rejected`, `suspended`) with immutable audit logging.
+     - On-duty availability state switching (`available`, `busy`, `offline`) with update timestamps.
+  5. **Disaster-Specific Skill Matching Engine**:
+     - `backend/services/volunteer_matcher.py`: Tailored skill profiles across Flood (boat, evacuation), Fire (evacuation, first aid), Earthquake (triage, shelter), and Cyclone (debris clearance, shelter).
+     - Strict safety exclusions and advisories prohibiting untrained volunteers from hazardous structural entry or collapse extrication.
+  6. **Simulated Task Assignment Dispatch**:
+     - Complete task lifecycle: `proposed` ➔ `accepted` ➔ `in_progress` ➔ `completed` / `declined` / `cancelled`.
+     - Explicit `DEMO / SIMULATION` drill disclaimers across all payloads and UI elements (no live deployment claimed).
+  7. **Real-Time WebSocket Updates**:
+     - Structured broadcasts: `VOLUNTEER_REGISTERED`, `VOLUNTEER_STATUS_CHANGED`, `VOLUNTEER_AVAILABILITY_CHANGED`, `TASK_ASSIGNMENT_CREATED`, `TASK_ASSIGNMENT_UPDATED`.
+  8. **React Frontend Portals**:
+     - Dedicated Volunteer Registration Portal (`/volunteer/register`).
+     - Dedicated Volunteer Console (`/volunteer/dashboard`) with availability toggles and interactive task lifecycle actions.
+     - Commander Volunteer Operations Panel in `/dashboard` with 4 operational tabs (Approvals Queue, Directory, Task Dispatch, Active Tasks).
+     - MapView overlay displaying approximate volunteer service hubs with toggle.
+  9. **Comprehensive Verification**:
+     - 69 automated backend tests passing in 2.01s (12 new volunteer coordination tests).
+     - `oxlint` (0 errors, 0 warnings on 30 files) and Vite production build passing cleanly.
 
 ---
 

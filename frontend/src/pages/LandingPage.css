@@ -130,6 +130,18 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.tertiary-cta {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.4);
+}
+
+.tertiary-cta:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 16px 32px -6px rgba(16, 185, 129, 0.55);
+}
+
 .secondary-cta:hover {
   background: rgba(51, 65, 85, 0.9);
   border-color: rgba(56, 189, 248, 0.4);

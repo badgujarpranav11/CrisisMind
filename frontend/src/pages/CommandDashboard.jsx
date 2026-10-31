@@ -12,6 +12,7 @@ import SimulationPanel from '../components/SimulationPanel.jsx'
 import VisionAnalysisCard from '../components/VisionAnalysisCard.jsx'
 import WeatherWidget from '../components/WeatherWidget.jsx'
 import DuplicateDetectionPanel from '../components/DuplicateDetectionPanel.jsx'
+import VolunteerManagementPanel from '../components/VolunteerManagementPanel.jsx'
 import { getCurrentUser, logout } from '../services/authService.js'
 import { fetchClusters, fetchIncidents, submitEmergencyReport, updateIncidentStatus } from '../services/apiService.js'
 import { dismissAlert as dismissFirestoreAlert, saveEmergencyReport } from '../services/firestoreService.js'
@@ -691,6 +692,12 @@ export default function CommandDashboard() {
             clusters={clusters}
             activeIncidentId={selectedIncidentId}
             onSelectIncident={(id) => setSelectedIncidentId(id)}
+          />
+
+          {/* Volunteer and Field Responder Coordination Panel */}
+          <VolunteerManagementPanel
+            incidents={incidents}
+            activeIncidentId={selectedIncidentId}
           />
 
           {/* What-If Simulation Panel */}

@@ -170,3 +170,183 @@ export async function fetchDuplicateCandidates(incidentId, radiusMeters = 500, t
   return response.json()
 }
 
+// ---------------------------------------------------------------------------
+// Phase 6: Volunteer and Field Responder Coordination API Endpoints
+// ---------------------------------------------------------------------------
+
+export async function registerVolunteer(registrationData) {
+  const response = await fetch(`${API_BASE}/volunteers/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(registrationData),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Volunteer registration failed. Please check your inputs.')
+  }
+  return response.json()
+}
+
+export async function fetchMyVolunteerProfile() {
+  const response = await fetch(`${API_BASE}/volunteers/me`, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to load volunteer profile.')
+  }
+  return response.json()
+}
+
+export async function updateMyVolunteerAvailability(availability) {
+  const response = await fetch(`${API_BASE}/volunteers/me/availability`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ availability }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to update availability status.')
+  }
+  return response.json()
+}
+
+export async function fetchMyAssignments() {
+  const response = await fetch(`${API_BASE}/volunteers/me/assignments`, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to load assigned tasks.')
+  }
+  return response.json()
+}
+
+export async function updateMyAssignmentStatus(assignmentId, newStatus, notes = '') {
+  const response = await fetch(`${API_BASE}/volunteers/me/assignments/${assignmentId}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ status: newStatus, notes }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || `Failed to update task to '${newStatus}'.`)
+  }
+  return response.json()
+}
+
+export async function fetchVolunteers(status = '', availability = '', skill = '', serviceArea = '') {
+  const params = new URLSearchParams()
+  if (status && status !== 'all') params.append('status', status)
+  if (availability && availability !== 'all') params.append('availability', availability)
+  if (skill) params.append('skill', skill)
+  if (serviceArea) params.append('service_area', serviceArea)
+
+  const url = `${API_BASE}/volunteers${params.toString() ? `?${params.toString()}` : ''}`
+  const response = await fetch(url, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    throw new Error('Failed to load volunteer roster.')
+  }
+  return response.json()
+}
+
+export async function fetchVolunteerStats() {
+  const response = await fetch(`${API_BASE}/volunteers/stats`)
+  if (!response.ok) {
+    throw new Error('Failed to load volunteer statistics.')
+  }
+  return response.json()
+}
+
+export async function fetchVolunteerServiceAreas() {
+  const response = await fetch(`${API_BASE}/volunteers/service-areas`)
+  if (!response.ok) {
+    throw new Error('Failed to load volunteer service hubs.')
+  }
+  return response.json()
+}
+
+export async function updateVolunteerStatus(volunteerId, status, notes = '') {
+  const response = await fetch(`${API_BASE}/volunteers/${volunteerId}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ status, notes }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || `Failed to update volunteer status to '${status}'.`)
+  }
+  return response.json()
+}
+
+export async function fetchVolunteerMatches(incidentId) {
+  const response = await fetch(`${API_BASE}/volunteers/match/${incidentId}`, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to match volunteers for incident.')
+  }
+  return response.json()
+}
+
+export async function assignVolunteerTask(payload) {
+  const response = await fetch(`${API_BASE}/volunteers/assignments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to dispatch volunteer task assignment.')
+  }
+  return response.json()
+}
+
+export async function fetchAllAssignments(incidentId = null, volunteerId = null, status = '') {
+  const params = new URLSearchParams()
+  if (incidentId) params.append('incident_id', incidentId)
+  if (volunteerId) params.append('volunteer_id', volunteerId)
+  if (status && status !== 'all') params.append('status', status)
+
+  const url = `${API_BASE}/volunteers/assignments/all${params.toString() ? `?${params.toString()}` : ''}`
+  const response = await fetch(url, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    throw new Error('Failed to load assignment tracking history.')
+  }
+  return response.json()
+}
+
+export async function cancelVolunteerAssignment(assignmentId, notes = '') {
+  const response = await fetch(`${API_BASE}/volunteers/assignments/${assignmentId}/cancel`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ notes }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to cancel task assignment.')
+  }
+  return response.json()
+}
+
+

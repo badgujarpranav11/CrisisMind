@@ -3,6 +3,8 @@ import LandingPage from './pages/LandingPage.jsx'
 import CitizenPortal from './pages/CitizenPortal.jsx'
 import CommandDashboard from './pages/CommandDashboard.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import VolunteerRegistration from './pages/VolunteerRegistration.jsx'
+import VolunteerDashboard from './pages/VolunteerDashboard.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 export default function App() {
@@ -11,6 +13,15 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/report" element={<CitizenPortal />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/volunteer/register" element={<VolunteerRegistration />} />
+      <Route
+        path="/volunteer/dashboard"
+        element={
+          <ProtectedRoute>
+            <VolunteerDashboard />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/dashboard"
         element={

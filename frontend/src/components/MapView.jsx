@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './MapView.css'
+import { fetchVolunteerServiceAreas } from '../services/apiService.js'
 
 const INDIA_CENTER = [22.5937, 78.9629]
 const INDIA_ZOOM = 5
@@ -42,6 +43,17 @@ function createClusterIcon(cluster, isActive) {
   })
 }
 
+function createVolunteerHubIcon(hub) {
+  const count = hub.available_count ?? hub.total_volunteers ?? 1
+  return divIcon({
+    className: 'live-map-volunteer-marker-wrapper',
+    html: `<span class="live-map-marker live-map-marker--volunteer" style="--marker-color: #2ea043; background-color: #238636; border: 2px solid #58a6ff;"><span class="cluster-marker-num">${count}</span></span>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -30],
+  })
+}
+
 function MapViewport({ incident }) {
   const map = useMap()
 
@@ -72,6 +84,14 @@ function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentI
   const canvasRef = useRef(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [viewMode, setViewMode] = useState('individual') // 'individual' | 'clusters'
+  const [showVolunteerHubs, setShowVolunteerHubs] = useState(true)
+  const [volunteerHubs, setVolunteerHubs] = useState([])
+
+  useEffect(() => {
+    fetchVolunteerServiceAreas()
+      .then((data) => setVolunteerHubs(data.service_areas || []))
+      .catch(() => {})
+  }, [])
 
   const mappableIncidents = useMemo(
     () => incidents.filter(isMappableIncident),
@@ -142,6 +162,19 @@ function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentI
               onClick={() => setViewMode('clusters')}
             >
               Incident Clusters ({mappableClusters.length})
+            </button>
+            <button
+              type="button"
+              className={showVolunteerHubs ? 'active' : ''}
+              style={{
+                background: showVolunteerHubs ? 'rgba(35, 134, 54, 0.25)' : 'transparent',
+                borderColor: showVolunteerHubs ? '#2ea043' : '#30363d',
+                color: showVolunteerHubs ? '#3fb950' : '#8b949e',
+              }}
+              onClick={() => setShowVolunteerHubs((prev) => !prev)}
+              title="Toggle approximate volunteer service area centroids"
+            >
+              👥 Volunteer Hubs ({volunteerHubs.length})
             </button>
           </div>
         </div>
@@ -233,6 +266,41 @@ function MapView({ incidents, clusters = [], selectedIncidentId, activeIncidentI
               </Marker>
             )
           })}
+
+          {/* Approximate Volunteer Service Area Hubs (Fuzzed Centroids) */}
+          {showVolunteerHubs && volunteerHubs.filter((h) => Number.isFinite(Number(h.latitude)) && Number.isFinite(Number(h.longitude))).map((hub, idx) => (
+            <div key={`hub-wrapper-${idx}`}>
+              <Circle
+                center={[Number(hub.latitude), Number(hub.longitude)]}
+                radius={1200}
+                pathOptions={{
+                  color: '#388bfd',
+                  fillColor: '#238636',
+                  fillOpacity: 0.12,
+                  dashArray: '6, 6',
+                  weight: 2,
+                }}
+              />
+              <Marker
+                position={[Number(hub.latitude), Number(hub.longitude)]}
+                icon={createVolunteerHubIcon(hub)}
+              >
+                <Popup>
+                  <article className="live-map-popup">
+                    <span className="live-map-popup__severity" style={{ backgroundColor: '#238636' }}>
+                      Volunteer Service Hub
+                    </span>
+                    <h3>{hub.service_area}</h3>
+                    <p><b>Approved Corps:</b> {hub.total_volunteers} volunteers</p>
+                    <p><b>Available On-Duty:</b> {hub.available_count} volunteers</p>
+                    <p style={{ marginTop: '0.4rem', fontSize: '0.72rem', color: '#64748b', fontStyle: 'italic' }}>
+                      🔒 Approximate service area centroid (~1.1 km). Private home addresses are never displayed.
+                    </p>
+                  </article>
+                </Popup>
+              </Marker>
+            </div>
+          ))}
         </MapContainer>
 
         <button
