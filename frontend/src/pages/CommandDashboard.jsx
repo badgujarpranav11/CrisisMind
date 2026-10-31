@@ -34,6 +34,8 @@ const factorLabels = {
   vulnerable_people: 'Vulnerable people',
   accessibility: 'Hazard / Access',
   visual_adjustment: 'Visual Signal',
+  sos_beacon: 'SOS Panic Beacon',
+  operational_cap: 'Ceiling Calibration',
 }
 
 function formatPeopleAtRisk(nlpAnalysis) {
@@ -675,7 +677,7 @@ export default function CommandDashboard() {
                 {Object.entries(analysis.factors || {}).map(([key, val]) => (
                   <div className="factor-row" key={key}>
                     <span className="factor-label">{factorLabels[key] || key}</span>
-                    <span className="factor-score">+{val} pts</span>
+                    <span className="factor-score">{val > 0 ? `+${val}` : val} pts</span>
                   </div>
                 ))}
               </div>

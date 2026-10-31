@@ -138,3 +138,4 @@ For testing and local demonstration:
 ## Disclaimer
 
 **PROTOTYPE ONLY**: CrisisMind is an educational and technical research prototype demonstrating AI-assisted emergency decision support. It is **NOT** connected to real-world emergency dispatch services (112, 911, 999). In any life-threatening situation, always contact official national emergency numbers immediately.
+

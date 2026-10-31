@@ -60,7 +60,7 @@ async def incident_stream_endpoint(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "data": {
             "authenticated": True,
-            "username": user.get("username", "responder"),
+            "username": user.get("username") or user.get("sub", "responder"),
             "role": user.get("role", "responder"),
             "connected_at": datetime.now(timezone.utc).isoformat(),
             "message": "Connected to CrisisMind Real-Time Operations Stream",
@@ -89,7 +89,7 @@ def get_websocket_service_status(
     return {
         "active_connections": websocket_manager.active_count,
         "connected_responders": [
-            {"username": u.get("username"), "role": u.get("role")}
+            {"username": u.get("username") or u.get("sub", "responder"), "role": u.get("role")}
             for u in websocket_manager.get_connected_responders()
         ],
         "server_time": datetime.now(timezone.utc).isoformat(),

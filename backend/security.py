@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -12,10 +13,15 @@ import time
 from typing import Any, Callable
 from fastapi import Depends, Header, HTTPException, Request, status
 
+logger = logging.getLogger("crisismind.security")
+
 # Secret key for signing session tokens; can be set via env var in production.
 SECRET_KEY = os.getenv("CRISIS_SECRET_KEY", "crisismind-emergency-secret-key-2026")
 ADMIN_API_KEY = os.getenv("CRISIS_ADMIN_KEY", "crisismind-dev-responder-token")
-ENFORCE_INCIDENT_PRIVACY = os.getenv("CRISIS_ENFORCE_PRIVACY", "false").lower() in ("true", "1", "yes")
+ENFORCE_INCIDENT_PRIVACY = os.getenv("CRISIS_ENFORCE_PRIVACY", "true").lower() in ("true", "1", "yes")
+
+if SECRET_KEY == "crisismind-emergency-secret-key-2026":
+    logger.info("Using demo default CRISIS_SECRET_KEY. For production deployment, set a 256-bit random CRISIS_SECRET_KEY.")
 
 TOKEN_EXPIRATION_SECONDS = 60 * 60 * 24  # 24 hours
 

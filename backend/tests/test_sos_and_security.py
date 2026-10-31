@@ -237,3 +237,83 @@ def test_tracking_token_entropy_and_rate_limiting():
     # Ensure tracking rate limiter has generous 60 req/min limit but exists
     assert tracking_rate_limiter.max_requests == 60
     assert tracking_rate_limiter.window_seconds == 60
+
+
+def test_scoring_factor_sum_matches_final_score_under_ceiling_cap():
+    """Verify factor breakdown sum exactly equals the final score even when raw sum > 100."""
+    # Ultra-critical SOS scenario: Critical severity (30) + 50+ people (25) + high urgency (14) + 2 vulnerable (15) + blocked road (9) + SOS (15) = 108 raw -> capped to 100
+    res = analyze_sos(
+        SOSReportRequest(
+            location="Yamuna Khadar Lowland Settlement, Delhi",
+            description="URGENT FLASH FLOOD! Water over 10 feet, 60 people trapped on fragile tin roofs. Multiple elderly residents, pregnant woman, and infants. Road blocked completely, submerged.",
+            disaster_type="Flood",
+            latitude=28.65,
+            longitude=77.24,
+        )
+    )
+
+    assert res["crisis_score"] == 100
+    assert res["raw_score"] == 108
+    assert res["score_capped"] is True
+
+    # Sum of all factors (including negative operational_cap) MUST equal final_score
+    factors = res["factors"]
+    assert factors.get("operational_cap") == -8
+    assert sum(factors.values()) == 100
+    assert any("calibrated to standard 0–100 operational ceiling" in line for line in res["explanation"])
+
+
+def test_simulation_scoring_consistency_for_sos_incident():
+    """Verify What-If simulation retains SOS beacon factor and maintains sum(factors) == score."""
+    from routers.simulation import SimulationRequest, simulate_scenario
+
+    # Create base SOS incident
+    sos_res = analyze_sos(
+        SOSReportRequest(
+            location="East Delhi Shakarpur Fire, Delhi",
+            description="Apartment building fire on 3rd floor, 8 people trapped, heavy smoke.",
+            disaster_type="Fire",
+            latitude=28.62,
+            longitude=77.27,
+        )
+    )
+    incident_id = sos_res["id"]
+
+    # Simulate scenario changes
+    sim_res = simulate_scenario(
+        SimulationRequest(
+            incident_id=incident_id,
+            people_at_risk=25,
+            severity="Critical",
+            urgency="Very High",
+            road_status="Blocked",
+        )
+    )
+
+    scenario = sim_res["scenario"]
+    assert 0 <= scenario["crisis_score"] <= 100
+    # Must preserve SOS beacon factor of +15
+    assert scenario["factors"].get("sos_beacon") == 15
+    # Sum of factors must equal the scenario score
+    assert sum(scenario["factors"].values()) == scenario["crisis_score"]
+
+
+def test_scoring_consistency_across_all_four_disasters():
+    """Verify mathematical factor sum equality and severity tier mappings across Flood, Fire, Earthquake, Cyclone."""
+    from services.crisis_score import get_severity
+
+    test_cases = [
+        ("Flood", "Rising flood water in residential colony, 12 people trapped, water level 4 feet."),
+        ("Fire", "Commercial warehouse blaze spreading, thick black smoke, 15 workers on upper floor."),
+        ("Earthquake", "Severe structural tremor, collapsed outer staircase, 6 residents trapped under rubble."),
+        ("Cyclone", "Severe cyclonic squall, 110 km/h winds ripped roofs, 20 people sheltered in school."),
+    ]
+
+    for disaster, desc in test_cases:
+        res = analyze_report(EmergencyReport(location="Delhi NCR Test Site", description=desc, disaster_type=disaster))
+        score = res["crisis_score"]
+        assert 0 <= score <= 100
+        assert sum(res["factors"].values()) == score
+        assert res["severity"] == get_severity(score)
+
+

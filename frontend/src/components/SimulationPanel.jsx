@@ -19,6 +19,8 @@ const factorLabels = {
   vulnerable_people: 'Vulnerable people',
   accessibility: 'Hazard / Access',
   visual_adjustment: 'Visual Signal',
+  sos_beacon: 'SOS Panic Beacon',
+  operational_cap: 'Ceiling Calibration',
 }
 
 const HAZARD_OPTIONS = {

@@ -139,11 +139,16 @@ def build_analysis_response(
         factors["sos_beacon"] = sos_adjustment
         explanation.append("Simulated citizen GPS emergency beacon activated (Demo Prototype)")
 
-    final_score = min(base_score + visual_adjustment + sos_adjustment, 100)
     if visual_adjustment > 0:
         factors["visual_adjustment"] = visual_adjustment
         if visual_explanation and visual_explanation not in explanation:
             explanation.append(visual_explanation)
+
+    raw_score = sum(factors.values())
+    final_score = max(0, min(raw_score, 100))
+    if raw_score > 100:
+        factors["operational_cap"] = 100 - raw_score
+        explanation.append(f"Cumulative raw risk factors ({raw_score} pts) calibrated to standard 0–100 operational ceiling.")
 
     if (
         provided_coords
@@ -209,6 +214,8 @@ def build_analysis_response(
         "status": "reported",
         "tracking_token": tracking_token,
         "crisis_score": final_score,
+        "raw_score": raw_score,
+        "score_capped": raw_score > 100,
         "risk_level": risk_level,
         "priority_rank": priority_rank,
         "factors": factors,

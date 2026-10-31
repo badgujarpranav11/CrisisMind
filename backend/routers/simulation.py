@@ -65,13 +65,24 @@ def simulate_scenario(scenario: SimulationRequest):
 
     base_sim_score, sim_factors, sim_explanation = calculate_crisis_priority(simulated_analysis)
     visual_adjustment = incident.get("visual_adjustment", 0)
-    sim_score = min(base_sim_score + visual_adjustment, 100)
+
+    is_sos = bool(incident.get("is_sos"))
+    sos_adjustment = 15 if is_sos else 0
+    if is_sos:
+        sim_factors["sos_beacon"] = sos_adjustment
+        sim_explanation.append("Simulated citizen GPS emergency beacon active in scenario")
 
     if visual_adjustment > 0:
         sim_factors["visual_adjustment"] = visual_adjustment
         signal_note = "Prototype visual signal added +5 to the final priority score."
         if signal_note not in sim_explanation:
             sim_explanation.append(signal_note)
+
+    raw_sim_score = sum(sim_factors.values())
+    sim_score = max(0, min(raw_sim_score, 100))
+    if raw_sim_score > 100:
+        sim_factors["operational_cap"] = 100 - raw_sim_score
+        sim_explanation.append(f"Cumulative raw risk factors ({raw_sim_score} pts) calibrated to standard 0–100 operational ceiling.")
 
     sim_severity = get_severity(sim_score)
     sim_recommendation = get_recommendation(sim_score, target_disaster)
