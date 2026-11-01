@@ -49,6 +49,12 @@ export default function Navbar() {
           Digital Twin
         </Link>
         <Link
+          to="/resource-optimizer"
+          className={`nav-link ${location.pathname === '/resource-optimizer' ? 'active' : ''}`}
+        >
+          Resource Optimizer
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >

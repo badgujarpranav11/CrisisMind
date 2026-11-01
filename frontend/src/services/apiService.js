@@ -475,6 +475,31 @@ export async function fetchScenarioById(scenarioId) {
   return response.json()
 }
 
+export async function fetchOptimizationSummary() {
+  const response = await fetch(`${API_BASE}/api/v2/resources/optimization-summary`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch optimization summary.')
+  }
+  return response.json()
+}
+
+export async function optimizeEmergencyResources(params) {
+  const response = await fetch(`${API_BASE}/api/v2/resources/optimize`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to run resource optimization.')
+  }
+  return response.json()
+}
+
+
 
 
 
