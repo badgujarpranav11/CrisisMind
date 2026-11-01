@@ -51,7 +51,7 @@ def has_unnegated_phrase(text: str, phrase: str) -> bool:
 
 def extract_people_at_risk(text: str) -> tuple[int | None, bool, str | None, list[str]]:
     """Extract explicit counts first; use labelled estimates only when needed."""
-    person_match = re.search(r"\b(\d{1,4})\s+(people|persons|residents|individuals|occupants|victims|citizens|workers|laborers|staff|patients)\b", text)
+    person_match = re.search(r"\b(\d{1,4})\s+(people|persons|residents|individuals|occupants|victims|citizens|workers|laborers|staff|patients|लोग|नागरिक|लोक)\b", text)
     if person_match:
         count = int(person_match.group(1))
         return count, False, "people", [f"{count} people reported"]
@@ -77,12 +77,12 @@ def extract_people_at_risk(text: str) -> tuple[int | None, bool, str | None, lis
 
 def extract_vulnerable_people(text: str) -> tuple[list[str], list[str]]:
     groups = {
-        "elderly": ["elderly", "senior", "older adult", "grandparents"],
-        "children": ["children", "child", "toddler", "students", "school"],
-        "infants": ["infant", "baby", "newborn"],
-        "injured": ["injured", "injury", "wounded", "burn victim", "fracture", "bleeding"],
-        "disabled people": ["disabled", "disability", "wheelchair", "bedridden"],
-        "pregnant women": ["pregnant", "expectant mother"],
+        "elderly": ["elderly", "senior", "older adult", "grandparents", "वृद्ध", "वयस्कर", "बुजुर्ग"],
+        "children": ["children", "child", "toddler", "students", "school", "मुले", "बच्चे", "बालक"],
+        "infants": ["infant", "baby", "newborn", "शिशु", "बाळ"],
+        "injured": ["injured", "injury", "wounded", "burn victim", "fracture", "bleeding", "जखमी", "घायल"],
+        "disabled people": ["disabled", "disability", "wheelchair", "bedridden", "दिव्यांग", "अपंग"],
+        "pregnant women": ["pregnant", "expectant mother", "गर्भवती"],
     }
     detected = [group for group, phrases in groups.items() if contains_any(text, phrases)]
     indicators = [f"{group} reported" for group in detected]
@@ -93,10 +93,10 @@ def extract_urgency(text: str) -> tuple[str, list[str]]:
     very_high = [
         "immediate danger", "life threatening", "life-threatening", "rescue needed",
         "need rescue", "critical emergency", "may collapse", "trapped by fire",
-        "gas leak", "burning alive", "drowning",
+        "gas leak", "burning alive", "drowning", "तातडीने", "तुरंत आवश्यकता", "बचाव बोटी",
     ]
-    high = ["trapped", "stranded", "rising water", "missing", "emergency", "surrounded by flames", "buried"]
-    moderate = ["need assistance", "need help", "assistance needed", "injured", "smoke spreading", "debris", "evacuation", "evacuate", "needing evacuation"]
+    high = ["trapped", "stranded", "rising water", "missing", "emergency", "surrounded by flames", "buried", "फंसे", "अडकले", "तात्काळ", "तुरंत"]
+    moderate = ["need assistance", "need help", "assistance needed", "injured", "smoke spreading", "debris", "evacuation", "evacuate", "needing evacuation", "मदद", "मदत"]
 
     if contains_any(text, very_high):
         return "Very High", ["immediate danger"]

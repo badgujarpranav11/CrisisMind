@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
+import VoiceReportInput from '../components/VoiceReportInput.jsx'
 import { submitEmergencyReport, submitEmergencySOS, trackEmergencyReport } from '../services/apiService.js'
 import { useNetworkStatus } from '../hooks/useNetworkStatus.js'
 import {
@@ -26,6 +27,7 @@ export default function CitizenPortal() {
   const [activeTab, setActiveTab] = useState('report') // 'report' | 'queue' | 'track'
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
+  const [isVoiceRecording, setIsVoiceRecording] = useState(false)
   const [imageFile, setImageFile] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
@@ -258,7 +260,22 @@ export default function CitizenPortal() {
     return () => clearInterval(interval)
   }, [trackedReport?.tracking_token, submissionResult?.tracking_token, lowBandwidthMode])
 
+  function handleVoiceTranscriptConfirmed(voiceText, mode) {
+    if (mode === 'replace') {
+      setDescription(voiceText)
+    } else {
+      setDescription((prev) => {
+        const trimmed = prev.trim()
+        return trimmed ? `${trimmed}\n${voiceText}` : voiceText
+      })
+    }
+  }
+
   async function handleSaveOfflineDraft() {
+    if (isVoiceRecording) {
+      setError('Voice recording is currently active. Please stop voice recording and confirm your transcript before saving.')
+      return
+    }
     if (location.trim().length < 2) {
       setError('Please provide a valid location or landmark.')
       return
@@ -311,6 +328,10 @@ export default function CitizenPortal() {
 
   async function handleReportSubmit(e) {
     e.preventDefault()
+    if (isVoiceRecording) {
+      setError('Voice recording is currently active. Please stop voice recording and confirm your transcript before transmitting.')
+      return
+    }
     if (location.trim().length < 2) {
       setError('Please provide a valid location or landmark.')
       return
@@ -655,6 +676,14 @@ export default function CitizenPortal() {
 
                   <div className="form-group">
                     <label htmlFor="citizen-description">Emergency Situation & Details</label>
+
+                    {/* Phase 5 Multilingual Voice Reporting Widget */}
+                    <VoiceReportInput
+                      onTranscriptConfirmed={handleVoiceTranscriptConfirmed}
+                      onRecordingStateChange={setIsVoiceRecording}
+                      disabled={isLoading}
+                    />
+
                     <textarea
                       id="citizen-description"
                       className="form-textarea"
@@ -694,10 +723,12 @@ export default function CitizenPortal() {
                     <button
                       type="submit"
                       className={`submit-emergency-btn ${!isFullyConnected ? 'btn-offline-mode' : ''}`}
-                      disabled={isLoading}
+                      disabled={isLoading || isVoiceRecording}
                     >
                       {isLoading
                         ? 'TRANSMITTING / SAVING…'
+                        : isVoiceRecording
+                        ? '🎙️ RECORDING IN PROGRESS…'
                         : isFullyConnected
                         ? 'TRANSMIT EMERGENCY REPORT'
                         : 'SAVE OFFLINE DRAFT (LOCAL QUEUE)'}
@@ -708,7 +739,7 @@ export default function CitizenPortal() {
                         type="button"
                         className="save-offline-secondary-btn"
                         onClick={handleSaveOfflineDraft}
-                        disabled={isLoading}
+                        disabled={isLoading || isVoiceRecording}
                         title="Save report locally to device instead of immediate network transmission"
                       >
                         💾 Save as Offline Draft

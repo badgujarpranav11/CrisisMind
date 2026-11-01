@@ -45,6 +45,13 @@ DISASTER_ALIASES: dict[str, str] = {
     "gale": "Cyclone",
     "tornado": "Cyclone",
     "super cyclone": "Cyclone",
+    # Hindi and Marathi Multilingual Voice aliases
+    "बाढ़": "Flood",
+    "पूर": "Flood",
+    "आग": "Fire",
+    "भूकंप": "Earthquake",
+    "वादळ": "Cyclone",
+    "तूफान": "Cyclone",
 }
 
 DISASTER_ICONS: dict[str, str] = {
@@ -75,12 +82,12 @@ def detect_disaster_from_text(text: str) -> str:
     """Classify the most likely disaster category using weighted keyword matching."""
     lower = text.lower()
     
-    # Priority counts for distinct signals
+    # Priority counts for distinct signals (supporting English, Hindi, and Marathi terms)
     scores = {
-        "Fire": len(re.findall(r"\b(fire|flames?|smoke|burn(?:ing)?|blaze|inferno|combust|hazmat)\b", lower)),
-        "Earthquake": len(re.findall(r"\b(earthquake|quake|tremor|aftershock|seismic|rubble|cracked wall|collapsed building|fissure)\b", lower)),
-        "Cyclone": len(re.findall(r"\b(cyclone|hurricane|typhoon|gale|wind gust|fallen tree|uprooted|flying debris|storm surge)\b", lower)),
-        "Flood": len(re.findall(r"\b(flood(?:ing)?|submerged?|water level|overflow(?:ing)?|inundat|rising water|waterlogged)\b", lower)),
+        "Fire": len(re.findall(r"\b(fire|flames?|smoke|burn(?:ing)?|blaze|inferno|combust|hazmat)\b|आग|धुआं|ज्वाला", lower)),
+        "Earthquake": len(re.findall(r"\b(earthquake|quake|tremor|aftershock|seismic|rubble|cracked wall|collapsed building|fissure)\b|भूकंप|धक्के|पडझड", lower)),
+        "Cyclone": len(re.findall(r"\b(cyclone|hurricane|typhoon|gale|wind gust|fallen tree|uprooted|flying debris|storm surge)\b|वादळ|चक्रीवादळ|तूफान|चक्रीय", lower)),
+        "Flood": len(re.findall(r"\b(flood(?:ing)?|submerged?|water level|overflow(?:ing)?|inundat|rising water|waterlogged)\b|बाढ़|पूर|जलजमाव|पाणी", lower)),
     }
 
     best_disaster, best_score = max(scores.items(), key=lambda item: item[1])
