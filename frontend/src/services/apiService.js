@@ -394,4 +394,29 @@ export async function cancelVolunteerAssignment(assignmentId, notes = '') {
   return response.json()
 }
 
+export async function fetchPredictionZones() {
+  const response = await fetch(`${API_BASE}/api/v2/prediction/zones`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to load synthetic demonstration zones.')
+  }
+  return response.json()
+}
+
+export async function simulateDisasterRisk(params) {
+  const response = await fetch(`${API_BASE}/api/v2/prediction/simulate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to run disaster risk simulation.')
+  }
+  return response.json()
+}
+
+
 

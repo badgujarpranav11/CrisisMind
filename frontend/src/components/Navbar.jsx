@@ -37,6 +37,12 @@ export default function Navbar() {
           Citizen Portal
         </Link>
         <Link
+          to="/risk-lab"
+          className={`nav-link ${location.pathname === '/risk-lab' ? 'active' : ''}`}
+        >
+          Risk Lab
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >
