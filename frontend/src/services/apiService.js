@@ -524,6 +524,30 @@ export async function analyzeSatelliteImage(file, sensitivity = 1.0) {
   return response.json()
 }
 
+export async function fetchExplainabilitySummary() {
+  const response = await fetch(`${API_BASE}/api/v2/explainability/summary`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch explainability summary.')
+  }
+  return response.json()
+}
+
+export async function analyzeExplainability(payload) {
+  const response = await fetch(`${API_BASE}/api/v2/explainability/analyze`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to analyze explainability.')
+  }
+  return response.json()
+}
+
 
 
 

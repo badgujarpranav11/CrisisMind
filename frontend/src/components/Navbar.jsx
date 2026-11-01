@@ -61,6 +61,12 @@ export default function Navbar() {
           Satellite Lab
         </Link>
         <Link
+          to="/explainability"
+          className={`nav-link ${location.pathname === '/explainability' ? 'active' : ''}`}
+        >
+          Explainability
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >
