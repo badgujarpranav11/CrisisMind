@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import VolunteerRegistration from './pages/VolunteerRegistration.jsx'
 import VolunteerDashboard from './pages/VolunteerDashboard.jsx'
 import DisasterRiskLab from './pages/DisasterRiskLab.jsx'
+import DigitalTwinLab from './pages/DigitalTwinLab.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/report" element={<CitizenPortal />} />
       <Route path="/risk-lab" element={<DisasterRiskLab />} />
+      <Route path="/digital-twin" element={<DigitalTwinLab />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/volunteer/register" element={<VolunteerRegistration />} />
       <Route

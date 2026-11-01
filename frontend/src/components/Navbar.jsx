@@ -43,6 +43,12 @@ export default function Navbar() {
           Risk Lab
         </Link>
         <Link
+          to="/digital-twin"
+          className={`nav-link ${location.pathname === '/digital-twin' ? 'active' : ''}`}
+        >
+          Digital Twin
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >

@@ -418,5 +418,63 @@ export async function simulateDisasterRisk(params) {
   return response.json()
 }
 
+export async function fetchCityTopology() {
+  const response = await fetch(`${API_BASE}/api/v2/digital-twin/city`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to load Digital Twin city topology.')
+  }
+  return response.json()
+}
+
+export async function simulateDigitalTwin(params) {
+  const response = await fetch(`${API_BASE}/api/v2/digital-twin/simulate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to execute Digital Twin simulation.')
+  }
+  return response.json()
+}
+
+export async function fetchSavedScenarios() {
+  const response = await fetch(`${API_BASE}/api/v2/digital-twin/scenarios`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch saved scenarios.')
+  }
+  return response.json()
+}
+
+export async function saveDigitalTwinScenario(payload) {
+  const response = await fetch(`${API_BASE}/api/v2/digital-twin/scenarios`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to save Digital Twin scenario.')
+  }
+  return response.json()
+}
+
+export async function fetchScenarioById(scenarioId) {
+  const response = await fetch(`${API_BASE}/api/v2/digital-twin/scenarios/${scenarioId}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch scenario details.')
+  }
+  return response.json()
+}
+
+
 
 

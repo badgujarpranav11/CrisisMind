@@ -409,6 +409,21 @@ def init_db() -> None:
                         (new_vol_id, now_iso),
                     )
 
+        # Digital Twin saved scenarios table (Additive migration for CrisisMind 2.0)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS digital_twin_scenarios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                description TEXT DEFAULT '',
+                rainfall_mm_per_hour REAL NOT NULL,
+                water_level_meters REAL NOT NULL,
+                drainage_efficiency_pct REAL NOT NULL,
+                diffusion_iterations INTEGER NOT NULL,
+                results_summary_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL
+            )
+        """)
+
         conn.commit()
 
 
@@ -1750,3 +1765,123 @@ def get_volunteer_service_areas() -> list[dict[str, Any]]:
         for r in rows
     ]
 
+
+
+def save_digital_twin_scenario(
+    name: str,
+    rainfall_mm_per_hour: float,
+    water_level_meters: float,
+    drainage_efficiency_pct: float,
+    diffusion_iterations: int,
+    results_summary: dict[str, Any],
+    description: str = "",
+) -> dict[str, Any]:
+    """Persist a simulated Digital Twin scenario into SQLite."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    summary_json = json.dumps(results_summary)
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO digital_twin_scenarios (
+                name, description, rainfall_mm_per_hour, water_level_meters,
+                drainage_efficiency_pct, diffusion_iterations, results_summary_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                name.strip() or "Unnamed Scenario",
+                description.strip(),
+                float(rainfall_mm_per_hour),
+                float(water_level_meters),
+                float(drainage_efficiency_pct),
+                int(diffusion_iterations),
+                summary_json,
+                now_iso,
+            ),
+        )
+        scenario_id = cursor.lastrowid
+        conn.commit()
+
+    return {
+        "id": scenario_id,
+        "name": name,
+        "description": description,
+        "rainfall_mm_per_hour": rainfall_mm_per_hour,
+        "water_level_meters": water_level_meters,
+        "drainage_efficiency_pct": drainage_efficiency_pct,
+        "diffusion_iterations": diffusion_iterations,
+        "results_summary": results_summary,
+        "created_at": now_iso,
+    }
+
+
+def list_digital_twin_scenarios(limit: int = 50) -> list[dict[str, Any]]:
+    """List saved Digital Twin scenarios in reverse chronological order."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, name, description, rainfall_mm_per_hour, water_level_meters,
+                   drainage_efficiency_pct, diffusion_iterations, results_summary_json, created_at
+            FROM digital_twin_scenarios
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (max(1, min(100, limit)),),
+        )
+        rows = cursor.fetchall()
+
+    scenarios = []
+    for r in rows:
+        try:
+            summary = json.loads(r["results_summary_json"])
+        except Exception:
+            summary = {}
+        scenarios.append({
+            "id": r["id"],
+            "name": r["name"],
+            "description": r["description"],
+            "rainfall_mm_per_hour": r["rainfall_mm_per_hour"],
+            "water_level_meters": r["water_level_meters"],
+            "drainage_efficiency_pct": r["drainage_efficiency_pct"],
+            "diffusion_iterations": r["diffusion_iterations"],
+            "results_summary": summary,
+            "created_at": r["created_at"],
+        })
+    return scenarios
+
+
+def get_digital_twin_scenario_by_id(scenario_id: int) -> dict[str, Any] | None:
+    """Retrieve a single saved scenario by ID."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, name, description, rainfall_mm_per_hour, water_level_meters,
+                   drainage_efficiency_pct, diffusion_iterations, results_summary_json, created_at
+            FROM digital_twin_scenarios
+            WHERE id = ?
+            """,
+            (scenario_id,),
+        )
+        row = cursor.fetchone()
+
+    if not row:
+        return None
+
+    try:
+        summary = json.loads(row["results_summary_json"])
+    except Exception:
+        summary = {}
+
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "description": row["description"],
+        "rainfall_mm_per_hour": row["rainfall_mm_per_hour"],
+        "water_level_meters": row["water_level_meters"],
+        "drainage_efficiency_pct": row["drainage_efficiency_pct"],
+        "diffusion_iterations": row["diffusion_iterations"],
+        "results_summary": summary,
+        "created_at": row["created_at"],
+    }

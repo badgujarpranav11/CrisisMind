@@ -101,3 +101,4 @@ def simulate_prediction(payload: PredictionSimulationRequest) -> dict[str, Any]:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Simulation error: {exc}",
         ) from exc
+

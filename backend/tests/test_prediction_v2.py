@@ -195,3 +195,4 @@ def test_existing_incidents_data_preserved():
         after_count = conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
 
     assert before_count == after_count, "Database incidents count must remain unchanged by prediction service"
+
