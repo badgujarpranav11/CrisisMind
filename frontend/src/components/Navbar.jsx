@@ -67,6 +67,12 @@ export default function Navbar() {
           Explainability
         </Link>
         <Link
+          to="/analytics"
+          className={`nav-link ${location.pathname === '/analytics' ? 'active' : ''}`}
+        >
+          Smart Analytics
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >

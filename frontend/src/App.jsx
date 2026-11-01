@@ -10,6 +10,7 @@ import DigitalTwinLab from './pages/DigitalTwinLab.jsx'
 import ResourceOptimizationLab from './pages/ResourceOptimizationLab.jsx'
 import SatelliteAnalysisLab from './pages/SatelliteAnalysisLab.jsx'
 import ExplainabilityLab from './pages/ExplainabilityLab.jsx'
+import AnalyticsDashboard from './pages/AnalyticsDashboard.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
       <Route path="/resource-optimizer" element={<ResourceOptimizationLab />} />
       <Route path="/satellite-lab" element={<SatelliteAnalysisLab />} />
       <Route path="/explainability" element={<ExplainabilityLab />} />
+      <Route path="/analytics" element={<AnalyticsDashboard />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/volunteer/register" element={<VolunteerRegistration />} />
       <Route

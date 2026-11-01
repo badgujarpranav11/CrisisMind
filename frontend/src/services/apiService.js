@@ -548,6 +548,77 @@ export async function analyzeExplainability(payload) {
   return response.json()
 }
 
+// ==========================================
+// Phase 7: Smart Analytics 2.0 API Calls
+// ==========================================
+
+export async function fetchAnalyticsSummary(scenarioId = null) {
+  const url = scenarioId
+    ? `${API_BASE}/api/v2/analytics/summary?scenario_id=${scenarioId}`
+    : `${API_BASE}/api/v2/analytics/summary`
+  const response = await fetch(url)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch analytics summary.')
+  }
+  return response.json()
+}
+
+export async function fetchAnalyticsScenarios(limit = 50) {
+  const response = await fetch(`${API_BASE}/api/v2/analytics/scenarios?limit=${limit}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch saved scenarios.')
+  }
+  return response.json()
+}
+
+export async function fetchAnalyticsZones(scenarioId = null, zoneId = null) {
+  const params = new URLSearchParams()
+  if (scenarioId) params.append('scenario_id', scenarioId)
+  if (zoneId) params.append('zone_id', zoneId)
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v2/analytics/zones${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch zone analytics.')
+  }
+  return response.json()
+}
+
+export async function fetchAnalyticsResources(scenarioId = null, zoneId = null) {
+  const params = new URLSearchParams()
+  if (scenarioId) params.append('scenario_id', scenarioId)
+  if (zoneId) params.append('zone_id', zoneId)
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v2/analytics/resources${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch resource analytics.')
+  }
+  return response.json()
+}
+
+export async function compareAnalyticsScenarios(scenarioId1, scenarioId2) {
+  const response = await fetch(
+    `${API_BASE}/api/v2/analytics/compare?scenario_id_1=${scenarioId1}&scenario_id_2=${scenarioId2}`
+  )
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to compare scenarios.')
+  }
+  return response.json()
+}
+
+export function getAnalyticsExportUrl(scenarioId = null, zoneId = null) {
+  const params = new URLSearchParams()
+  if (scenarioId) params.append('scenario_id', scenarioId)
+  if (zoneId) params.append('zone_id', zoneId)
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  return `${API_BASE}/api/v2/analytics/export${qs}`
+}
+
+
 
 
 
