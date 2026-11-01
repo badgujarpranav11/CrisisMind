@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
-from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2
+from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2, satellite_v2
 from services.websocket_manager import websocket_manager
 
 # Re-export key models and functions for legacy compatibility
@@ -59,6 +59,7 @@ app.include_router(websockets.router)
 app.include_router(prediction_v2.router)
 app.include_router(digital_twin_v2.router)
 app.include_router(resources_v2.router)
+app.include_router(satellite_v2.router)
 
 
 @app.get("/")

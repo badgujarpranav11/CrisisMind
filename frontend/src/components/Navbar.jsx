@@ -55,6 +55,12 @@ export default function Navbar() {
           Resource Optimizer
         </Link>
         <Link
+          to="/satellite-lab"
+          className={`nav-link ${location.pathname === '/satellite-lab' ? 'active' : ''}`}
+        >
+          Satellite Lab
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >

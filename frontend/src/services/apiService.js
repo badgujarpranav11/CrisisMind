@@ -499,6 +499,31 @@ export async function optimizeEmergencyResources(params) {
   return response.json()
 }
 
+export async function fetchSatelliteInfo() {
+  const response = await fetch(`${API_BASE}/api/v2/satellite/info`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch satellite module info.')
+  }
+  return response.json()
+}
+
+export async function analyzeSatelliteImage(file, sensitivity = 1.0) {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('sensitivity', String(sensitivity))
+
+  const response = await fetch(`${API_BASE}/api/v2/satellite/analyze`, {
+    method: 'POST',
+    body: formData,
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to analyze satellite image.')
+  }
+  return response.json()
+}
+
 
 
 
