@@ -506,6 +506,7 @@ def init_db() -> None:
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_simulated_assignments_volunteer ON simulated_assignments(volunteer_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_coord_activity_incident ON coordination_activity_logs(incident_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_coord_activity_action ON coordination_activity_logs(action)")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_idempotency_key ON incidents(idempotency_key) WHERE idempotency_key IS NOT NULL")
 
         # Backfill existing incidents into incident_reviews if not present
         cursor.execute("""
@@ -546,6 +547,14 @@ def calculate_demo_coordinates(index: int) -> tuple[float, float]:
 
 def save_incident(data: dict[str, Any]) -> dict[str, Any]:
     """Persist an emergency report incident into SQLite and return the record."""
+    idempotency_key = str(data.get("idempotency_key")).strip() if data.get("idempotency_key") else None
+    if idempotency_key:
+        existing = get_incident_by_idempotency_key(idempotency_key)
+        if existing:
+            replay = dict(existing)
+            replay["is_idempotent_replay"] = True
+            return replay
+    """Persist an emergency report incident into SQLite and return the record."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT COUNT(*) FROM incidents")
@@ -566,43 +575,53 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
         is_sos = 1 if data.get("is_sos") else 0
         report_type = str(data.get("report_type") or ("sos" if is_sos else "standard")).strip()
 
-        cursor.execute(
-            """
-            INSERT INTO incidents (
-                location, latitude, longitude, description, disaster, crisis_score,
-                severity, factors, explanation, recommendation, analysis,
-                recommended_resources, resource_summary, image_analysis,
-                visual_adjustment, ai_analysis, coordinates_available,
-                status, tracking_token, idempotency_key, is_sos, report_type, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                data["location"],
-                latitude,
-                longitude,
-                data.get("description", "Emergency incident"),
-                data.get("disaster", "Flood"),
-                data.get("crisis_score", 50),
-                data.get("severity", "Moderate"),
-                json.dumps(data.get("factors", {})),
-                json.dumps(data.get("explanation", [])),
-                data.get("recommendation", "Dispatch emergency responders."),
-                json.dumps(data.get("analysis", {})),
-                json.dumps(data.get("recommended_resources", [])),
-                data.get("resource_summary", "Simulated resource recommendation"),
-                json.dumps(data.get("image_analysis", {})),
-                data.get("visual_adjustment", 0),
-                json.dumps(data.get("ai_analysis", {})),
-                int(coordinates_available),
-                status,
-                tracking_token,
-                idempotency_key,
-                is_sos,
-                report_type,
-                created_at,
-            ),
-        )
-        incident_id = cursor.lastrowid
+        try:
+            cursor.execute(
+                """
+                INSERT INTO incidents (
+                    location, latitude, longitude, description, disaster, crisis_score,
+                    severity, factors, explanation, recommendation, analysis,
+                    recommended_resources, resource_summary, image_analysis,
+                    visual_adjustment, ai_analysis, coordinates_available,
+                    status, tracking_token, idempotency_key, is_sos, report_type, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    data["location"],
+                    latitude,
+                    longitude,
+                    data.get("description", "Emergency incident"),
+                    data.get("disaster", "Flood"),
+                    data.get("crisis_score", 50),
+                    data.get("severity", "Moderate"),
+                    json.dumps(data.get("factors", {})),
+                    json.dumps(data.get("explanation", [])),
+                    data.get("recommendation", "Dispatch emergency responders."),
+                    json.dumps(data.get("analysis", {})),
+                    json.dumps(data.get("recommended_resources", [])),
+                    data.get("resource_summary", "Simulated resource recommendation"),
+                    json.dumps(data.get("image_analysis", {})),
+                    data.get("visual_adjustment", 0),
+                    json.dumps(data.get("ai_analysis", {})),
+                    int(coordinates_available),
+                    status,
+                    tracking_token,
+                    idempotency_key,
+                    is_sos,
+                    report_type,
+                    created_at,
+                ),
+            )
+            incident_id = cursor.lastrowid
+        except sqlite3.IntegrityError:
+            conn.rollback()
+            if idempotency_key:
+                existing = get_incident_by_idempotency_key(idempotency_key)
+                if existing:
+                    replay = dict(existing)
+                    replay["is_idempotent_replay"] = True
+                    return replay
+            raise
 
         # Phase 5: Automatically register incident into human coordination review queue
         cursor.execute(

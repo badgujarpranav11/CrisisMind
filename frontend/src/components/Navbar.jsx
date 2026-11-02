@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getCurrentUser, isAuthenticated, logout } from '../services/authService.js'
+import ConnectionStatus from './ConnectionStatus.jsx'
+import OfflineQueuePanel from './OfflineQueuePanel.jsx'
 import './Navbar.css'
 
 export default function Navbar() {
+  const [isQueueOpen, setIsQueueOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const authenticated = isAuthenticated()
@@ -111,10 +115,7 @@ export default function Navbar() {
       </nav>
 
       <div className="navbar-actions">
-        <div className="system-live-badge">
-          <span className="status-dot-pulse" aria-hidden="true" />
-          <span>SYSTEM ONLINE</span>
-        </div>
+        <ConnectionStatus onOpenQueue={() => setIsQueueOpen(true)} />
 
         {authenticated ? (
           <div className="user-session-pill">
@@ -129,6 +130,7 @@ export default function Navbar() {
           </Link>
         )}
       </div>
+      <OfflineQueuePanel isOpen={isQueueOpen} onClose={() => setIsQueueOpen(false)} />
     </header>
   )
 }

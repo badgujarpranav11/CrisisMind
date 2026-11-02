@@ -7,13 +7,14 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus.js'
 import {
   saveOfflineDraft,
   getAllDrafts,
-  updateDraft,
   deleteDraft,
   clearSubmittedDrafts,
   clearAllLocalDrafts,
   generateIdempotencyKey,
+  QUEUE_STATUS,
 } from '../services/offlineQueueService.js'
-import { compressImageFile, dataURLtoFile } from '../utils/imageCompressor.js'
+import { syncSingleDraft, syncAllPending } from '../services/syncService.js'
+import { compressImageFile } from '../utils/imageCompressor.js'
 import './CitizenPortal.css'
 
 export default function CitizenPortal() {
@@ -104,7 +105,12 @@ export default function CitizenPortal() {
     try {
       const records = await getAllDrafts()
       setDrafts(records)
-      const pending = records.filter((d) => d.status === 'queued' || d.status === 'failed')
+      const pending = records.filter(
+        (d) =>
+          d.status === QUEUE_STATUS.PENDING ||
+          d.status === QUEUE_STATUS.FAILED ||
+          d.status === 'queued',
+      )
       setPendingDraftsCount(pending.length)
     } catch {
       // IndexedDB access issue
@@ -376,44 +382,15 @@ export default function CitizenPortal() {
 
   async function handleSyncSingleDraft(draft) {
     try {
-      await updateDraft(draft.id, { status: 'submitting' })
+      setSyncFeedback(`Syncing report for "${draft.location}"…`)
+      const result = await syncSingleDraft(draft.id)
       await refreshDrafts()
-
-      let fileToUpload = null
-      if (draft.image_data) {
-        fileToUpload = dataURLtoFile(draft.image_data, draft.image_name || 'draft_image.jpg')
+      if (result.success) {
+        setSyncFeedback(`Draft for "${draft.location}" confirmed! Tracking ID: ${result.tracking_token}`)
+      } else {
+        setSyncFeedback(`Sync note: ${result.error || 'Failed to sync draft'}`)
       }
-
-      const res = draft.is_sos
-        ? await submitEmergencySOS(
-            draft.location,
-            draft.description,
-            draft.disaster_type,
-            draft.coordinates,
-            draft.idempotency_key,
-          )
-        : await submitEmergencyReport(
-            draft.location,
-            draft.description,
-            fileToUpload,
-            draft.disaster_type,
-            draft.idempotency_key,
-          )
-
-      await updateDraft(draft.id, {
-        status: 'confirmed',
-        tracking_token: res.tracking_token,
-        server_incident_id: res.id,
-        last_error: null,
-      })
-      await refreshDrafts()
-      setSyncFeedback(`Draft for "${draft.location}" confirmed! Tracking ID: ${res.tracking_token}`)
     } catch (err) {
-      await updateDraft(draft.id, {
-        status: 'failed',
-        retry_count: (draft.retry_count || 0) + 1,
-        last_error: err.message || 'Transmission failed.',
-      })
       await refreshDrafts()
       setSyncFeedback(`Failed to sync draft: ${err.message}`)
     }
@@ -425,61 +402,17 @@ export default function CitizenPortal() {
       return
     }
 
-    const pending = drafts.filter((d) => d.status === 'queued' || d.status === 'failed')
-    if (pending.length === 0) {
-      setSyncFeedback('No pending drafts to sync.')
-      return
-    }
-
     setIsSyncingAll(true)
-    setSyncFeedback(`Syncing ${pending.length} local reports to Command Center…`)
-    let successCount = 0
-
-    for (const draft of pending) {
-      try {
-        await updateDraft(draft.id, { status: 'submitting' })
-        await refreshDrafts()
-
-        let fileToUpload = null
-        if (draft.image_data) {
-          fileToUpload = dataURLtoFile(draft.image_data, draft.image_name || 'draft_image.jpg')
-        }
-
-        const res = draft.is_sos
-          ? await submitEmergencySOS(
-              draft.location,
-              draft.description,
-              draft.disaster_type,
-              draft.coordinates,
-              draft.idempotency_key,
-            )
-          : await submitEmergencyReport(
-              draft.location,
-              draft.description,
-              fileToUpload,
-              draft.disaster_type,
-              draft.idempotency_key,
-            )
-
-        await updateDraft(draft.id, {
-          status: 'confirmed',
-          tracking_token: res.tracking_token,
-          server_incident_id: res.id,
-          last_error: null,
-        })
-        successCount++
-      } catch (err) {
-        await updateDraft(draft.id, {
-          status: 'failed',
-          retry_count: (draft.retry_count || 0) + 1,
-          last_error: err.message || 'Transmission failed.',
-        })
-      }
+    setSyncFeedback('Synchronizing local reports with Command Center…')
+    try {
+      const summary = await syncAllPending()
+      await refreshDrafts()
+      setSyncFeedback(`Sync complete: ${summary.synced} transmitted, ${summary.failed} failed, ${summary.review} require review.`)
+    } catch (err) {
+      setSyncFeedback(`Sync error: ${err.message}`)
+    } finally {
+      setIsSyncingAll(false)
     }
-
-    setIsSyncingAll(false)
-    await refreshDrafts()
-    setSyncFeedback(`Sync complete: ${successCount} of ${pending.length} reports transmitted successfully.`)
   }
 
   async function handleDeleteDraft(id) {
@@ -945,7 +878,7 @@ export default function CitizenPortal() {
                     )}
 
                     <div className="draft-actions">
-                      {draft.status === 'confirmed' ? (
+                      {draft.status === 'confirmed' || draft.status === QUEUE_STATUS.SYNCED ? (
                         <button
                           type="button"
                           className="draft-action-btn track"

@@ -1,6 +1,6 @@
 /* CrisisMind Service Worker - Versioned Static Cache & Strict Network-Only API Policy */
 
-const CACHE_NAME = 'crisismind-static-v1';
+const CACHE_NAME = 'crisismind-static-v2';
 const APP_SHELL = [
   '/',
   '/offline.html',
@@ -23,6 +23,9 @@ const SENSITIVE_PATH_PATTERNS = [
   '/simulation',
   '/resources',
   '/health',
+  '/coordination/',
+  '/analyze-sos',
+  '/sync/',
 ];
 
 self.addEventListener('install', (event) => {
