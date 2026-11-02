@@ -1,0 +1,50 @@
+# ==============================================================================
+# CrisisMind 3.0 — Orchestration Compose File (Phase 8 Pilot Testing)
+# ==============================================================================
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: crisismind_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - CRISIS_ENV=production
+      - CRISIS_SECRET_KEY=${CRISIS_SECRET_KEY:-crisismind_pilot_prod_secret_key_minimum_32_characters}
+      - CRISIS_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173
+      - CRISIS_DB_PATH=/app/data/crisismind.db
+      - CRISIS_LOG_LEVEL=INFO
+      - WEATHER_API_ENABLED=true
+    volumes:
+      - crisismind_db_data:/app/data
+      - crisismind_backups:/app/backups
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/v3/monitoring/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_BASE_URL=
+        - VITE_WS_URL=
+    container_name: crisismind_frontend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  crisismind_db_data:
+    name: crisismind_db_data
+  crisismind_backups:
+    name: crisismind_backups

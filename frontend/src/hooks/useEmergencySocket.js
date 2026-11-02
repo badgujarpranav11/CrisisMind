@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getToken } from '../services/authService.js'
+import { getWebSocketUrl } from '../config.js'
 
-const WS_BASE_URL = import.meta.env.VITE_WS_URL || 'ws://127.0.0.1:8000/ws/incidents'
+const WS_BASE_URL = getWebSocketUrl('/ws/incidents')
 const HEARTBEAT_INTERVAL_MS = 25000
 const MAX_BACKOFF_MS = 10000
 const INITIAL_BACKOFF_MS = 1000

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import './ImageUpload.css'
 
-const VISION_API_URL = 'http://127.0.0.1:8000/analyze-image'
+import { getApiUrl } from '../config.js'
+
+const VISION_API_URL = getApiUrl('/analyze-image')
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 

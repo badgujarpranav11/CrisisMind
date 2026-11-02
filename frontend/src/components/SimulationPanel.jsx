@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import './SimulationPanel.css'
 
-const SIMULATE_API_URL = 'http://127.0.0.1:8000/simulate'
+import { getApiUrl } from '../config.js'
+
+const SIMULATE_API_URL = getApiUrl('/simulate')
 
 const ALL_VULNERABLE_GROUPS = [
   'elderly',

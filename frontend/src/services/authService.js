@@ -4,7 +4,7 @@
 
 const AUTH_TOKEN_KEY = 'crisismind_auth_token'
 const AUTH_USER_KEY = 'crisismind_auth_user'
-const API_BASE = 'http://127.0.0.1:8000'
+import { API_BASE } from '../config.js'
 
 export async function login(username, password) {
   const response = await fetch(`${API_BASE}/auth/login`, {

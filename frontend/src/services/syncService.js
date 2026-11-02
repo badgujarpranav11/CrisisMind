@@ -21,9 +21,10 @@ import {
 } from './offlineQueueService.js'
 import { submitEmergencyReport, submitEmergencySOS } from './apiService.js'
 import { dataURLtoFile } from '../utils/imageCompressor.js'
+import { getApiUrl } from '../config.js'
 
-const SYNC_PROBE_URL = 'http://127.0.0.1:8000/api/v3/sync/status'
-const HEALTH_URL = 'http://127.0.0.1:8000/health'
+const SYNC_PROBE_URL = getApiUrl('/api/v3/sync/status')
+const HEALTH_URL = getApiUrl('/health')
 const PROBE_TIMEOUT_MS = 3500
 const MAX_RETRY_COUNT = 5
 

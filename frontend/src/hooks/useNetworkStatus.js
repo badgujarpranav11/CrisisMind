@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import { isSyncing, addSyncListener, syncAllPending } from '../services/syncService.js'
 import { getQueueStats } from '../services/offlineQueueService.js'
+import { getApiUrl } from '../config.js'
 
-const SYNC_PROBE_URL = 'http://127.0.0.1:8000/api/v3/sync/status'
-const HEALTH_URL = 'http://127.0.0.1:8000/health'
+const SYNC_PROBE_URL = getApiUrl('/api/v3/sync/status')
+const HEALTH_URL = getApiUrl('/health')
 const PROBE_TIMEOUT_MS = 3500
 
 /**

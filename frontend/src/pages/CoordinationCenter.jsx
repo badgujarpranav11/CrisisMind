@@ -11,6 +11,7 @@ import {
   fetchResources,
   fetchVolunteers,
 } from '../services/apiService.js'
+import { getWebSocketUrl } from '../config.js'
 import './CoordinationCenter.css'
 
 export default function CoordinationCenter() {
@@ -137,8 +138,7 @@ export default function CoordinationCenter() {
 
   // Live WebSocket connection for instant updates
   useEffect(() => {
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const wsUrl = `${wsProtocol}//127.0.0.1:8000/ws`
+    const wsUrl = getWebSocketUrl('/ws')
     let socket = null
 
     try {

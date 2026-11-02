@@ -35,7 +35,8 @@ def get_secret_key() -> str:
     """Retrieve secret key from environment or fail-safe in production."""
     key = os.getenv("CRISIS_SECRET_KEY", "").strip()
 
-    if IS_PRODUCTION:
+    is_prod = IS_PRODUCTION or os.getenv("CRISIS_ENV", "").lower() in ("production", "prod")
+    if is_prod:
         if not key or key == INSECURE_DEMO_SECRET or len(key) < 32:
             raise RuntimeError(
                 "CRITICAL SECURITY CONFIGURATION ERROR: "
@@ -58,7 +59,8 @@ def get_admin_api_key() -> str | None:
     """Retrieve administrator API key, disallowing insecure defaults in production."""
     key = os.getenv("CRISIS_ADMIN_KEY", "").strip()
 
-    if IS_PRODUCTION:
+    is_prod = IS_PRODUCTION or os.getenv("CRISIS_ENV", "").lower() in ("production", "prod")
+    if is_prod:
         if not key:
             return None  # Master API key disabled by default in production
         if key == INSECURE_DEV_ADMIN_KEY or len(key) < 32:
@@ -415,7 +417,8 @@ def validate_production_security() -> None:
     
     Called during application lifespan startup.
     """
-    if IS_PRODUCTION:
+    is_prod = IS_PRODUCTION or os.getenv("CRISIS_ENV", "").lower() in ("production", "prod")
+    if is_prod:
         # Check SECRET_KEY
         key = os.getenv("CRISIS_SECRET_KEY", "").strip()
         if not key or key == INSECURE_DEMO_SECRET or len(key) < 32:

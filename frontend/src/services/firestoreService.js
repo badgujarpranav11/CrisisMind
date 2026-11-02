@@ -10,6 +10,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from '../firebase.js'
+import { getApiUrl } from '../config.js'
 
 export const FIRESTORE_COLLECTIONS = {
   incidents: 'incidents',
@@ -103,7 +104,7 @@ export async function getIncidentHistory(maxResults = 50) {
   if (!isFirebaseConfigured || !db) {
     // When Firestore is not configured, load incidents from backend SQLite database
     try {
-      const response = await fetch('http://127.0.0.1:8000/incidents')
+      const response = await fetch(getApiUrl('/incidents'))
       if (response.ok) {
         const data = await response.json()
         const items = Array.isArray(data.incidents) ? data.incidents : []
