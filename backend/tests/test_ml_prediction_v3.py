@@ -340,7 +340,35 @@ def test_explainability_feature_contributions():
     top = contribs[0]
     assert "feature" in top
     assert "impact" in top
-    assert top["direction"] in ("elevates_risk", "mitigates_risk")
+    assert top["direction"] == "elevates_risk"
+
+    # High elevation should mitigate risk
+    high_elev_features = {
+        "rainfall_mm": 10.0,
+        "elevation_m": 800.0,
+        "drainage_capacity_pct": 95.0,
+    }
+    elev_res = predict_flood_risk(high_elev_features)
+    elev_contribs = {c["feature"]: c for c in elev_res["feature_contributions"]}
+    if "elevation_m" in elev_contribs:
+        assert elev_contribs["elevation_m"]["direction"] == "mitigates_risk"
+
+
+def test_retraining_concurrency_and_cooldown():
+    """Test that concurrent retraining attempts are blocked with HTTP 409 or 429."""
+    import routers.ml_prediction as r_ml
+    # Simulate active lock
+    with r_ml._RETRAIN_LOCK:
+        with pytest.raises(HTTPException) as exc:
+            r_ml.trigger_pipeline_retraining(RetrainRequest(n_samples=500, seed=42))
+        assert exc.value.status_code == 409
+
+    # Simulate recent retrain within cooldown
+    r_ml._LAST_RETRAIN_TIMESTAMP = 1e12  # far in future
+    with pytest.raises(HTTPException) as exc_cd:
+        r_ml.trigger_pipeline_retraining(RetrainRequest(n_samples=500, seed=42))
+    assert exc_cd.value.status_code == 429
+    r_ml._LAST_RETRAIN_TIMESTAMP = 0.0  # reset
 
 
 def test_insufficient_training_data_graceful():

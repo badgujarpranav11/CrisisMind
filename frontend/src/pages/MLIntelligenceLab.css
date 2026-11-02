@@ -524,6 +524,13 @@
   color: #4ade80;
 }
 
+.contrib-caveat-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.68rem;
+  color: #8b949e;
+  font-style: italic;
+}
+
 .empty-prediction-state {
   text-align: center;
   padding: 2.5rem 1rem;

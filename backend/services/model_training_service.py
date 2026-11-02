@@ -347,16 +347,18 @@ def train_and_evaluate_pipeline(
     # Persist model artifact and metadata
     target_dir = Path(model_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump(best_pipeline, MODEL_ARTIFACT_PATH)
+    artifact_path = target_dir / "flood_model_v1.joblib"
+    metadata_path = target_dir / "flood_model_metadata.json"
+    joblib.dump(best_pipeline, artifact_path)
 
-    with open(MODEL_METADATA_PATH, "w", encoding="utf-8") as f:
+    with open(metadata_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 
     logger.info(
         "Successfully persisted %s (Macro F1=%.4f) to %s",
         best_model_name,
         best_macro_f1,
-        MODEL_ARTIFACT_PATH,
+        artifact_path,
     )
     return metadata
 

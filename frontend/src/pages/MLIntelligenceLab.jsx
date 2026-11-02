@@ -504,7 +504,7 @@ export default function MLIntelligenceLab() {
                     </div>
                   </div>
 
-                  {/* Calibrated Probabilities Bar Chart */}
+                  {/* Model Predicted Probabilities Bar Chart */}
                   <div className="probability-breakdown">
                     <span className="breakdown-title">Class Probability Distribution:</span>
 
@@ -586,6 +586,9 @@ export default function MLIntelligenceLab() {
                           </li>
                         ))}
                       </ul>
+                      <p className="contrib-caveat-note">
+                        * Factor contributions represent statistical standardized log-odds relative to benchmark averages, not proven physical causation.
+                      </p>
                     </div>
                   )}
                 </div>

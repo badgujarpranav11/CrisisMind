@@ -1,7 +1,7 @@
 """CrisisMind 3.0 - Machine Learning Risk Prediction API Router (Phase 4).
 
 Provides endpoints under `/api/v3/ml` for:
-1. Multi-class flood risk inference with calibrated probabilities and local factor contributions.
+1. Multi-class flood risk inference with model predicted probabilities and local factor contributions.
 2. Model metadata, versioning, feature schemas, and provenance reporting.
 3. Model evaluation reports: Holdout metrics, Confusion Matrix, and Candidate Comparison.
 4. Model health, artifact status, and telemetry.
@@ -11,6 +11,8 @@ Provides endpoints under `/api/v3/ml` for:
 from __future__ import annotations
 
 import logging
+import threading
+import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -135,15 +137,37 @@ def get_model_service_status() -> dict[str, Any]:
     return get_ml_service_status()
 
 
+_RETRAIN_LOCK = threading.Lock()
+_LAST_RETRAIN_TIMESTAMP: float = 0.0
+RETRAIN_COOLDOWN_SECONDS: int = 30
+
+
 @router.post(
     "/retrain",
     dependencies=[Depends(require_responder_or_admin)],
 )
 def trigger_pipeline_retraining(payload: RetrainRequest) -> dict[str, Any]:
     """Trigger retraining and re-evaluation of candidate models using a specified seed (Admin/Responder only)."""
+    global _LAST_RETRAIN_TIMESTAMP
+    now = time.time()
+
+    if not _RETRAIN_LOCK.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Model retraining is currently in progress by another task. Please wait for completion.",
+        )
+
     try:
+        if (now - _LAST_RETRAIN_TIMESTAMP) < RETRAIN_COOLDOWN_SECONDS:
+            remaining = int(RETRAIN_COOLDOWN_SECONDS - (now - _LAST_RETRAIN_TIMESTAMP))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Retraining cooldown active. Please wait {remaining} seconds before requesting retraining.",
+            )
+
         clear_model_cache()
         metadata = train_and_evaluate_pipeline(seed=payload.seed)
+        _LAST_RETRAIN_TIMESTAMP = time.time()
         return {
             "status": "success",
             "message": f"Successfully retrained and persisted {metadata['model_name']}",
@@ -153,10 +177,14 @@ def trigger_pipeline_retraining(payload: RetrainRequest) -> dict[str, Any]:
             "test_roc_auc": metadata["selected_metrics"]["test_roc_auc"],
             "disclaimer": DISCLAIMER_TEXT,
         }
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.error("Retraining failed: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Retraining pipeline failed: {exc}",
         )
+    finally:
+        _RETRAIN_LOCK.release()
 

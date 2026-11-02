@@ -4,7 +4,7 @@ Provides:
 - Safe loading and runtime caching of trained ML pipelines
 - Robust feature validation and bounds checking
 - Missing-value handling via scikit-learn SimpleImputer in pipeline
-- Multi-class flood risk inference (Low, Medium, High) with calibrated probabilities
+- Multi-class flood risk inference (Low, Medium, High) with model predicted probabilities
 - Explainable feature contributions (local deviation attribution)
 - Model metadata, provenance reporting, and research disclaimers
 """
@@ -158,7 +158,7 @@ def predict_flood_risk(features: dict[str, Any]) -> dict[str, Any]:
             probabilities[cls_name] = round(float(probs[idx]), 4)
         confidence = probabilities.get(predicted_category, 0.0)
     else:
-        # Fallback for models without calibrated predict_proba
+        # Fallback for classifiers without predict_proba support
         probabilities = {cls_name: (1.0 if idx == predicted_class else 0.0) for idx, cls_name in enumerate(CLASS_NAMES)}
         confidence = 1.0
 
@@ -170,18 +170,31 @@ def predict_flood_risk(features: dict[str, Any]) -> dict[str, Any]:
 
     try:
         scaler = pipeline.named_steps.get("scaler")
+        classifier = pipeline.named_steps.get("classifier")
         if scaler and hasattr(scaler, "mean_") and hasattr(scaler, "scale_"):
             imputed = pipeline.named_steps["imputer"].transform(feature_vector)[0]
             scaled = (imputed - scaler.mean_) / scaler.scale_
 
+            high_risk_coefs = None
+            if hasattr(classifier, "coef_") and len(classifier.coef_) >= 3:
+                # Use class 2 (High Risk) log-odds coefficients
+                high_risk_coefs = classifier.coef_[2]
+
             contributions = []
             for i, f_name in enumerate(FEATURE_NAMES):
-                # Feature impact proportional to standardized deviation * global feature importance
-                impact = float(scaled[i]) * float(global_importances.get(f_name, 0.1))
+                z = float(scaled[i])
+                if high_risk_coefs is not None:
+                    # Signed log-odds contribution toward high risk
+                    impact = z * float(high_risk_coefs[i])
+                else:
+                    # Directional sign for tree models: mitigating features reduce risk
+                    sign = -1.0 if f_name in ("elevation_m", "drainage_capacity_pct", "slope_deg", "distance_to_water_m") else 1.0
+                    impact = z * sign * float(global_importances.get(f_name, 0.1))
+
                 contributions.append({
                     "feature": f_name,
                     "value": round(float(imputed[i]), 2),
-                    "standardized_z": round(float(scaled[i]), 2),
+                    "standardized_z": round(z, 2),
                     "impact": round(impact, 4),
                     "direction": "elevates_risk" if impact > 0 else "mitigates_risk",
                 })
