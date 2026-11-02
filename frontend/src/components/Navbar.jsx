@@ -112,6 +112,12 @@ export default function Navbar() {
         >
           Command Center
         </Link>
+        <Link
+          to="/monitoring"
+          className={`nav-link ${location.pathname === '/monitoring' ? 'active' : ''}`}
+        >
+          System Health
+        </Link>
       </nav>
 
       <div className="navbar-actions">

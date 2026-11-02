@@ -507,6 +507,10 @@ def init_db() -> None:
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_coord_activity_incident ON coordination_activity_logs(incident_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_coord_activity_action ON coordination_activity_logs(action)")
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_idempotency_key ON incidents(idempotency_key) WHERE idempotency_key IS NOT NULL")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_tracking_token ON incidents(tracking_token)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_status ON incidents(status)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_created_at ON incidents(created_at)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_disaster_severity ON incidents(disaster, severity)")
 
         # Backfill existing incidents into incident_reviews if not present
         cursor.execute("""

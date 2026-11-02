@@ -988,3 +988,43 @@ export async function fetchCoordinationTelemetry() {
   }
   return response.json()
 }
+
+
+// -----------------------------------------------------------------------------
+// Phase 7: Monitoring & Operational Telemetry Client APIs
+// -----------------------------------------------------------------------------
+
+export async function fetchMonitoringHealth() {
+  const response = await fetch(`${API_BASE}/api/v3/monitoring/health`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch monitoring health.')
+  }
+  return response.json()
+}
+
+export async function fetchMonitoringReadiness() {
+  const response = await fetch(`${API_BASE}/api/v3/monitoring/readiness`)
+  const data = await response.json().catch(() => ({}))
+  return { ...data, statusCode: response.status }
+}
+
+export async function fetchMonitoringDependencies() {
+  const response = await fetch(`${API_BASE}/api/v3/monitoring/dependencies`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch monitoring dependencies.')
+  }
+  return response.json()
+}
+
+export async function fetchMonitoringMetrics() {
+  const response = await fetch(`${API_BASE}/api/v3/monitoring/metrics`, {
+    headers: { ...getAuthHeaders() },
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch operational metrics.')
+  }
+  return response.json()
+}
