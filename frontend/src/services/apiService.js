@@ -772,3 +772,64 @@ export async function fetchGeoStatus() {
   }
   return response.json()
 }
+
+// ============================================================================
+// Phase 4: Evaluated AI/ML Prediction Engine APIs
+// ============================================================================
+
+export async function runMLPrediction(features) {
+  const response = await fetch(API_BASE + '/api/v3/ml/predict', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(features),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to execute ML flood risk prediction.')
+  }
+  return response.json()
+}
+
+export async function fetchMLModelInfo() {
+  const response = await fetch(API_BASE + '/api/v3/ml/model-info')
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch ML model information.')
+  }
+  return response.json()
+}
+
+export async function fetchMLEvaluation() {
+  const response = await fetch(API_BASE + '/api/v3/ml/evaluation')
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch ML model evaluation metrics.')
+  }
+  return response.json()
+}
+
+export async function fetchMLStatus() {
+  const response = await fetch(API_BASE + '/api/v3/ml/status')
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch ML service status.')
+  }
+  return response.json()
+}
+
+export async function triggerMLRetrain({ nSamples = 3000, seed = 42 } = {}) {
+  const response = await fetch(API_BASE + '/api/v3/ml/retrain', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ n_samples: nSamples, seed }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to trigger ML pipeline retraining.')
+  }
+  return response.json()
+}
+

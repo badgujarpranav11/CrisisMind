@@ -79,6 +79,12 @@ export default function Navbar() {
           Geospatial Map
         </Link>
         <Link
+          to="/ml-lab"
+          className={`nav-link ${location.pathname === '/ml-lab' ? 'active' : ''}`}
+        >
+          ML Risk Engine
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >

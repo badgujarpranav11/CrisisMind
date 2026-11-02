@@ -12,6 +12,7 @@ import SatelliteAnalysisLab from './pages/SatelliteAnalysisLab.jsx'
 import ExplainabilityLab from './pages/ExplainabilityLab.jsx'
 import AnalyticsDashboard from './pages/AnalyticsDashboard.jsx'
 import GeospatialLab from './pages/GeospatialLab.jsx'
+import MLIntelligenceLab from './pages/MLIntelligenceLab.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="/explainability" element={<ExplainabilityLab />} />
       <Route path="/analytics" element={<AnalyticsDashboard />} />
       <Route path="/geospatial" element={<GeospatialLab />} />
+      <Route path="/ml-lab" element={<MLIntelligenceLab />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/volunteer/register" element={<VolunteerRegistration />} />
       <Route
