@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
-from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2, satellite_v2, explainability_v2, analytics_v2
+from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2, satellite_v2, explainability_v2, analytics_v2, weather
 from security import validate_production_security
 from services.websocket_manager import websocket_manager
 
@@ -90,6 +90,7 @@ app.include_router(resources_v2.router)
 app.include_router(satellite_v2.router)
 app.include_router(explainability_v2.router)
 app.include_router(analytics_v2.router)
+app.include_router(weather.router)
 
 
 @app.get("/")

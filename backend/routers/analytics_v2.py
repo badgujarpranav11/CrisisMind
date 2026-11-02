@@ -1,3 +1,5 @@
+import logging
+logger = logging.getLogger("crisismind.analytics_v2")
 """CrisisMind 2.0 - Smart Analytics API Router.
 
 Provides read-only analytical endpoints over stored SQLite records,
@@ -73,6 +75,11 @@ def analytics_summary(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=result.get("message", "Scenario not found."),
         )
+    try:
+        from services.weather_service import get_weather_service_status
+        result["weather_telemetry"] = get_weather_service_status()
+    except Exception as w_err:
+        logger.debug("Failed to attach weather telemetry to analytics summary: %s", w_err)
     return result
 
 
@@ -118,6 +125,11 @@ def resource_analytics(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=result.get("message", "Scenario not found."),
         )
+    try:
+        from services.weather_service import get_weather_service_status
+        result["weather_telemetry"] = get_weather_service_status()
+    except Exception as w_err:
+        logger.debug("Failed to attach weather telemetry to analytics summary: %s", w_err)
     return result
 
 

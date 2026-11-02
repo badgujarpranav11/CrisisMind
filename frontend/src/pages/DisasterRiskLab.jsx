@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Circle, Marker, Polyline, Popup, useMap } from
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import Navbar from '../components/Navbar.jsx'
+import WeatherPanel from '../components/WeatherPanel.jsx'
 import { simulateDisasterRisk } from '../services/apiService.js'
 import './DisasterRiskLab.css'
 
@@ -612,6 +613,15 @@ export default function DisasterRiskLab() {
                 <p>Select a sector on the map or table to inspect its factor breakdown.</p>
               </div>
             )}
+
+            {/* Real-Time External Weather Integration (Phase 2) */}
+            <WeatherPanel
+              selectedZoneId={selectedZoneId || 'ZONE_RIV_01'}
+              onApplyRainfall={(observedRain) => {
+                const rounded = Math.round(observedRain)
+                setRainfall(rounded > 0 ? rounded : 40)
+              }}
+            />
           </aside>
         </div>
 

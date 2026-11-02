@@ -48,6 +48,15 @@ class PredictionSimulationRequest(BaseModel):
         le=5,
         description="Neighbor risk propagation steps (0 to 5).",
     )
+    use_live_weather: bool = Field(
+        default=False,
+        description="Attach external live/cached weather context to simulation output.",
+    )
+    weather_zone_id: str | None = Field(
+        default=None,
+        max_length=50,
+        description="Optional zone ID from which to retrieve external weather observation.",
+    )
 
 
 @router.get(
@@ -99,6 +108,24 @@ def simulate_prediction(
             diffusion_iterations=payload.diffusion_iterations,
         )
         result["scenario_name"] = payload.scenario_name
+
+        if payload.use_live_weather or payload.weather_zone_id:
+            from services.weather_service import get_current_weather
+            target_zone = payload.weather_zone_id or "ZONE_RIV_01"
+            z_info = SYNTHETIC_ZONES.get(target_zone, SYNTHETIC_ZONES["ZONE_RIV_01"])
+            weather_obs = get_current_weather(z_info.latitude, z_info.longitude, zone_id=target_zone)
+            result["weather_context"] = {
+                "source": weather_obs.get("source", "open-meteo"),
+                "data_status": weather_obs.get("data_status", "live"),
+                "retrieved_at": weather_obs.get("retrieved_at"),
+                "observed_rainfall_mmh": weather_obs.get("current", {}).get("rainfall", 0.0),
+                "temperature_c": weather_obs.get("current", {}).get("temperature"),
+                "weather_condition": weather_obs.get("current", {}).get("weather_condition"),
+                "alert": weather_obs.get("current", {}).get("alert"),
+                "zone_id": target_zone,
+                "disclaimer": weather_obs.get("disclaimer"),
+            }
+
         return result
     except Exception as exc:
         raise HTTPException(

@@ -53,6 +53,10 @@ class DigitalTwinSimulateRequest(BaseModel):
         le=5,
         description="Neighbor risk propagation steps (0 to 5).",
     )
+    use_live_weather: bool = Field(
+        default=False,
+        description="Attach external live/cached weather telemetry to simulation results.",
+    )
 
 
 class SaveScenarioRequest(BaseModel):
@@ -84,6 +88,36 @@ def get_city_topology() -> dict[str, Any]:
     return get_city_infrastructure_model()
 
 
+@router.get("/weather", summary="Get current weather telemetry across Digital Twin city zones")
+def get_digital_twin_weather() -> dict[str, Any]:
+    """Retrieve external weather telemetry mapped across the synthetic Digital Twin demonstration zones."""
+    from services.risk_prediction_service import SYNTHETIC_ZONES
+    from services.weather_service import get_current_weather
+
+    zone_weather = []
+    for zid, z in SYNTHETIC_ZONES.items():
+        w = get_current_weather(z.latitude, z.longitude, zone_id=zid)
+        zone_weather.append({
+            "zone_id": zid,
+            "zone_name": z.name,
+            "latitude": z.latitude,
+            "longitude": z.longitude,
+            "data_status": w.get("data_status"),
+            "temperature": w.get("current", {}).get("temperature"),
+            "rainfall": w.get("current", {}).get("rainfall"),
+            "precipitation": w.get("current", {}).get("precipitation"),
+            "weather_condition": w.get("current", {}).get("weather_condition"),
+            "alert": w.get("current", {}).get("alert"),
+            "retrieved_at": w.get("retrieved_at"),
+        })
+    return {
+        "status": "success",
+        "city_name": "ResQGrid Metro Demonstration Basin",
+        "disclaimer": "Fictional demonstration zones paired with external informational weather for research.",
+        "zones": zone_weather,
+    }
+
+
 @router.post("/simulate", summary="Simulate city infrastructure impacts & road disruptions")
 def simulate_digital_twin(
     payload: DigitalTwinSimulateRequest,
@@ -98,6 +132,23 @@ def simulate_digital_twin(
             diffusion_iterations=payload.diffusion_iterations,
         )
         results["scenario_name"] = payload.scenario_name
+
+        if payload.use_live_weather:
+            from services.weather_service import get_current_weather
+            from services.risk_prediction_service import SYNTHETIC_ZONES
+            primary_zone = SYNTHETIC_ZONES["ZONE_RIV_01"]
+            weather_obs = get_current_weather(primary_zone.latitude, primary_zone.longitude, zone_id="ZONE_RIV_01")
+            results["weather_context"] = {
+                "source": weather_obs.get("source", "open-meteo"),
+                "data_status": weather_obs.get("data_status", "live"),
+                "retrieved_at": weather_obs.get("retrieved_at"),
+                "observed_rainfall_mmh": weather_obs.get("current", {}).get("rainfall", 0.0),
+                "temperature_c": weather_obs.get("current", {}).get("temperature"),
+                "weather_condition": weather_obs.get("current", {}).get("weather_condition"),
+                "alert": weather_obs.get("current", {}).get("alert"),
+                "disclaimer": weather_obs.get("disclaimer"),
+            }
+
         return results
     except Exception as exc:
         raise HTTPException(

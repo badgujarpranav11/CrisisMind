@@ -641,8 +641,56 @@ export function getAnalyticsExportUrl(scenarioId = null, zoneId = null) {
   return `${API_BASE}/api/v2/analytics/export${qs}`
 }
 
+// ==========================================
+// Phase 2: Weather Intelligence 3.0 API Calls
+// ==========================================
 
+export async function fetchCurrentWeather({ latitude = null, longitude = null, zoneId = null, forceRefresh = false } = {}) {
+  const params = new URLSearchParams()
+  if (latitude !== null && latitude !== undefined) params.append('latitude', String(latitude))
+  if (longitude !== null && longitude !== undefined) params.append('longitude', String(longitude))
+  if (zoneId) params.append('zone_id', zoneId)
+  if (forceRefresh) params.append('force_refresh', 'true')
 
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v3/weather/current${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch current weather conditions.')
+  }
+  return response.json()
+}
 
+export async function fetchWeatherForecast({ latitude = null, longitude = null, zoneId = null, hours = 24 } = {}) {
+  const params = new URLSearchParams()
+  if (latitude !== null && latitude !== undefined) params.append('latitude', String(latitude))
+  if (longitude !== null && longitude !== undefined) params.append('longitude', String(longitude))
+  if (zoneId) params.append('zone_id', zoneId)
+  if (hours) params.append('hours', String(hours))
 
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v3/weather/forecast${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch weather forecast.')
+  }
+  return response.json()
+}
 
+export async function fetchWeatherStatus() {
+  const response = await fetch(`${API_BASE}/api/v3/weather/status`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch weather service status.')
+  }
+  return response.json()
+}
+
+export async function fetchDigitalTwinZoneWeather() {
+  const response = await fetch(`${API_BASE}/api/v2/digital-twin/weather`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch Digital Twin zone weather.')
+  }
+  return response.json()
+}

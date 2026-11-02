@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Circle, Polyline, Marker, Popup, useMap } from
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import Navbar from '../components/Navbar.jsx'
+import WeatherPanel from '../components/WeatherPanel.jsx'
 import {
   fetchSavedScenarios,
   saveDigitalTwinScenario,
@@ -550,6 +551,16 @@ export default function DigitalTwinLab() {
                 </div>
               </div>
             )}
+
+            {/* Real-Time External Weather Telemetry (Phase 2) */}
+            <WeatherPanel
+              selectedZoneId="ZONE_RIV_01"
+              onApplyRainfall={(observedRain) => {
+                const rounded = Math.round(observedRain)
+                setRainfall(rounded > 0 ? rounded : 55)
+              }}
+              compact
+            />
           </aside>
 
           {/* Interactive Leaflet Map */}
