@@ -5,7 +5,8 @@ and comparing baseline versus optimized emergency asset dispatches.
 """
 
 from typing import Any
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from security import require_responder_or_admin
 from pydantic import BaseModel, Field
 
 from services.resource_optimizer_v2 import (
@@ -53,7 +54,10 @@ class ResourceOptimizationRequest(BaseModel):
     summary="Optimize simulated emergency resources",
     description="Evaluates baseline vs AI-optimized allocation of rescue teams, boats, ambulances, supplies, and shelters across the Digital Twin basin.",
 )
-def run_optimization(payload: ResourceOptimizationRequest) -> dict[str, Any]:
+def run_optimization(
+    payload: ResourceOptimizationRequest,
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
+) -> dict[str, Any]:
     """Execute comparative resource allocation pipeline."""
     try:
         return optimize_emergency_resources(

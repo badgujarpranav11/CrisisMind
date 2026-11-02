@@ -24,6 +24,29 @@ SUPPORTED_FORMATS = {"JPEG", "PNG"}
 SUPPORTED_MIME_TYPES = {"image/jpeg", "image/png"}
 MAX_IMAGE_SIZE_BYTES = 12 * 1024 * 1024  # 12 MB
 MAX_PREVIEW_DIMENSION = 1280
+MAX_IMAGE_PIXELS = 25_000_000
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+
+
+def verify_magic_bytes(image_bytes: bytes, allowed_formats: set[str] = SUPPORTED_FORMATS) -> str:
+    """Validate image magic bytes to prevent file extension spoofing."""
+    if len(image_bytes) < 12:
+        raise ValueError("The uploaded image file is truncated or corrupt.")
+
+    detected: str | None = None
+    if image_bytes.startswith(b"\xff\xd8\xff"):
+        detected = "JPEG"
+    elif image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        detected = "PNG"
+    elif image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP":
+        detected = "WEBP"
+    else:
+        raise ValueError("Invalid image file format or corrupted file signature (magic bytes mismatch).")
+
+    if detected not in allowed_formats:
+        raise ValueError(f"Image format '{detected}' is not allowed. Supported formats: {', '.join(sorted(allowed_formats))}.")
+
+    return detected
 
 DISCLAIMER_TEXT = (
     "EXPERIMENTAL PROTOTYPE: Visible optical RGB pixel classification for research and competition "
@@ -82,19 +105,30 @@ def analyze_satellite_image(
         raise ValueError(f"Image exceeds maximum allowed size of {max_mb:.0f} MB.")
 
     try:
+        # Verify magic bytes before parsing
+        verify_magic_bytes(image_bytes, SUPPORTED_FORMATS)
+
         # Load and verify Pillow image
         raw_image = Image.open(io.BytesIO(image_bytes))
         image_format = raw_image.format
         if image_format not in SUPPORTED_FORMATS:
             raise ValueError(f"Unsupported format '{image_format}'. Please upload a JPG or PNG image.")
 
-        raw_image.load()  # Force load pixel data to detect corruption early
         orig_width, orig_height = raw_image.size
+        if orig_width * orig_height > MAX_IMAGE_PIXELS:
+            raise ValueError(
+                f"Image dimensions ({orig_width}x{orig_height}) exceed maximum allowed limit of {MAX_IMAGE_PIXELS} pixels (decompression bomb protection)."
+            )
+
         if orig_width < 10 or orig_height < 10:
             raise ValueError("Image dimensions are too small to perform analysis.")
 
+        raw_image.load()  # Force load pixel data to detect corruption early
+
         # Convert to RGB mode
         rgb_image = raw_image.convert("RGB")
+    except Image.DecompressionBombError as dbe:
+        raise ValueError("Image exceeds decompression bomb pixel safety threshold.") from dbe
     except (UnidentifiedImageError, OSError, ValueError) as err:
         err_msg = str(err) if isinstance(err, ValueError) else "The uploaded file is not a valid or readable image."
         raise ValueError(err_msg) from err

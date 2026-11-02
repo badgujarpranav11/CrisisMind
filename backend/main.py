@@ -2,11 +2,13 @@
 
 import asyncio
 from contextlib import asynccontextmanager
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
 from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2, satellite_v2, explainability_v2, analytics_v2
+from security import validate_production_security
 from services.websocket_manager import websocket_manager
 
 # Re-export key models and functions for legacy compatibility
@@ -14,9 +16,40 @@ from routers.analysis import EmergencyReport, build_analysis_response
 from routers.simulation import SimulationRequest
 
 
+def get_cors_allowed_origins() -> list[str]:
+    """Parse and validate CORS allowed origins from environment variables."""
+    origins_str = os.getenv("CRISIS_ALLOWED_ORIGINS", "").strip()
+    is_production = os.getenv("CRISIS_ENV", "").lower() in ("production", "prod")
+
+    if origins_str:
+        origins = [o.strip() for o in origins_str.split(",") if o.strip()]
+        if "*" in origins:
+            if is_production:
+                raise RuntimeError(
+                    "CRITICAL SECURITY CONFIGURATION ERROR: "
+                    "Wildcard '*' in CRISIS_ALLOWED_ORIGINS is prohibited when allow_credentials=True in production."
+                )
+            return ["*"]
+        return origins
+
+    if not is_production:
+        return [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+        ]
+
+    raise RuntimeError(
+        "CRITICAL SECURITY CONFIGURATION ERROR: "
+        "CRISIS_ALLOWED_ORIGINS must be explicitly configured with approved origins in production mode."
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Ensure database tables, default responders, and websocket loop are initialized."""
+    """Ensure database tables, production security configuration, and websocket loop are initialized."""
+    validate_production_security()
     init_db()
     # Register running asyncio loop for thread-safe cross-worker event broadcasting
     try:
@@ -33,15 +66,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS configuration supporting development origins
+# CORS configuration supporting dynamic environment origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=get_cors_allowed_origins(),
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],

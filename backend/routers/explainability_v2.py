@@ -3,7 +3,8 @@
 import logging
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from security import require_responder_or_admin
 from pydantic import BaseModel, Field
 
 from services.explainability_service import (
@@ -102,7 +103,10 @@ def get_explainability_summary() -> dict[str, Any]:
 
 
 @router.post("/analyze")
-def analyze_explainability(request: UnifiedExplainRequest) -> dict[str, Any]:
+def analyze_explainability(
+    request: UnifiedExplainRequest,
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
+) -> dict[str, Any]:
     """Analyze and explain decisions for incident triage, prediction, resources, or what-if shifts."""
     try:
         if request.target == "incident":

@@ -12,6 +12,29 @@ from PIL import Image, UnidentifiedImageError
 
 SUPPORTED_FORMATS = {"JPEG", "PNG", "WEBP"}
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+MAX_IMAGE_PIXELS = 25_000_000
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+
+
+def verify_magic_bytes(image_bytes: bytes, allowed_formats: set[str] = SUPPORTED_FORMATS) -> str:
+    """Validate image magic bytes to prevent file extension spoofing."""
+    if len(image_bytes) < 12:
+        raise ValueError("The uploaded image file is truncated or corrupt.")
+
+    detected: str | None = None
+    if image_bytes.startswith(b"\xff\xd8\xff"):
+        detected = "JPEG"
+    elif image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        detected = "PNG"
+    elif image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP":
+        detected = "WEBP"
+    else:
+        raise ValueError("Invalid image file format or corrupted file signature (magic bytes mismatch).")
+
+    if detected not in allowed_formats:
+        raise ValueError(f"Image format '{detected}' is not allowed. Supported formats: {', '.join(sorted(allowed_formats))}.")
+
+    return detected
 
 
 def no_image_analysis() -> dict[str, Any]:
@@ -33,13 +56,30 @@ def no_image_analysis() -> dict[str, Any]:
 
 def analyze_image(image_bytes: bytes, disaster_hint: str = "Flood") -> dict[str, Any]:
     """Validate an image and return a deliberately limited prototype multi-hazard signal."""
+    if not image_bytes:
+        return no_image_analysis()
+
+    if len(image_bytes) > MAX_IMAGE_SIZE_BYTES:
+        max_mb = MAX_IMAGE_SIZE_BYTES / (1024 * 1024)
+        raise ValueError(f"Image exceeds maximum allowed size of {max_mb:.0f} MB.")
+
+    verify_magic_bytes(image_bytes, SUPPORTED_FORMATS)
+
     try:
         image = Image.open(BytesIO(image_bytes))
         image_format = image.format
         if image_format not in SUPPORTED_FORMATS:
             raise ValueError("Upload a JPG, PNG, or WEBP image.")
 
+        orig_width, orig_height = image.size
+        if orig_width * orig_height > MAX_IMAGE_PIXELS:
+            raise ValueError(
+                f"Image dimensions ({orig_width}x{orig_height}) exceed maximum allowed limit of {MAX_IMAGE_PIXELS} pixels (decompression bomb protection)."
+            )
+
         rgb_image = image.convert("RGB")
+    except Image.DecompressionBombError as dbe:
+        raise ValueError("Image exceeds decompression bomb pixel safety threshold.") from dbe
     except (UnidentifiedImageError, OSError, ValueError) as error:
         message = str(error) if isinstance(error, ValueError) else "The uploaded file is not a valid supported image."
         raise ValueError(message) from error

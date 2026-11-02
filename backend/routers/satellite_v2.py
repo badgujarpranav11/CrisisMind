@@ -3,7 +3,8 @@
 import logging
 from typing import Any
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from security import require_responder_or_admin
 
 from services.satellite_analyzer_v2 import (
     DISCLAIMER_TEXT,
@@ -41,6 +42,7 @@ def get_satellite_module_info() -> dict[str, Any]:
 def analyze_satellite_capture(
     file: UploadFile = File(..., description="Aerial or satellite imagery file (JPG, JPEG, PNG)"),
     sensitivity: float = Form(default=1.0, ge=0.5, le=1.5, description="Optical sensitivity multiplier"),
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
 ) -> dict[str, Any]:
     """Analyze an uploaded satellite or aerial image for candidate surface water pooling."""
     if not file or not file.filename:

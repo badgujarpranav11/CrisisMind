@@ -7,7 +7,8 @@ Digital Twin simulation scenarios, risk distributions, and resource allocations.
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from security import require_responder_or_admin
 from pydantic import BaseModel, Field
 
 from services.analytics_service import (
@@ -88,6 +89,7 @@ def list_scenarios(
 def zone_analytics(
     scenario_id: int | None = Query(default=None, ge=1, description="Optional saved scenario ID"),
     zone_id: str | None = Query(default=None, description="Optional zone ID filter (e.g., ZONE_RIV_01)"),
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
 ) -> dict[str, Any]:
     """Compute zone-level disaster risk distribution, severity buckets, and elevations."""
     sid = _param_val(scenario_id)
@@ -105,6 +107,7 @@ def zone_analytics(
 def resource_analytics(
     scenario_id: int | None = Query(default=None, ge=1, description="Optional saved scenario ID"),
     zone_id: str | None = Query(default=None, description="Optional zone ID filter"),
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
 ) -> dict[str, Any]:
     """Compute resource demand vs. allocation, coverage rates, and inventory utilization."""
     sid = _param_val(scenario_id)
@@ -122,6 +125,7 @@ def resource_analytics(
 def compare_scenarios(
     scenario_id_1: int = Query(..., ge=1, description="First scenario ID"),
     scenario_id_2: int = Query(..., ge=1, description="Second scenario ID"),
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
 ) -> dict[str, Any]:
     """Perform comparative analysis between two saved scenarios."""
     sid1 = _param_val(scenario_id_1)
@@ -139,6 +143,7 @@ def compare_scenarios(
 def export_analytics(
     scenario_id: int | None = Query(default=None, ge=1, description="Optional scenario ID"),
     zone_id: str | None = Query(default=None, description="Optional zone ID filter"),
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
 ) -> Response:
     """Generate and download a real CSV export of zone risks, resource allocations, or incidents."""
     sid = _param_val(scenario_id)

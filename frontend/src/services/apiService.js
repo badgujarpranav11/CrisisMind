@@ -2,7 +2,7 @@
  * Centralized API client service for CrisisMind backend operations.
  */
 
-import { getAuthHeaders } from './authService.js'
+import { getAuthHeaders, getToken } from './authService.js'
 
 const API_BASE = 'http://127.0.0.1:8000'
 
@@ -408,6 +408,7 @@ export async function simulateDisasterRisk(params) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(params),
   })
@@ -432,6 +433,7 @@ export async function simulateDigitalTwin(params) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(params),
   })
@@ -456,6 +458,7 @@ export async function saveDigitalTwinScenario(payload) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(payload),
   })
@@ -489,6 +492,7 @@ export async function optimizeEmergencyResources(params) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(params),
   })
@@ -515,6 +519,9 @@ export async function analyzeSatelliteImage(file, sensitivity = 1.0) {
 
   const response = await fetch(`${API_BASE}/api/v2/satellite/analyze`, {
     method: 'POST',
+    headers: {
+      ...getAuthHeaders(),
+    },
     body: formData,
   })
   if (!response.ok) {
@@ -538,6 +545,7 @@ export async function analyzeExplainability(payload) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(payload),
   })
@@ -578,7 +586,11 @@ export async function fetchAnalyticsZones(scenarioId = null, zoneId = null) {
   if (scenarioId) params.append('scenario_id', scenarioId)
   if (zoneId) params.append('zone_id', zoneId)
   const qs = params.toString() ? `?${params.toString()}` : ''
-  const response = await fetch(`${API_BASE}/api/v2/analytics/zones${qs}`)
+  const response = await fetch(`${API_BASE}/api/v2/analytics/zones${qs}`, {
+    headers: {
+      ...getAuthHeaders(),
+    },
+  })
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
     throw new Error(err.detail || 'Failed to fetch zone analytics.')
@@ -591,7 +603,11 @@ export async function fetchAnalyticsResources(scenarioId = null, zoneId = null) 
   if (scenarioId) params.append('scenario_id', scenarioId)
   if (zoneId) params.append('zone_id', zoneId)
   const qs = params.toString() ? `?${params.toString()}` : ''
-  const response = await fetch(`${API_BASE}/api/v2/analytics/resources${qs}`)
+  const response = await fetch(`${API_BASE}/api/v2/analytics/resources${qs}`, {
+    headers: {
+      ...getAuthHeaders(),
+    },
+  })
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
     throw new Error(err.detail || 'Failed to fetch resource analytics.')
@@ -601,7 +617,12 @@ export async function fetchAnalyticsResources(scenarioId = null, zoneId = null) 
 
 export async function compareAnalyticsScenarios(scenarioId1, scenarioId2) {
   const response = await fetch(
-    `${API_BASE}/api/v2/analytics/compare?scenario_id_1=${scenarioId1}&scenario_id_2=${scenarioId2}`
+    `${API_BASE}/api/v2/analytics/compare?scenario_id_1=${scenarioId1}&scenario_id_2=${scenarioId2}`,
+    {
+      headers: {
+        ...getAuthHeaders(),
+      },
+    }
   )
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
@@ -614,6 +635,8 @@ export function getAnalyticsExportUrl(scenarioId = null, zoneId = null) {
   const params = new URLSearchParams()
   if (scenarioId) params.append('scenario_id', scenarioId)
   if (zoneId) params.append('zone_id', zoneId)
+  const token = getToken()
+  if (token) params.append('token', token)
   const qs = params.toString() ? `?${params.toString()}` : ''
   return `${API_BASE}/api/v2/analytics/export${qs}`
 }

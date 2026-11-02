@@ -1,6 +1,6 @@
 """Authentication router for responder and commander login."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
 from database import get_user_by_username
@@ -9,6 +9,7 @@ from security import (
     check_rate_limit,
     create_access_token,
     get_current_user_from_header,
+    revoke_token,
     verify_password,
 )
 
@@ -60,7 +61,9 @@ def get_current_profile(current_user: dict = Depends(get_current_user_from_heade
 
 
 @router.post("/logout")
-def logout():
-    """Client logout confirmation endpoint."""
+def logout(authorization: str | None = Header(default=None)):
+    """Client logout confirmation endpoint that revokes active bearer token."""
+    if authorization and authorization.startswith("Bearer "):
+        revoke_token(authorization)
     return {"message": "Logged out successfully"}
 

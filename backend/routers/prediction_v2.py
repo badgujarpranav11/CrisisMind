@@ -5,7 +5,8 @@ deterministic urban flood risk simulations with neighbor-based diffusion.
 """
 
 from typing import Any
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from security import require_responder_or_admin
 from pydantic import BaseModel, Field
 
 from services.risk_prediction_service import (
@@ -85,7 +86,10 @@ def list_prediction_zones() -> dict[str, Any]:
     summary="Simulate zone disaster risk & diffusion",
     description="Calculates deterministic 0-100 risk indices and runs neighbor risk diffusion based on rainfall, drainage, and water level parameters.",
 )
-def simulate_prediction(payload: PredictionSimulationRequest) -> dict[str, Any]:
+def simulate_prediction(
+    payload: PredictionSimulationRequest,
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
+) -> dict[str, Any]:
     """Execute risk calculation and cellular diffusion simulation."""
     try:
         result = run_zone_risk_simulation(

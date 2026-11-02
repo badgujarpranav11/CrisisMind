@@ -5,7 +5,8 @@ infrastructure impacts, and managing saved Digital Twin scenarios.
 """
 
 from typing import Any
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from security import require_responder_or_admin
 from pydantic import BaseModel, Field
 
 from database import (
@@ -84,7 +85,10 @@ def get_city_topology() -> dict[str, Any]:
 
 
 @router.post("/simulate", summary="Simulate city infrastructure impacts & road disruptions")
-def simulate_digital_twin(payload: DigitalTwinSimulateRequest) -> dict[str, Any]:
+def simulate_digital_twin(
+    payload: DigitalTwinSimulateRequest,
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
+) -> dict[str, Any]:
     """Execute hydrological risk propagation and evaluate cascading impacts on roads and assets."""
     try:
         results = evaluate_digital_twin_simulation(
@@ -114,7 +118,10 @@ def get_scenarios(limit: int = 50) -> dict[str, Any]:
 
 
 @router.post("/scenarios", summary="Save a simulated scenario to SQLite", status_code=status.HTTP_201_CREATED)
-def create_scenario(payload: SaveScenarioRequest) -> dict[str, Any]:
+def create_scenario(
+    payload: SaveScenarioRequest,
+    current_user: dict[str, Any] = Depends(require_responder_or_admin),
+) -> dict[str, Any]:
     """Persist a simulated scenario with its parameters and summary results."""
     try:
         saved = save_digital_twin_scenario(
