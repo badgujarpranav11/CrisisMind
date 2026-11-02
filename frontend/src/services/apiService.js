@@ -833,3 +833,158 @@ export async function triggerMLRetrain({ nSamples = 3000, seed = 42 } = {}) {
   return response.json()
 }
 
+
+
+// ==============================================================================
+// PHASE 5: HUMAN-REVIEWED EMERGENCY COORDINATION API OPERATIONS
+// ==============================================================================
+
+export async function fetchCoordinationReviews({
+  status,
+  disaster,
+  severity,
+  page = 1,
+  limit = 50,
+} = {}) {
+  const params = new URLSearchParams()
+  if (status && status !== 'all') params.append('status', status)
+  if (disaster && disaster !== 'all') params.append('disaster', disaster)
+  if (severity && severity !== 'all') params.append('severity', severity)
+  if (page) params.append('page', String(page))
+  if (limit) params.append('limit', String(limit))
+
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v3/coordination/reviews${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch incident reviews.')
+  }
+  return response.json()
+}
+
+export async function fetchCoordinationReviewDetail(reviewId) {
+  const response = await fetch(`${API_BASE}/api/v3/coordination/reviews/${reviewId}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || `Failed to fetch incident review #${reviewId}.`)
+  }
+  return response.json()
+}
+
+export async function updateCoordinationReviewStatus(reviewId, status, comments = '') {
+  const response = await fetch(`${API_BASE}/api/v3/coordination/reviews/${reviewId}/status`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ status, comments }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to update review status.')
+  }
+  return response.json()
+}
+
+export async function addCoordinationReviewComment(reviewId, comment) {
+  const response = await fetch(`${API_BASE}/api/v3/coordination/reviews/${reviewId}/comments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ comment }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to record review comment.')
+  }
+  return response.json()
+}
+
+export async function fetchCoordinationAssignments({ incidentId, status } = {}) {
+  const params = new URLSearchParams()
+  if (incidentId) params.append('incident_id', String(incidentId))
+  if (status && status !== 'all') params.append('status', status)
+
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v3/coordination/assignments${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch simulated assignments.')
+  }
+  return response.json()
+}
+
+export async function createCoordinationAssignment({
+  incidentId,
+  reviewId,
+  resourceId = null,
+  volunteerId = null,
+  category = 'General Response',
+  status = 'Proposed',
+  notes = '',
+}) {
+  const response = await fetch(`${API_BASE}/api/v3/coordination/assignments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({
+      incident_id: incidentId,
+      review_id: reviewId,
+      resource_id: resourceId || null,
+      volunteer_id: volunteerId ? Number(volunteerId) : null,
+      category,
+      status,
+      notes,
+    }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to create simulated assignment.')
+  }
+  return response.json()
+}
+
+export async function updateCoordinationAssignmentStatus(assignmentId, status, notes = '') {
+  const response = await fetch(`${API_BASE}/api/v3/coordination/assignments/${assignmentId}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ status, notes }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to update assignment status.')
+  }
+  return response.json()
+}
+
+export async function fetchCoordinationActivity({ incidentId, page = 1, limit = 50 } = {}) {
+  const params = new URLSearchParams()
+  if (incidentId) params.append('incident_id', String(incidentId))
+  if (page) params.append('page', String(page))
+  if (limit) params.append('limit', String(limit))
+
+  const qs = params.toString() ? `?${params.toString()}` : ''
+  const response = await fetch(`${API_BASE}/api/v3/coordination/activity${qs}`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch coordination activity log.')
+  }
+  return response.json()
+}
+
+export async function fetchCoordinationTelemetry() {
+  const response = await fetch(`${API_BASE}/api/v3/coordination/telemetry`)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch coordination telemetry.')
+  }
+  return response.json()
+}

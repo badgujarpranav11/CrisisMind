@@ -424,6 +424,117 @@ def init_db() -> None:
             )
         """)
 
+        # Phase 5: Human-Reviewed Emergency Coordination Tables
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS incident_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                incident_id INTEGER UNIQUE NOT NULL,
+                incident_location TEXT NOT NULL,
+                disaster TEXT NOT NULL,
+                severity TEXT NOT NULL,
+                crisis_score INTEGER NOT NULL DEFAULT 0,
+                ai_recommendations TEXT NOT NULL DEFAULT '',
+                ai_analysis TEXT NOT NULL DEFAULT '{}',
+                reviewer_id TEXT DEFAULT NULL,
+                reviewer_role TEXT DEFAULT NULL,
+                status TEXT NOT NULL DEFAULT 'Pending Review',
+                reviewer_comments TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS review_comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                review_id INTEGER NOT NULL,
+                incident_id INTEGER NOT NULL,
+                author TEXT NOT NULL,
+                author_role TEXT NOT NULL DEFAULT 'responder',
+                comment TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (review_id) REFERENCES incident_reviews(id) ON DELETE CASCADE,
+                FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS simulated_assignments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                incident_id INTEGER NOT NULL,
+                review_id INTEGER NOT NULL,
+                resource_id TEXT DEFAULT NULL,
+                volunteer_id INTEGER DEFAULT NULL,
+                category TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Proposed',
+                assigned_by TEXT NOT NULL,
+                assigned_by_role TEXT NOT NULL DEFAULT 'responder',
+                is_simulation INTEGER NOT NULL DEFAULT 1,
+                notes TEXT NOT NULL DEFAULT '',
+                assignment_timestamp TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE,
+                FOREIGN KEY (review_id) REFERENCES incident_reviews(id) ON DELETE CASCADE
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS coordination_activity_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                incident_id INTEGER NOT NULL,
+                review_id INTEGER DEFAULT NULL,
+                assignment_id INTEGER DEFAULT NULL,
+                actor TEXT NOT NULL,
+                actor_role TEXT NOT NULL DEFAULT 'system',
+                action TEXT NOT NULL,
+                previous_status TEXT DEFAULT NULL,
+                new_status TEXT DEFAULT NULL,
+                comment TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE
+            )
+        """)
+
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incident_reviews_status ON incident_reviews(status)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incident_reviews_incident_id ON incident_reviews(incident_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_review_comments_review_id ON review_comments(review_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_simulated_assignments_incident ON simulated_assignments(incident_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_simulated_assignments_status ON simulated_assignments(status)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_simulated_assignments_resource ON simulated_assignments(resource_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_simulated_assignments_volunteer ON simulated_assignments(volunteer_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_coord_activity_incident ON coordination_activity_logs(incident_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_coord_activity_action ON coordination_activity_logs(action)")
+
+        # Backfill existing incidents into incident_reviews if not present
+        cursor.execute("""
+            SELECT id, location, disaster, severity, crisis_score, recommendation, ai_analysis, created_at
+            FROM incidents
+            WHERE id NOT IN (SELECT incident_id FROM incident_reviews)
+        """)
+        unreviewed = cursor.fetchall()
+        for inc in unreviewed:
+            now_iso = datetime.now(timezone.utc).isoformat()
+            inc_time = inc["created_at"] or now_iso
+            ai_recs = inc["recommendation"] or "Dispatch emergency responders."
+            cursor.execute("""
+                INSERT INTO incident_reviews (
+                    incident_id, incident_location, disaster, severity, crisis_score,
+                    ai_recommendations, ai_analysis, status, reviewer_comments,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending Review', '', ?, ?)
+            """, (
+                inc["id"], inc["location"], inc["disaster"], inc["severity"], inc["crisis_score"],
+                ai_recs, inc["ai_analysis"] or "{}", inc_time, inc_time
+            ))
+            review_row_id = cursor.lastrowid
+            cursor.execute("""
+                INSERT INTO coordination_activity_logs (
+                    incident_id, review_id, actor, actor_role, action, previous_status, new_status, comment, created_at
+                ) VALUES (?, ?, 'system_sync', 'system', 'INITIAL_IMPORT', NULL, 'Pending Review', 'Auto-imported from baseline incident', ?)
+            """, (inc["id"], review_row_id, inc_time))
+
         conn.commit()
 
 
@@ -492,6 +603,37 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
             ),
         )
         incident_id = cursor.lastrowid
+
+        # Phase 5: Automatically register incident into human coordination review queue
+        cursor.execute(
+            """
+            INSERT OR IGNORE INTO incident_reviews (
+                incident_id, incident_location, disaster, severity, crisis_score,
+                ai_recommendations, ai_analysis, status, reviewer_comments,
+                created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending Review', '', ?, ?)
+            """,
+            (
+                incident_id,
+                data["location"],
+                data.get("disaster", "Flood"),
+                data.get("severity", "Moderate"),
+                data.get("crisis_score", 50),
+                data.get("recommendation", "Dispatch emergency responders."),
+                json.dumps(data.get("ai_analysis", {})),
+                created_at,
+                created_at,
+            ),
+        )
+        review_id = cursor.lastrowid
+        cursor.execute(
+            """
+            INSERT INTO coordination_activity_logs (
+                incident_id, review_id, actor, actor_role, action, previous_status, new_status, comment, created_at
+            ) VALUES (?, ?, 'system', 'system', 'REPORT_SUBMITTED', NULL, 'Pending Review', 'Incident reported and queued for human review', ?)
+            """,
+            (incident_id, review_id, created_at),
+        )
         conn.commit()
 
     saved = dict(data)
@@ -1884,4 +2026,502 @@ def get_digital_twin_scenario_by_id(scenario_id: int) -> dict[str, Any] | None:
         "diffusion_iterations": row["diffusion_iterations"],
         "results_summary": summary,
         "created_at": row["created_at"],
+    }
+
+
+# ==============================================================================
+# PHASE 5: HUMAN-REVIEWED EMERGENCY COORDINATION DATABASE OPERATIONS
+# ==============================================================================
+
+VALID_REVIEW_STATUSES = {
+    "Pending Review",
+    "Under Review",
+    "Approved",
+    "Rejected",
+    "Needs More Information",
+}
+
+VALID_SIMULATED_ASSIGNMENT_STATUSES = {
+    "Proposed",
+    "Approved",
+    "Assigned",
+    "In Progress",
+    "Completed",
+    "Cancelled",
+}
+
+
+def _row_to_review(row: sqlite3.Row) -> dict[str, Any]:
+    try:
+        ai_analysis = json.loads(row["ai_analysis"]) if row["ai_analysis"] else {}
+    except Exception:
+        ai_analysis = {}
+
+    return {
+        "id": row["id"],
+        "review_id": row["id"],
+        "incident_id": row["incident_id"],
+        "incident_location": row["incident_location"],
+        "disaster": row["disaster"],
+        "severity": row["severity"],
+        "crisis_score": row["crisis_score"],
+        "ai_recommendations": row["ai_recommendations"],
+        "ai_analysis": ai_analysis,
+        "reviewer_id": row["reviewer_id"],
+        "reviewer_role": row["reviewer_role"],
+        "status": row["status"],
+        "reviewer_comments": row["reviewer_comments"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def get_incident_reviews(
+    status: str | None = None,
+    disaster: str | None = None,
+    severity: str | None = None,
+    page: int = 1,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Retrieve filtered, paginated incident reviews."""
+    page = max(1, page)
+    limit = max(1, min(100, limit))
+    offset = (page - 1) * limit
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        query = "SELECT * FROM incident_reviews WHERE 1=1"
+        count_query = "SELECT COUNT(*) FROM incident_reviews WHERE 1=1"
+        params: list[Any] = []
+
+        if status and status.lower() != "all":
+            query += " AND LOWER(status) = LOWER(?)"
+            count_query += " AND LOWER(status) = LOWER(?)"
+            params.append(status.strip())
+
+        if disaster and disaster.lower() != "all":
+            query += " AND LOWER(disaster) = LOWER(?)"
+            count_query += " AND LOWER(disaster) = LOWER(?)"
+            params.append(disaster.strip())
+
+        if severity and severity.lower() != "all":
+            query += " AND LOWER(severity) = LOWER(?)"
+            count_query += " AND LOWER(severity) = LOWER(?)"
+            params.append(severity.strip())
+
+        cursor.execute(count_query, params)
+        total_count = cursor.fetchone()[0]
+
+        query += " ORDER BY id DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+
+    return {
+        "items": [_row_to_review(r) for r in rows],
+        "total": total_count,
+        "page": page,
+        "limit": limit,
+        "pages": (total_count + limit - 1) // limit if total_count > 0 else 1,
+    }
+
+
+def get_incident_review_by_id(review_id: int) -> dict[str, Any] | None:
+    """Retrieve an incident review record by its unique ID."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM incident_reviews WHERE id = ?", (review_id,))
+        row = cursor.fetchone()
+    if not row:
+        return None
+    return _row_to_review(row)
+
+
+def get_incident_review_by_incident_id(incident_id: int) -> dict[str, Any] | None:
+    """Retrieve an incident review record linked to a specific incident ID."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM incident_reviews WHERE incident_id = ?", (incident_id,))
+        row = cursor.fetchone()
+    if not row:
+        return None
+    return _row_to_review(row)
+
+
+def update_incident_review_status(
+    review_id: int,
+    new_status: str,
+    reviewer_id: str,
+    reviewer_role: str = "responder",
+    comments: str = "",
+) -> dict[str, Any] | None:
+    """Update review status, reviewer info, and timestamp in incident_reviews table."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE incident_reviews
+            SET status = ?, reviewer_id = ?, reviewer_role = ?, reviewer_comments = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (new_status, reviewer_id, reviewer_role, comments, now_iso, review_id),
+        )
+        if cursor.rowcount == 0:
+            return None
+        conn.commit()
+
+    return get_incident_review_by_id(review_id)
+
+
+def add_review_comment(
+    review_id: int,
+    incident_id: int,
+    author: str,
+    author_role: str,
+    comment: str,
+) -> dict[str, Any]:
+    """Append a human review comment to review_comments table."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO review_comments (review_id, incident_id, author, author_role, comment, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (review_id, incident_id, author, author_role, comment, now_iso),
+        )
+        comment_id = cursor.lastrowid
+        conn.commit()
+
+    return {
+        "id": comment_id,
+        "review_id": review_id,
+        "incident_id": incident_id,
+        "author": author,
+        "author_role": author_role,
+        "comment": comment,
+        "created_at": now_iso,
+    }
+
+
+def get_review_comments(review_id: int) -> list[dict[str, Any]]:
+    """Retrieve chronological discussion/comment thread for an incident review."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM review_comments WHERE review_id = ? ORDER BY id ASC",
+            (review_id,),
+        )
+        rows = cursor.fetchall()
+
+    return [
+        {
+            "id": r["id"],
+            "review_id": r["review_id"],
+            "incident_id": r["incident_id"],
+            "author": r["author"],
+            "author_role": r["author_role"],
+            "comment": r["comment"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+
+
+def _row_to_simulated_assignment(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "assignment_id": row["id"],
+        "incident_id": row["incident_id"],
+        "review_id": row["review_id"],
+        "resource_id": row["resource_id"],
+        "volunteer_id": row["volunteer_id"],
+        "category": row["category"],
+        "status": row["status"],
+        "assigned_by": row["assigned_by"],
+        "assigned_by_role": row["assigned_by_role"],
+        "is_simulation": bool(row["is_simulation"]),
+        "notes": row["notes"],
+        "assignment_timestamp": row["assignment_timestamp"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def create_simulated_assignment(
+    incident_id: int,
+    review_id: int,
+    resource_id: str | None,
+    volunteer_id: int | None,
+    category: str,
+    status: str = "Proposed",
+    assigned_by: str = "responder",
+    assigned_by_role: str = "responder",
+    notes: str = "",
+) -> dict[str, Any]:
+    """Persist a simulated resource or volunteer assignment."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO simulated_assignments (
+                incident_id, review_id, resource_id, volunteer_id, category,
+                status, assigned_by, assigned_by_role, is_simulation, notes,
+                assignment_timestamp, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+            """,
+            (
+                incident_id,
+                review_id,
+                resource_id,
+                volunteer_id,
+                category,
+                status,
+                assigned_by,
+                assigned_by_role,
+                notes,
+                now_iso,
+                now_iso,
+                now_iso,
+            ),
+        )
+        assignment_id = cursor.lastrowid
+        conn.commit()
+
+    return get_simulated_assignment_by_id(assignment_id)  # type: ignore[return-value]
+
+
+def get_simulated_assignment_by_id(assignment_id: int) -> dict[str, Any] | None:
+    """Retrieve simulated assignment by its primary ID."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM simulated_assignments WHERE id = ?", (assignment_id,))
+        row = cursor.fetchone()
+    if not row:
+        return None
+    return _row_to_simulated_assignment(row)
+
+
+def get_simulated_assignments(
+    incident_id: int | None = None,
+    status: str | None = None,
+) -> list[dict[str, Any]]:
+    """Retrieve simulated assignments with optional incident and status filters."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        query = "SELECT * FROM simulated_assignments WHERE 1=1"
+        params: list[Any] = []
+
+        if incident_id is not None:
+            query += " AND incident_id = ?"
+            params.append(incident_id)
+
+        if status and status.lower() != "all":
+            query += " AND LOWER(status) = LOWER(?)"
+            params.append(status.strip())
+
+        query += " ORDER BY id DESC"
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+
+    return [_row_to_simulated_assignment(r) for r in rows]
+
+
+def update_simulated_assignment_status(
+    assignment_id: int,
+    new_status: str,
+    notes: str = "",
+) -> dict[str, Any] | None:
+    """Update simulated assignment operational status and notes."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        if notes:
+            cursor.execute(
+                """
+                UPDATE simulated_assignments
+                SET status = ?, notes = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (new_status, notes, now_iso, assignment_id),
+            )
+        else:
+            cursor.execute(
+                """
+                UPDATE simulated_assignments
+                SET status = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (new_status, now_iso, assignment_id),
+            )
+        if cursor.rowcount == 0:
+            return None
+        conn.commit()
+
+    return get_simulated_assignment_by_id(assignment_id)
+
+
+def log_coordination_activity(
+    incident_id: int,
+    review_id: int | None,
+    assignment_id: int | None,
+    actor: str,
+    actor_role: str,
+    action: str,
+    previous_status: str | None = None,
+    new_status: str | None = None,
+    comment: str = "",
+) -> dict[str, Any]:
+    """Append-only audit logging for coordination actions and state transitions."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO coordination_activity_logs (
+                incident_id, review_id, assignment_id, actor, actor_role,
+                action, previous_status, new_status, comment, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                incident_id,
+                review_id,
+                assignment_id,
+                actor,
+                actor_role,
+                action,
+                previous_status,
+                new_status,
+                comment,
+                now_iso,
+            ),
+        )
+        log_id = cursor.lastrowid
+        conn.commit()
+
+    return {
+        "id": log_id,
+        "incident_id": incident_id,
+        "review_id": review_id,
+        "assignment_id": assignment_id,
+        "actor": actor,
+        "actor_role": actor_role,
+        "action": action,
+        "previous_status": previous_status,
+        "new_status": new_status,
+        "comment": comment,
+        "created_at": now_iso,
+    }
+
+
+def get_coordination_activity_logs(
+    incident_id: int | None = None,
+    limit: int = 50,
+    page: int = 1,
+) -> dict[str, Any]:
+    """Retrieve immutable chronological audit records for coordination activities."""
+    page = max(1, page)
+    limit = max(1, min(100, limit))
+    offset = (page - 1) * limit
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        query = "SELECT * FROM coordination_activity_logs WHERE 1=1"
+        count_query = "SELECT COUNT(*) FROM coordination_activity_logs WHERE 1=1"
+        params: list[Any] = []
+
+        if incident_id is not None:
+            query += " AND incident_id = ?"
+            count_query += " AND incident_id = ?"
+            params.append(incident_id)
+
+        cursor.execute(count_query, params)
+        total_count = cursor.fetchone()[0]
+
+        query += " ORDER BY id DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+
+    return {
+        "items": [
+            {
+                "id": r["id"],
+                "incident_id": r["incident_id"],
+                "review_id": r["review_id"],
+                "assignment_id": r["assignment_id"],
+                "actor": r["actor"],
+                "actor_role": r["actor_role"],
+                "action": r["action"],
+                "previous_status": r["previous_status"],
+                "new_status": r["new_status"],
+                "comment": r["comment"],
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ],
+        "total": total_count,
+        "page": page,
+        "limit": limit,
+        "pages": (total_count + limit - 1) // limit if total_count > 0 else 1,
+    }
+
+
+def get_coordination_summary_telemetry() -> dict[str, Any]:
+    """Retrieve operational telemetry and aggregate statistics for the coordination center."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT status, COUNT(*) FROM incident_reviews GROUP BY status")
+        review_counts_raw = dict(cursor.fetchall())
+
+        cursor.execute("SELECT status, COUNT(*) FROM simulated_assignments GROUP BY status")
+        assignment_counts_raw = dict(cursor.fetchall())
+
+        cursor.execute("SELECT LOWER(status), COUNT(*) FROM resources GROUP BY LOWER(status)")
+        resource_counts_raw = dict(cursor.fetchall())
+
+        cursor.execute("SELECT COUNT(*) FROM volunteers WHERE status = 'approved'")
+        approved_volunteers = cursor.fetchone()[0]
+
+    return {
+        "reviews": {
+            "pending_review": review_counts_raw.get("Pending Review", 0),
+            "under_review": review_counts_raw.get("Under Review", 0),
+            "approved": review_counts_raw.get("Approved", 0),
+            "rejected": review_counts_raw.get("Rejected", 0),
+            "needs_more_info": review_counts_raw.get("Needs More Information", 0),
+            "total": sum(review_counts_raw.values()),
+        },
+        "assignments": {
+            "proposed": assignment_counts_raw.get("Proposed", 0),
+            "approved": assignment_counts_raw.get("Approved", 0),
+            "assigned": assignment_counts_raw.get("Assigned", 0),
+            "in_progress": assignment_counts_raw.get("In Progress", 0),
+            "completed": assignment_counts_raw.get("Completed", 0),
+            "cancelled": assignment_counts_raw.get("Cancelled", 0),
+            "total": sum(assignment_counts_raw.values()),
+            "active_simulated": (
+                assignment_counts_raw.get("Proposed", 0)
+                + assignment_counts_raw.get("Approved", 0)
+                + assignment_counts_raw.get("Assigned", 0)
+                + assignment_counts_raw.get("In Progress", 0)
+            ),
+        },
+        "resources": {
+            "available": resource_counts_raw.get("available", 0),
+            "deployed": resource_counts_raw.get("deployed", 0),
+            "maintenance": resource_counts_raw.get("maintenance", 0),
+            "total": sum(resource_counts_raw.values()),
+        },
+        "volunteers": {
+            "approved": approved_volunteers,
+        },
+        "disclaimer": (
+            "NOTICE: Emergency Coordination Center operations and assignments are strictly SIMULATED "
+            "for educational decision-support modeling. No real-world emergency personnel or apparatus are dispatched."
+        ),
     }

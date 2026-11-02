@@ -267,3 +267,23 @@ def publish_assignment_status_updated(
         payload["assignment"] = assignment
     return websocket_manager.broadcast_sync("TASK_ASSIGNMENT_UPDATED", payload)
 
+
+def publish_coordination_event(
+    action: str,
+    incident_id: int,
+    review_id: int | None = None,
+    assignment_id: int | None = None,
+    payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Publish a COORDINATION_UPDATE event across WebSocket subscribers."""
+    event_payload = {
+        "action": action,
+        "incident_id": incident_id,
+        "review_id": review_id,
+        "assignment_id": assignment_id,
+        "details": payload or {},
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    return websocket_manager.broadcast_sync("COORDINATION_UPDATE", event_payload)
+
+

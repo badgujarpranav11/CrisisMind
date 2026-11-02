@@ -97,6 +97,12 @@ export default function Navbar() {
           Volunteer Portal
         </Link>
         <Link
+          to="/coordination"
+          className={`nav-link ${location.pathname === '/coordination' ? 'active' : ''}`}
+        >
+          Coordination Center
+        </Link>
+        <Link
           to="/dashboard"
           className={`nav-link ${location.pathname === '/dashboard' ? 'active' : ''}`}
         >

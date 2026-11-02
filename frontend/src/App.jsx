@@ -13,6 +13,7 @@ import ExplainabilityLab from './pages/ExplainabilityLab.jsx'
 import AnalyticsDashboard from './pages/AnalyticsDashboard.jsx'
 import GeospatialLab from './pages/GeospatialLab.jsx'
 import MLIntelligenceLab from './pages/MLIntelligenceLab.jsx'
+import CoordinationCenter from './pages/CoordinationCenter.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 export default function App() {
@@ -28,6 +29,14 @@ export default function App() {
       <Route path="/analytics" element={<AnalyticsDashboard />} />
       <Route path="/geospatial" element={<GeospatialLab />} />
       <Route path="/ml-lab" element={<MLIntelligenceLab />} />
+      <Route
+        path="/coordination"
+        element={
+          <ProtectedRoute>
+            <CoordinationCenter />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/volunteer/register" element={<VolunteerRegistration />} />
       <Route
