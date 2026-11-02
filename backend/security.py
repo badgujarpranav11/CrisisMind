@@ -158,6 +158,7 @@ report_rate_limiter = RateLimiter(max_requests=30, window_seconds=60)
 tracking_rate_limiter = RateLimiter(max_requests=60, window_seconds=60)
 volunteer_reg_rate_limiter = RateLimiter(max_requests=15, window_seconds=60)
 weather_rate_limiter = RateLimiter(max_requests=60, window_seconds=60)
+geospatial_rate_limiter = RateLimiter(max_requests=60, window_seconds=60)
 
 
 def check_rate_limit(limiter: RateLimiter) -> Callable[[Request], None]:

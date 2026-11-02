@@ -694,3 +694,81 @@ export async function fetchDigitalTwinZoneWeather() {
   }
   return response.json()
 }
+
+// ============================================================================
+
+// ============================================================================
+// Phase 3: Geospatial Intelligence & Real-World Mapping APIs
+// ============================================================================
+
+export async function fetchNearbyIncidents({ latitude, longitude, radiusKm = 10, limit = 100 } = {}) {
+  const params = new URLSearchParams()
+  if (latitude !== null && latitude !== undefined) params.append('latitude', String(latitude))
+  if (longitude !== null && longitude !== undefined) params.append('longitude', String(longitude))
+  if (radiusKm !== null && radiusKm !== undefined) params.append('radius_km', String(radiusKm))
+  if (limit) params.append('limit', String(limit))
+
+  const qs = params.toString() ? ('?' + params.toString()) : ''
+  const response = await fetch(API_BASE + '/api/v3/geospatial/incidents/nearby' + qs, {
+    headers: getAuthHeaders(),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch nearby incidents.')
+  }
+  return response.json()
+}
+
+export async function calculateGeoDistance(lat1, lon1, lat2, lon2) {
+  const params = new URLSearchParams({
+    lat1: String(lat1),
+    lon1: String(lon1),
+    lat2: String(lat2),
+    lon2: String(lon2),
+  })
+  const response = await fetch(API_BASE + '/api/v3/geospatial/distance?' + params.toString())
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to calculate geographic distance.')
+  }
+  return response.json()
+}
+
+export async function analyzeGeoClusters(points, radiusKm = 2.0) {
+  const response = await fetch(API_BASE + '/api/v3/geospatial/clusters', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ points, radius_km: radiusKm }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to analyze geographic clusters.')
+  }
+  return response.json()
+}
+
+export async function fetchGeoContext({ latitude, longitude, radiusKm = 3.0, forceRefresh = false, includeWeather = true } = {}) {
+  const params = new URLSearchParams()
+  if (latitude !== null && latitude !== undefined) params.append('latitude', String(latitude))
+  if (longitude !== null && longitude !== undefined) params.append('longitude', String(longitude))
+  if (radiusKm) params.append('radius_km', String(radiusKm))
+  if (forceRefresh) params.append('force_refresh', 'true')
+  if (!includeWeather) params.append('include_weather', 'false')
+
+  const qs = params.toString() ? ('?' + params.toString()) : ''
+  const response = await fetch(API_BASE + '/api/v3/geospatial/context' + qs)
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch geographic context.')
+  }
+  return response.json()
+}
+
+export async function fetchGeoStatus() {
+  const response = await fetch(API_BASE + '/api/v3/geospatial/status')
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to fetch geospatial service status.')
+  }
+  return response.json()
+}

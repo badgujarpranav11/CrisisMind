@@ -73,6 +73,12 @@ export default function Navbar() {
           Smart Analytics
         </Link>
         <Link
+          to="/geospatial"
+          className={`nav-link ${location.pathname === '/geospatial' ? 'active' : ''}`}
+        >
+          Geospatial Map
+        </Link>
+        <Link
           to="/volunteer/register"
           className={`nav-link ${location.pathname === '/volunteer/register' ? 'active' : ''}`}
         >

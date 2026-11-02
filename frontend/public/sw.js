@@ -76,6 +76,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Bypass Vite development server requests and source assets
+  if (
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.includes('node_modules')
+  ) {
+    return;
+  }
+
   // 3. HTML Navigation requests: Network-First with offline.html fallback
   if (request.mode === 'navigate') {
     event.respondWith(
