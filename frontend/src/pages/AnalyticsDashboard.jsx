@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import Navbar from '../components/Navbar.jsx'
+import LabErrorBanner from '../components/LabErrorBanner.jsx'
 import {
   fetchAnalyticsSummary,
   fetchAnalyticsScenarios,
   fetchAnalyticsZones,
   fetchAnalyticsResources,
   compareAnalyticsScenarios,
-  getAnalyticsExportUrl,
+  downloadAnalyticsCsv,
 } from '../services/apiService.js'
 import './AnalyticsDashboard.css'
 
@@ -131,10 +132,17 @@ export default function AnalyticsDashboard() {
     }
   }
 
-  const exportUrl = getAnalyticsExportUrl(
-    selectedScenarioId ? Number(selectedScenarioId) : null,
-    selectedZoneId || null
-  )
+  const handleExportCsv = async () => {
+    setError('')
+    try {
+      await downloadAnalyticsCsv(
+        selectedScenarioId ? Number(selectedScenarioId) : null,
+        selectedZoneId || null
+      )
+    } catch (err) {
+      setError(err.message || 'Failed to export CSV analytics report.')
+    }
+  }
 
   const simulated = summaryData?.simulated_metrics
   const dbCounts = summaryData?.database_counts
@@ -157,7 +165,7 @@ export default function AnalyticsDashboard() {
         {/* Header & Controls Toolbar */}
         <header className="analytics-header">
           <div className="header-titles">
-            <span className="subtitle-tag">CRISISMIND 2.0 • MULTI-DISASTER INTELLIGENCE</span>
+            <span className="subtitle-tag">CRISISMIND 3.0 • MULTI-DISASTER INTELLIGENCE</span>
             <h1 className="main-title">Smart Analytics Dashboard</h1>
             <p className="description">
               Audit disaster risk distributions, emergency resource coverage, stockpile utilization, and scenario differentials across verified database records.
@@ -165,14 +173,14 @@ export default function AnalyticsDashboard() {
           </div>
 
           <div className="header-actions">
-            <a
-              href={exportUrl}
-              download
+            <button
+              type="button"
               className="btn-export-csv"
+              onClick={handleExportCsv}
               title="Download real CSV analytics export"
             >
               <span aria-hidden="true">📥</span> Export CSV Report
-            </a>
+            </button>
           </div>
         </header>
 
@@ -225,13 +233,13 @@ export default function AnalyticsDashboard() {
           )}
         </div>
 
-        {error && (
-          <div className="analytics-error-banner" role="alert">
-            <span className="error-icon" aria-hidden="true">⚠️</span>
-            <span className="error-text">{error}</span>
-            <button type="button" className="btn-dismiss" onClick={() => setError('')}>Dismiss</button>
-          </div>
-        )}
+        <LabErrorBanner
+          error={error}
+          className="analytics-error-banner"
+          msgClassName="error-text"
+          onDismiss={() => setError('')}
+          dismissClassName="btn-dismiss"
+        />
 
         {/* Database Inventory Counter Strip */}
         <div className="db-inventory-strip">

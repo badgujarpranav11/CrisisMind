@@ -7,10 +7,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
-from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2, satellite_v2, explainability_v2, analytics_v2, weather, geospatial, ml_prediction, coordination, sync, monitoring
+from routers import analysis, auth, clusters, incidents, resources, simulation, volunteers, websockets, prediction_v2, digital_twin_v2, resources_v2, satellite_v2, explainability_v2, analytics_v2, weather, geospatial, ml_prediction, coordination, sync, monitoring, voice
 from services.logging_service import StructuredLoggingMiddleware, setup_structured_logging
 from services.metrics_service import global_metrics
-from security import validate_production_security
+from security import get_cors_allowed_origins, validate_production_security
 from services.websocket_manager import websocket_manager
 
 # Re-export key models and functions for legacy compatibility
@@ -18,34 +18,8 @@ from routers.analysis import EmergencyReport, build_analysis_response
 from routers.simulation import SimulationRequest
 
 
-def get_cors_allowed_origins() -> list[str]:
-    """Parse and validate CORS allowed origins from environment variables."""
-    origins_str = os.getenv("CRISIS_ALLOWED_ORIGINS", "").strip()
-    is_production = os.getenv("CRISIS_ENV", "").lower() in ("production", "prod")
-
-    if origins_str:
-        origins = [o.strip() for o in origins_str.split(",") if o.strip()]
-        if "*" in origins:
-            if is_production:
-                raise RuntimeError(
-                    "CRITICAL SECURITY CONFIGURATION ERROR: "
-                    "Wildcard '*' in CRISIS_ALLOWED_ORIGINS is prohibited when allow_credentials=True in production."
-                )
-            return ["*"]
-        return origins
-
-    if not is_production:
-        return [
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-        ]
-
-    raise RuntimeError(
-        "CRITICAL SECURITY CONFIGURATION ERROR: "
-        "CRISIS_ALLOWED_ORIGINS must be explicitly configured with approved origins in production mode."
-    )
+# Re-export get_cors_allowed_origins from security module as single source of truth
+# (get_cors_allowed_origins is imported above)
 
 
 @asynccontextmanager
@@ -102,6 +76,7 @@ app.include_router(ml_prediction.router)
 app.include_router(coordination.router)
 app.include_router(sync.router)
 app.include_router(monitoring.router)
+app.include_router(voice.router)
 
 
 @app.get("/")

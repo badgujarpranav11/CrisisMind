@@ -5,7 +5,7 @@ import logging
 import secrets
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect, status
 
-from security import ADMIN_API_KEY, decode_access_token, get_current_user_from_header
+from security import ADMIN_API_KEY, decode_access_token, get_current_user_from_header, validate_websocket_origin
 from services.websocket_manager import websocket_manager
 
 logger = logging.getLogger("crisismind.websockets")
@@ -39,7 +39,26 @@ async def incident_stream_endpoint(
     Rejects unauthenticated or unauthorized connections with WS 1008 Policy Violation.
     Delivers structured events for new reports, triage score revisions, and status changes.
     """
-    user = authenticate_websocket_token(token)
+    effective_token = token
+    is_cookie_auth = False
+    if not effective_token and hasattr(websocket, "cookies"):
+        cookie_val = websocket.cookies.get("crisismind_auth_token")
+        if cookie_val and cookie_val.strip():
+            effective_token = cookie_val.strip()
+            is_cookie_auth = True
+
+    # Validate WebSocket Origin to prevent Cross-Site WebSocket Hijacking (CSWSH)
+    origin = websocket.headers.get("origin")
+    is_valid_origin, origin_reason = validate_websocket_origin(origin, is_cookie_auth=is_cookie_auth)
+    if not is_valid_origin:
+        logger.warning("Rejected WebSocket connection due to origin policy violation: %s", origin_reason)
+        await websocket.close(
+            code=status.WS_1008_POLICY_VIOLATION,
+            reason="Policy Violation: Untrusted WebSocket Origin.",
+        )
+        return
+
+    user = authenticate_websocket_token(effective_token)
 
     if not user:
         logger.warning("Rejected unauthenticated WebSocket subscription attempt.")

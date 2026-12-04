@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import Navbar from '../components/Navbar.jsx'
+import LabErrorBanner from '../components/LabErrorBanner.jsx'
 import { analyzeSatelliteImage, fetchSatelliteInfo } from '../services/apiService.js'
 import './SatelliteAnalysisLab.css'
 
@@ -219,7 +220,7 @@ export default function SatelliteAnalysisLab() {
         {/* Page Header */}
         <header className="sat-header">
           <div className="header-titles">
-            <span className="subtitle-tag">CRISISMIND 2.0 • SATELLITE & AERIAL VISION</span>
+            <span className="subtitle-tag">CRISISMIND 3.0 • SATELLITE & AERIAL VISION</span>
             <h1 className="main-title">Satellite Image Water Analysis</h1>
             <p className="description">
               Upload aerial drone or satellite optical captures to compute RGB spectral statistics, apply visible band water segmentation (VBOWS), and inspect candidate surface pooling.
@@ -257,15 +258,12 @@ export default function SatelliteAnalysisLab() {
           </div>
         </header>
 
-        {error && (
-          <div className="sat-error-alert" role="alert">
-            <span className="error-icon" aria-hidden="true">⚠️</span>
-            <span className="error-msg">{error}</span>
-            <button type="button" className="btn-error-dismiss" onClick={() => setError('')}>
-              Dismiss
-            </button>
-          </div>
-        )}
+        <LabErrorBanner
+          error={error}
+          className="sat-error-alert"
+          onDismiss={() => setError('')}
+          dismissClassName="btn-error-dismiss"
+        />
 
         {/* Main Interactive Grid */}
         <div className="sat-layout-grid">

@@ -4,10 +4,11 @@ Enables responders to model dynamic scenario shifts across Flood, Fire,
 Earthquake, and Cyclone incidents without modifying persistent records.
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from database import get_incident_by_id
+from security import require_responder_or_admin
 from services.crisis_score import calculate_crisis_priority, get_recommendation, get_severity
 from services.disaster_engine import normalize_disaster_type
 from services.emergency_analyzer import EmergencyAnalysis
@@ -29,7 +30,10 @@ class SimulationRequest(BaseModel):
 
 
 @router.post("/simulate")
-def simulate_scenario(scenario: SimulationRequest):
+def simulate_scenario(
+    scenario: SimulationRequest,
+    current_user: dict = Depends(require_responder_or_admin),
+):
     """Simulate temporary crisis scenario changes without modifying SQLite data."""
     incident = get_incident_by_id(scenario.incident_id)
     if incident is None:

@@ -14,9 +14,11 @@ const rawApiBase = import.meta.env.VITE_API_BASE_URL
 // If empty string or undefined in production behind a reverse proxy, use current origin or relative path.
 export const API_BASE = rawApiBase !== undefined && rawApiBase !== ''
   ? rawApiBase.replace(/\/+$/, '')
-  : (typeof window !== 'undefined' && window.location.port !== '5173'
-      ? window.location.origin
-      : 'http://127.0.0.1:8000')
+  : (typeof window !== 'undefined' && window.location.port === '5173'
+      ? `http://${window.location.hostname}:8000`
+      : (typeof window !== 'undefined'
+          ? window.location.origin
+          : 'http://127.0.0.1:8000'))
 
 /**
  * Build a full API endpoint URL from a relative path.

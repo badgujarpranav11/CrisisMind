@@ -1,6 +1,6 @@
 """Incidents retrieval, tracking, and operational status management."""
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from database import (
@@ -26,6 +26,7 @@ class StatusUpdateRequest(BaseModel):
 
 @router.get("/incidents")
 def list_incidents(
+    request: Request = None,
     authorization: str | None = Header(default=None),
     x_crisismind_key: str | None = Header(default=None),
     privacy: str | None = Query(default=None),
@@ -34,7 +35,7 @@ def list_incidents(
     is_sos: bool | None = Query(default=None),
 ):
     """Return stored emergency incidents with optional priority/status/SOS filters and privacy safeguards."""
-    is_authorized = is_authenticated_responder(authorization, x_crisismind_key)
+    is_authorized = is_authenticated_responder(authorization, x_crisismind_key, request=request)
 
     clean_severity = severity if isinstance(severity, str) else None
     clean_status = status if isinstance(status, str) else None
@@ -59,6 +60,7 @@ def list_incidents(
 @router.get("/incidents/{incident_id}")
 def get_incident(
     incident_id: int,
+    request: Request = None,
     authorization: str | None = Header(default=None),
     x_crisismind_key: str | None = Header(default=None),
 ):
@@ -67,7 +69,7 @@ def get_incident(
     if incident is None:
         raise HTTPException(status_code=404, detail=f"Incident #{incident_id} not found.")
 
-    is_authorized = is_authenticated_responder(authorization, x_crisismind_key)
+    is_authorized = is_authenticated_responder(authorization, x_crisismind_key, request=request)
     return {"incident": apply_incident_privacy(incident, is_authorized)}
 
 

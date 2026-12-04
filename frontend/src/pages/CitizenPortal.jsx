@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import ImageUpload from '../components/ImageUpload.jsx'
 import VoiceReportInput from '../components/VoiceReportInput.jsx'
-import { submitEmergencyReport, submitEmergencySOS, trackEmergencyReport } from '../services/apiService.js'
+import VoiceReviewPanel from '../components/VoiceReviewPanel.jsx'
+import { submitEmergencyReport, submitEmergencySOS, trackEmergencyReport, extractVoiceIntelligence } from '../services/apiService.js'
 import { useNetworkStatus } from '../hooks/useNetworkStatus.js'
 import {
   saveOfflineDraft,
@@ -13,8 +14,10 @@ import {
   generateIdempotencyKey,
   QUEUE_STATUS,
 } from '../services/offlineQueueService.js'
-import { syncSingleDraft, syncAllPending } from '../services/syncService.js'
+import { addSyncListener, syncSingleDraft, syncAllPending } from '../services/syncService.js'
 import { compressImageFile } from '../utils/imageCompressor.js'
+import { speakText, stopSpeaking } from '../utils/speechSynthesis.js'
+import { extractTrackingTokenFromSpeech, formatStatusForSpeech } from '../utils/tokenRecognizer.js'
 import './CitizenPortal.css'
 
 export default function CitizenPortal() {
@@ -26,9 +29,13 @@ export default function CitizenPortal() {
   } = useNetworkStatus()
 
   const [activeTab, setActiveTab] = useState('report') // 'report' | 'queue' | 'track'
+  const [reportingMode, setReportingMode] = useState('text') // 'text' | 'voice'
+  const [showInlineVoiceAssist, setShowInlineVoiceAssist] = useState(false)
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [isVoiceRecording, setIsVoiceRecording] = useState(false)
+  const [aiExtractedData, setAiExtractedData] = useState(null)
+  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false)
   const [imageFile, setImageFile] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
@@ -54,6 +61,14 @@ export default function CitizenPortal() {
   const [isTrackingLoading, setIsTrackingLoading] = useState(false)
   const [trackingError, setTrackingError] = useState('')
   const [disasterType, setDisasterType] = useState('Auto-Detect')
+
+  // Phase 3A: Voice status tracking & Text-to-Speech state
+  const [trackingLang, setTrackingLang] = useState('mr-IN')
+  const [isVoiceTrackingListening, setIsVoiceTrackingListening] = useState(false)
+  const [voiceTrackInterim, setVoiceTrackInterim] = useState('')
+  const [candidateToken, setCandidateToken] = useState(null)
+  const [isSpeakingStatus, setIsSpeakingStatus] = useState(false)
+  const [spokenStatusText, setSpokenStatusText] = useState('')
 
   // Offline queue state
   const [drafts, setDrafts] = useState([])
@@ -119,6 +134,20 @@ export default function CitizenPortal() {
 
   useEffect(() => {
     refreshDrafts()
+    const unsubSync = addSyncListener((event) => {
+      if (
+        event?.type === 'DRAFT_SYNCED' ||
+        event?.type === 'DRAFT_FAILED' ||
+        event?.type === 'DRAFT_NEEDS_REVIEW' ||
+        event?.type === 'SYNC_COMPLETED'
+      ) {
+        refreshDrafts()
+      }
+    })
+    return () => {
+      unsubSync()
+      stopSpeaking()
+    }
   }, [refreshDrafts])
 
   function appendQuickPhrase(phrase) {
@@ -267,6 +296,7 @@ export default function CitizenPortal() {
   }, [trackedReport?.tracking_token, submissionResult?.tracking_token, lowBandwidthMode])
 
   function handleVoiceTranscriptConfirmed(voiceText, mode) {
+    setError('')
     if (mode === 'replace') {
       setDescription(voiceText)
     } else {
@@ -275,6 +305,42 @@ export default function CitizenPortal() {
         return trimmed ? `${trimmed}\n${voiceText}` : voiceText
       })
     }
+  }
+
+  async function handleAnalyzeVoiceWithAI(transcriptText, language = 'en-IN') {
+    if (!transcriptText || transcriptText.trim().length < 3) {
+      setError('Voice transcript is too short to analyze with AI.')
+      return
+    }
+    setIsAiAnalyzing(true)
+    setError('')
+    try {
+      const extracted = await extractVoiceIntelligence(transcriptText, language)
+      setAiExtractedData(extracted)
+    } catch (err) {
+      setError(err.message || 'Unable to extract structured intelligence from voice. You can still use the raw transcript.')
+    } finally {
+      setIsAiAnalyzing(false)
+    }
+  }
+
+  function handleApplyVoiceReview(confirmedFacts) {
+    if (confirmedFacts.location) {
+      setLocation(confirmedFacts.location)
+    }
+    if (confirmedFacts.disasterType && confirmedFacts.disasterType !== 'Auto-Detect') {
+      setDisasterType(confirmedFacts.disasterType)
+    }
+    if (confirmedFacts.description) {
+      setDescription(confirmedFacts.description)
+    }
+    setAiExtractedData(null)
+    setOfflineNotice('✓ Voice incident facts applied to your emergency report! Please review the form below and submit.')
+    setError('')
+  }
+
+  function handleCancelVoiceReview() {
+    setAiExtractedData(null)
   }
 
   async function handleSaveOfflineDraft() {
@@ -405,9 +471,19 @@ export default function CitizenPortal() {
     setIsSyncingAll(true)
     setSyncFeedback('Synchronizing local reports with Command Center…')
     try {
-      const summary = await syncAllPending()
+      const syncResult = await syncAllPending()
       await refreshDrafts()
-      setSyncFeedback(`Sync complete: ${summary.synced} transmitted, ${summary.failed} failed, ${summary.review} require review.`)
+      if (syncResult?.aborted) {
+        setSyncFeedback(syncResult.reason || 'Sync aborted: CrisisMind backend is unreachable.')
+      } else if (syncResult?.skipped) {
+        setSyncFeedback(syncResult.reason || 'Sync is already in progress.')
+      } else {
+        const stats = syncResult?.summary || syncResult || {}
+        const transmitted = stats.synced ?? 0
+        const failed = stats.failed ?? 0
+        const needsReview = stats.needsReview ?? stats.review ?? 0
+        setSyncFeedback(`Sync complete: ${transmitted} transmitted, ${failed} failed, ${needsReview} require review.`)
+      }
     } catch (err) {
       setSyncFeedback(`Sync error: ${err.message}`)
     } finally {
@@ -432,9 +508,9 @@ export default function CitizenPortal() {
     }
   }
 
-  async function handleTrackSubmit(e) {
-    e.preventDefault()
-    if (!trackingIdInput.trim()) {
+  async function executeTrackingLookup(token) {
+    const cleanToken = (token || '').trim().toUpperCase()
+    if (!cleanToken) {
       setTrackingError('Enter your tracking ID.')
       return
     }
@@ -442,15 +518,108 @@ export default function CitizenPortal() {
     setIsTrackingLoading(true)
     setTrackingError('')
     setTrackedReport(null)
+    setSpokenStatusText('')
+    stopSpeaking()
+    setIsSpeakingStatus(false)
 
     try {
-      const data = await trackEmergencyReport(trackingIdInput.trim())
+      const data = await trackEmergencyReport(cleanToken)
       setTrackedReport(data.incident)
+      const spoken = formatStatusForSpeech(data.incident, trackingLang)
+      setSpokenStatusText(spoken)
     } catch (err) {
       setTrackingError(err.message || 'Report not found. Check your tracking ID.')
     } finally {
       setIsTrackingLoading(false)
     }
+  }
+
+  async function handleTrackSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault()
+    await executeTrackingLookup(trackingIdInput)
+  }
+
+  function handleStartVoiceTracking() {
+    const SpeechRecognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+    if (!SpeechRecognition) {
+      setTrackingError('Speech recognition is not supported in this browser. Please type your tracking code.')
+      return
+    }
+
+    setTrackingError('')
+    setVoiceTrackInterim('')
+    setCandidateToken(null)
+    setIsVoiceTrackingListening(true)
+
+    try {
+      const recognizer = new SpeechRecognition()
+      recognizer.lang = trackingLang
+      recognizer.interimResults = true
+      recognizer.maxAlternatives = 1
+
+      recognizer.onresult = (event) => {
+        let transcript = ''
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript
+        }
+        setVoiceTrackInterim(transcript)
+
+        const token = extractTrackingTokenFromSpeech(transcript)
+        if (token) {
+          setCandidateToken(token)
+          recognizer.stop()
+        }
+      }
+
+      recognizer.onerror = (event) => {
+        setIsVoiceTrackingListening(false)
+        if (event.error !== 'no-speech') {
+          setTrackingError(`Voice recognition error: ${event.error}. Please type your tracking code.`)
+        }
+      }
+
+      recognizer.onend = () => {
+        setIsVoiceTrackingListening(false)
+      }
+
+      recognizer.start()
+    } catch {
+      setIsVoiceTrackingListening(false)
+      setTrackingError('Unable to activate microphone. Please type your tracking code.')
+    }
+  }
+
+  function handleConfirmCandidateToken() {
+    if (candidateToken) {
+      setTrackingIdInput(candidateToken)
+      const tokenToLookup = candidateToken
+      setCandidateToken(null)
+      setVoiceTrackInterim('')
+      executeTrackingLookup(tokenToLookup)
+    }
+  }
+
+  function handleCancelCandidateToken() {
+    setCandidateToken(null)
+    setVoiceTrackInterim('')
+  }
+
+  function handleSpeakStatus() {
+    if (!trackedReport) return
+    const textToSpeak = spokenStatusText || formatStatusForSpeech(trackedReport, trackingLang)
+    setSpokenStatusText(textToSpeak)
+
+    speakText(textToSpeak, {
+      lang: trackingLang,
+      onStart: () => setIsSpeakingStatus(true),
+      onEnd: () => setIsSpeakingStatus(false),
+      onError: () => setIsSpeakingStatus(false),
+    })
+  }
+
+  function handleStopSpeech() {
+    stopSpeaking()
+    setIsSpeakingStatus(false)
   }
 
   return (
@@ -567,6 +736,65 @@ export default function CitizenPortal() {
                   </div>
                 )}
 
+                {/* Reporting Input Mode Switcher */}
+                <div className="reporting-mode-switcher" role="tablist" aria-label="Reporting Mode Selection">
+                  <button
+                    type="button"
+                    role="tab"
+                    id="mode-text-tab"
+                    aria-selected={reportingMode === 'text'}
+                    className={`mode-switch-btn ${reportingMode === 'text' ? 'active' : ''}`}
+                    onClick={() => setReportingMode('text')}
+                  >
+                    <span className="mode-icon" aria-hidden="true">✍️</span>
+                    <span>Standard Text Mode</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="mode-voice-tab"
+                    aria-selected={reportingMode === 'voice'}
+                    className={`mode-switch-btn ${reportingMode === 'voice' ? 'active' : ''}`}
+                    onClick={() => setReportingMode('voice')}
+                  >
+                    <span className="mode-icon" aria-hidden="true">🎙️</span>
+                    <span>Multilingual Voice Mode</span>
+                    <span className="mode-tag-pill">मराठी • हिन्दी • EN</span>
+                  </button>
+                </div>
+
+                {/* Prominent Voice Mode Intake Banner */}
+                {reportingMode === 'voice' && (
+                  <div className="voice-mode-intro-banner" role="region" aria-label="Voice Reporting Assistant">
+                    <div className="voice-mode-intro-header">
+                      <span className="voice-pulse-icon" aria-hidden="true">🎙️</span>
+                      <div>
+                        <h3>Voice-First Emergency Reporting</h3>
+                        <p>
+                          Record your report in <strong>Marathi (मराठी)</strong>, <strong>Hindi (हिन्दी)</strong>, or <strong>English (India)</strong>. Dictate the emergency, review or edit the recognized transcript, and submit using the standard crisis triage pipeline.
+                        </p>
+                      </div>
+                    </div>
+                    <VoiceReportInput
+                      onTranscriptConfirmed={handleVoiceTranscriptConfirmed}
+                      onRecordingStateChange={setIsVoiceRecording}
+                      onAnalyzeWithAI={handleAnalyzeVoiceWithAI}
+                      isAiAnalyzing={isAiAnalyzing}
+                      disabled={isLoading}
+                      initialTranscript={description}
+                    />
+
+                    {aiExtractedData && (
+                      <VoiceReviewPanel
+                        extractedData={aiExtractedData}
+                        onApplyToReport={handleApplyVoiceReview}
+                        onReturnToTranscript={handleCancelVoiceReview}
+                        disabled={isLoading}
+                      />
+                    )}
+                  </div>
+                )}
+
                 <form onSubmit={handleReportSubmit} className="citizen-form">
                   <div className="form-group">
                     <label htmlFor="citizen-disaster">Disaster Category</label>
@@ -608,20 +836,52 @@ export default function CitizenPortal() {
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="citizen-description">Emergency Situation & Details</label>
+                    <div className="label-with-action">
+                      <label htmlFor="citizen-description">Emergency Situation & Details</label>
+                      {reportingMode === 'text' && (
+                        <button
+                          type="button"
+                          className="btn-toggle-voice-assist"
+                          onClick={() => setShowInlineVoiceAssist((prev) => !prev)}
+                          aria-expanded={showInlineVoiceAssist}
+                        >
+                          {showInlineVoiceAssist ? '✕ Close Voice Input' : '🎙️ Open Voice Dictation'}
+                        </button>
+                      )}
+                    </div>
 
-                    {/* Phase 5 Multilingual Voice Reporting Widget */}
-                    <VoiceReportInput
-                      onTranscriptConfirmed={handleVoiceTranscriptConfirmed}
-                      onRecordingStateChange={setIsVoiceRecording}
-                      disabled={isLoading}
-                    />
+                    {/* Inline Voice dictation in standard text mode */}
+                    {reportingMode === 'text' && showInlineVoiceAssist && (
+                      <>
+                        <VoiceReportInput
+                          onTranscriptConfirmed={handleVoiceTranscriptConfirmed}
+                          onRecordingStateChange={setIsVoiceRecording}
+                          onAnalyzeWithAI={handleAnalyzeVoiceWithAI}
+                          isAiAnalyzing={isAiAnalyzing}
+                          disabled={isLoading}
+                          initialTranscript={description}
+                        />
+
+                        {aiExtractedData && (
+                          <VoiceReviewPanel
+                            extractedData={aiExtractedData}
+                            onApplyToReport={handleApplyVoiceReview}
+                            onReturnToTranscript={handleCancelVoiceReview}
+                            disabled={isLoading}
+                          />
+                        )}
+                      </>
+                    )}
 
                     <textarea
                       id="citizen-description"
                       className="form-textarea"
                       rows={4}
-                      placeholder="Describe what is happening: water level, number of people trapped, elderly or children present..."
+                      placeholder={
+                        reportingMode === 'voice'
+                          ? 'Review, verify or edit your voice transcript here before submitting...'
+                          : 'Describe what is happening: water level, number of people trapped, elderly or children present...'
+                      }
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       required
@@ -921,7 +1181,7 @@ export default function CitizenPortal() {
             <div className="card-header-clean">
               <span className="portal-tag">STATUS INQUIRY</span>
               <h1 id="track-heading">Track Emergency Status</h1>
-              <p>Enter your private tracking ID to see live response updates.</p>
+              <p>Enter your private tracking ID or use Voice Lookup to check live response updates.</p>
             </div>
 
             {trackingError && (
@@ -930,9 +1190,102 @@ export default function CitizenPortal() {
               </div>
             )}
 
+            {/* Phase 3A: Voice Status Lookup Section */}
+            <div className="voice-tracking-box" role="region" aria-label="Voice Tracking Assistant">
+              <div className="voice-tracking-header">
+                <div className="voice-tracking-title">
+                  <span aria-hidden="true">🎙️</span>
+                  <span>Voice Status Lookup</span>
+                </div>
+                <div className="voice-tracking-langs" role="radiogroup" aria-label="Voice Tracking Language">
+                  <button
+                    type="button"
+                    className={`tracking-lang-btn ${trackingLang === 'mr-IN' ? 'active' : ''}`}
+                    onClick={() => {
+                      setTrackingLang('mr-IN')
+                      if (trackedReport) {
+                        setSpokenStatusText(formatStatusForSpeech(trackedReport, 'mr-IN'))
+                      }
+                    }}
+                  >
+                    मराठी (mr)
+                  </button>
+                  <button
+                    type="button"
+                    className={`tracking-lang-btn ${trackingLang === 'hi-IN' ? 'active' : ''}`}
+                    onClick={() => {
+                      setTrackingLang('hi-IN')
+                      if (trackedReport) {
+                        setSpokenStatusText(formatStatusForSpeech(trackedReport, 'hi-IN'))
+                      }
+                    }}
+                  >
+                    हिन्दी (hi)
+                  </button>
+                  <button
+                    type="button"
+                    className={`tracking-lang-btn ${trackingLang === 'en-IN' ? 'active' : ''}`}
+                    onClick={() => {
+                      setTrackingLang('en-IN')
+                      if (trackedReport) {
+                        setSpokenStatusText(formatStatusForSpeech(trackedReport, 'en-IN'))
+                      }
+                    }}
+                  >
+                    English (en)
+                  </button>
+                </div>
+              </div>
+
+              <div className="voice-tracking-controls">
+                <button
+                  type="button"
+                  className={`btn-voice-track-mic ${isVoiceTrackingListening ? 'is-listening' : ''}`}
+                  onClick={isVoiceTrackingListening ? () => setIsVoiceTrackingListening(false) : handleStartVoiceTracking}
+                  disabled={isTrackingLoading}
+                >
+                  <span aria-hidden="true">{isVoiceTrackingListening ? '⏹️' : '🎙️'}</span>
+                  <span>{isVoiceTrackingListening ? 'Listening… (Speak Code)' : 'Speak Tracking ID'}</span>
+                </button>
+                <span className="voice-track-hint">
+                  {isVoiceTrackingListening
+                    ? (voiceTrackInterim ? `Recognizing: "${voiceTrackInterim}"` : 'Listening... Speak your tracking ID clearly (e.g. "CM-7A2F...")')
+                    : 'Speak your code in Marathi, Hindi, or English, or enter manually below.'}
+                </span>
+              </div>
+
+              {/* Candidate Token Confirmation Banner */}
+              {candidateToken && (
+                <div className="token-confirmation-box" role="dialog" aria-label="Confirm Tracking Code">
+                  <div className="token-confirmation-header">
+                    <span className="token-candidate-label">Recognized Tracking Token:</span>
+                    <span className="token-candidate-badge">{candidateToken}</span>
+                  </div>
+                  <div className="token-confirmation-actions">
+                    <button
+                      type="button"
+                      className="btn-confirm-token"
+                      onClick={handleConfirmCandidateToken}
+                      disabled={isTrackingLoading}
+                    >
+                      ✓ Confirm & Check Status
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-cancel-token"
+                      onClick={handleCancelCandidateToken}
+                    >
+                      ✕ Cancel / Retry
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Manual Token Entry Fallback */}
             <form onSubmit={handleTrackSubmit} className="citizen-form">
               <div className="form-group">
-                <label htmlFor="tracking-id-input">Tracking Code</label>
+                <label htmlFor="tracking-id-input">Tracking Code (Manual Entry Fallback)</label>
                 <input
                   id="tracking-id-input"
                   type="text"
@@ -1010,6 +1363,42 @@ export default function CitizenPortal() {
                 <div className="tracked-actions">
                   <small>Operational Guidance</small>
                   <p>{trackedReport.recommendation || 'Report logged. Awaiting field triage confirmation.'}</p>
+                </div>
+
+                {/* Phase 3A: TTS Spoken Status Audio Controls & Full Visible Text */}
+                <div className="tts-playback-box" role="region" aria-label="Spoken Status Audio Readout">
+                  <div className="tts-playback-header">
+                    <div className="tts-playback-title">
+                      <span aria-hidden="true">🔊</span>
+                      <span>Audio Response (Text-to-Speech)</span>
+                    </div>
+
+                    <div className="tts-playback-controls">
+                      {!isSpeakingStatus ? (
+                        <button
+                          type="button"
+                          className="btn-speak-status"
+                          onClick={handleSpeakStatus}
+                        >
+                          <span>🔊 Read Status Aloud</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-stop-speech"
+                          onClick={handleStopSpeech}
+                        >
+                          <span>⏹️ Stop Speaking</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {spokenStatusText && (
+                    <blockquote className="tts-spoken-text">
+                      "{spokenStatusText}"
+                    </blockquote>
+                  )}
                 </div>
               </div>
             )}

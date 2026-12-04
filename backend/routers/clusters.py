@@ -13,7 +13,7 @@ from database import (
     get_incident_by_id,
     unlink_cluster_member,
 )
-from security import get_current_user_from_header
+from security import require_responder_or_admin
 from services.clustering_service import (
     detect_report_conflicts,
     evaluate_duplicate_candidate,
@@ -42,7 +42,7 @@ class ManualLinkRequest(BaseModel):
 @router.get("")
 def list_clusters(
     status: str | None = Query(default=None),
-    current_user: dict = Depends(get_current_user_from_header),
+    current_user: dict = Depends(require_responder_or_admin),
 ):
     """List all spatiotemporal incident clusters with member counts and highest priority."""
     clusters = get_all_clusters(status_filter=status)
@@ -52,7 +52,7 @@ def list_clusters(
 @router.get("/{cluster_id}")
 def get_cluster_details(
     cluster_id: int,
-    current_user: dict = Depends(get_current_user_from_header),
+    current_user: dict = Depends(require_responder_or_admin),
 ):
     """Retrieve full cluster details, member incidents, review audit log, and detected conflicts."""
     cluster = get_cluster_by_id(cluster_id)
@@ -76,7 +76,7 @@ def get_duplicate_candidates(
     incident_id: int,
     radius_meters: float = Query(default=500.0, ge=50.0, le=5000.0),
     time_window_mins: float = Query(default=30.0, ge=5.0, le=720.0),
-    current_user: dict = Depends(get_current_user_from_header),
+    current_user: dict = Depends(require_responder_or_admin),
 ):
     """Find potential duplicate reports for an incident with explainable matching reasons."""
     target_incident = get_incident_by_id(incident_id)
@@ -117,7 +117,7 @@ def confirm_member(
     cluster_id: int,
     incident_id: int,
     body: ReviewActionRequest | None = None,
-    current_user: dict = Depends(get_current_user_from_header),
+    current_user: dict = Depends(require_responder_or_admin),
 ):
     """Authorized human review: Confirm that an emergency report belongs to this cluster."""
     reviewer_name = current_user.get("username", "responder")
@@ -147,7 +147,7 @@ def unlink_member(
     cluster_id: int,
     incident_id: int,
     body: ReviewActionRequest | None = None,
-    current_user: dict = Depends(get_current_user_from_header),
+    current_user: dict = Depends(require_responder_or_admin),
 ):
     """Authorized human review: Reject false match and unlink report into standalone queue."""
     reviewer_name = current_user.get("username", "responder")
@@ -174,7 +174,7 @@ def unlink_member(
 @router.post("/link")
 def link_incidents_to_cluster(
     body: ManualLinkRequest,
-    current_user: dict = Depends(get_current_user_from_header),
+    current_user: dict = Depends(require_responder_or_admin),
 ):
     """Manually link one or more emergency reports into an existing cluster."""
     reviewer_name = current_user.get("username", "responder")

@@ -12,7 +12,7 @@ Integrates real-time external weather data from Open-Meteo API with:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import logging
 import os
@@ -119,7 +119,8 @@ def calculate_weather_alert(weather_label: str, rainfall_mm: float, wind_kmh: fl
 
 def mock_weather_data(latitude: float = 18.528, longitude: float = 73.874, zone_id: str | None = None) -> dict[str, Any]:
     """Controlled demo fallback data clearly labeled as mock/synthetic."""
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
+    now_iso = now.isoformat()
     return {
         "source": "demo_fallback",
         "provider": "CrisisMind Mock Weather Generator",
@@ -143,10 +144,26 @@ def mock_weather_data(latitude: float = 18.528, longitude: float = 73.874, zone_
         "forecast": {
             "expected_next_24h_precipitation_mm": 55.0,
             "hourly_precipitation": [
-                {"hour": 1, "precipitation_mm": 12.0},
-                {"hour": 2, "precipitation_mm": 18.0},
-                {"hour": 3, "precipitation_mm": 15.0},
-                {"hour": 4, "precipitation_mm": 10.0},
+                {
+                    "time": (now + timedelta(hours=1)).strftime("%Y-%m-%dT%H:00"),
+                    "hour": 1,
+                    "precipitation_mm": 12.0,
+                },
+                {
+                    "time": (now + timedelta(hours=2)).strftime("%Y-%m-%dT%H:00"),
+                    "hour": 2,
+                    "precipitation_mm": 18.0,
+                },
+                {
+                    "time": (now + timedelta(hours=3)).strftime("%Y-%m-%dT%H:00"),
+                    "hour": 3,
+                    "precipitation_mm": 15.0,
+                },
+                {
+                    "time": (now + timedelta(hours=4)).strftime("%Y-%m-%dT%H:00"),
+                    "hour": 4,
+                    "precipitation_mm": 10.0,
+                },
             ],
         },
         "disclaimer": DISCLAIMER_TEXT,

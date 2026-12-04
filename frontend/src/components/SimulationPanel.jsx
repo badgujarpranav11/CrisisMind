@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './SimulationPanel.css'
 
 import { getApiUrl } from '../config.js'
+import { getAuthHeaders } from '../services/authService.js'
 
 const SIMULATE_API_URL = getApiUrl('/simulate')
 
@@ -140,7 +141,11 @@ function SimulationPanel({ incidents, activeIncidentId, onSelectIncident }) {
 
       const res = await fetch(SIMULATE_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(payload),
       })
       const data = await res.json()

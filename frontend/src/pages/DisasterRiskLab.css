@@ -377,10 +377,10 @@
   display: inline-block;
 }
 
-.color-low { background: #2ea043; }
-.color-moderate { background: #d29922; }
-.color-high { background: #db6d28; }
-.color-critical { background: #f85149; }
+.legend-dot.color-low { background: #2ea043; }
+.legend-dot.color-moderate { background: #d29922; }
+.legend-dot.color-high { background: #db6d28; }
+.legend-dot.color-critical { background: #f85149; }
 
 .map-hint {
   font-size: 0.74rem;

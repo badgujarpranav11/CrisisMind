@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Circle, Marker, Polyline, Popup, useMap } from
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import Navbar from '../components/Navbar.jsx'
+import LabErrorBanner from '../components/LabErrorBanner.jsx'
 import WeatherPanel from '../components/WeatherPanel.jsx'
 import { simulateDisasterRisk } from '../services/apiService.js'
 import './DisasterRiskLab.css'
@@ -220,7 +221,7 @@ export default function DisasterRiskLab() {
         {/* Header Title */}
         <header className="risk-lab-header">
           <div className="header-titles">
-            <span className="subtitle-tag">CRISISMIND 2.0 • ADVANCED ENGINE</span>
+            <span className="subtitle-tag">CRISISMIND 3.0 • ADVANCED ENGINE</span>
             <h1 className="main-title">Disaster Risk & Diffusion Lab</h1>
             <p className="description">
               Simulate localized runoff, drainage impairment, and downhill flood risk propagation across urban river basin sectors.
@@ -242,21 +243,13 @@ export default function DisasterRiskLab() {
           </div>
         </header>
 
-        {error && (
-          <div className="risk-lab-error-alert" role="alert">
-            <span className="error-icon" aria-hidden="true">⚠️</span>
-            <div className="error-msg">
-              <strong>Simulation Alert:</strong> {error}
-            </div>
-            <button
-              type="button"
-              className="btn-retry"
-              onClick={handleRunSimulation}
-            >
-              Retry Simulation
-            </button>
-          </div>
-        )}
+        <LabErrorBanner
+          error={error}
+          className="risk-lab-error-alert"
+          prefix="Simulation Alert:"
+          onRetry={handleRunSimulation}
+          retryLabel="Retry Simulation"
+        />
 
         {/* Top Summary KPI Metrics */}
         {simulationData?.summary && (

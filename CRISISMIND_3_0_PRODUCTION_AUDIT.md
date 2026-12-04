@@ -1,12 +1,25 @@
 # CRISISMIND 3.0 — PRODUCTION READINESS TECHNICAL AUDIT
+## Baseline Gap Analysis & Production Transition Specification
 
 **Project:** CrisisMind – AI-Assisted Multi-Disaster Emergency Decision Support System  
 **Team:** ResQGrid  
 **Audit Date:** November 2026  
 **Audited Baseline Branch:** `feature/crisismind-v2`  
-**Baseline Git Commit:** `13e6a12`  
-**Test Suite Verification:** 146 / 146 Tests Passing (100%)  
+**Baseline Git Commit:** `13e6a12` (Historical CrisisMind 2.0 Baseline)  
+**Test Suite Verification (Historical 2.0 Baseline):** 146 / 146 Tests Passing (100% at commit `13e6a12`)  
 **Audit Purpose:** Comprehensive technical assessment to transition CrisisMind from an advanced Avishkar competition prototype into a secure, deployment-ready decision-support system suitable for controlled pilot testing by disaster management authorities (NDRF / SDRF / Municipal Emergency Operation Centers).
+
+---
+
+> [!NOTE]
+> ### Historical Baseline Notice (CrisisMind 2.0 $\rightarrow$ 3.0 Gap Analysis)
+> This document records the original production-readiness technical audit performed on the earlier **CrisisMind 2.0 baseline** at Git commit `13e6a12` with a historical test result of **146 / 146 tests passing**.  
+> The findings, deficiencies, and risk classifications below describe that earlier prototype baseline and established the engineering roadmap that directly drove the subsequent CrisisMind 3.0 implementation phases.  
+> These historical audit findings are preserved in their original context. For the current, updated operational specifications of the implemented CrisisMind 3.0 release, refer to:
+> - [CRISISMIND_3_0_SYSTEM_ARCHITECTURE.md](file:///C:/Users/prana/CrisisMind/CRISISMIND_3_0_SYSTEM_ARCHITECTURE.md)
+> - [CRISISMIND_3_0_MODULE_DOCUMENTATION.md](file:///C:/Users/prana/CrisisMind/CRISISMIND_3_0_MODULE_DOCUMENTATION.md)
+> - [CRISISMIND_3_0_DATABASE_DOCUMENTATION.md](file:///C:/Users/prana/CrisisMind/CRISISMIND_3_0_DATABASE_DOCUMENTATION.md)
+> - [CRISISMIND_3_0_AI_ML_DOCUMENTATION.md](file:///C:/Users/prana/CrisisMind/CRISISMIND_3_0_AI_ML_DOCUMENTATION.md)
 
 ---
 
@@ -49,15 +62,17 @@ The backend is structured around a central FastAPI application (`backend/main.py
 | `simulation.py` | `/simulate` | None | No | Legacy synthetic scenario simulation. |
 | `prediction_v2.py`| `/api/v2/prediction` | **None** | **No** | **Unprotected:** Hydrological risk prediction & diffusion. |
 | `digital_twin_v2.py`| `/api/v2/digital-twin` | **None** | **No** | **Unprotected:** Digital Twin city simulation and scenario saves. |
-| `resources_v2.py`| `/api/v2/resources` | **None** | **No** | **Unprotected:** Multi-objective emergency dispatch optimization. |
+| `resources_v2.py`| `/api/v2/resources` | **None** | **No** | **Unprotected:** Simulated multi-objective emergency asset allocation and capacity balancing (human-in-the-loop). |
 | `satellite_v2.py`| `/api/v2/satellite` | **None** | **No** | **Unprotected:** Public image upload and optical water analysis. |
 | `explainability_v2.py`| `/api/v2/explainability`| **None** | **No** | **Unprotected:** XAI factor decomposition and counterfactuals. |
 | `analytics_v2.py`| `/api/v2/analytics` | **None** | **No** | **Unprotected:** Zone risk dumps, scenario metrics, CSV export. |
 
+> *Note on Resource Allocation:* In CrisisMind, all resource assignments are simulated scenarios tagged with `is_simulation: 1` in the database, intended for coordinator decision-support. The platform does not perform physical vehicle dispatch or connect to live emergency telecommunication switches.
+
 ### 2.2 Frontend Architecture (React 19 / Vite 8)
 - **Framework:** React 19.2.8 with React Router 7.18.5, bundled via Vite 8.2.1.
 - **Mapping:** Leaflet 1.9.4 and `react-leaflet` 5.0.0 for interactive GIS visualization.
-- **PWA & Offline Resilience:** Service Worker (`/sw.js`) and IndexedDB queue (`offlineQueueService.js`) enabling citizen offline draft queuing and background sync on reconnect.
+- **PWA & Offline Resilience:** Service Worker (`/sw.js`) and IndexedDB queue (`offlineQueueService.js`) enabling best-effort local draft buffering and background synchronization on reconnect. Synchronization is best-effort (browser storage may be cleared or evicted by the host operating system) and relies on client-generated UUID idempotency keys verified against a server-side SQLite `UNIQUE(idempotency_key)` constraint to prevent duplicate ingestion upon retry.
 - **Styling:** CSS variables with modular dark-theme command-center aesthetics across 10 page stylesheets; clean responsive layouts with zero horizontal scroll overflow.
 - **Linting:** 100% compliant with `oxlint` (0 errors, 0 warnings across 41 frontend files).
 
@@ -103,6 +118,10 @@ The application utilizes SQLite (`backend/crisismind.db`) managed via `backend/d
   - Lacks image dimension limits (`MAX_IMAGE_PIXELS`). A compressed 5 MB image with an uncompressed resolution of $15,000 \times 15,000$ pixels could cause server memory exhaustion (Decompression Bomb / Zip Bomb Denial of Service).
   - Image bytes are processed in-memory without virus/malware scanning (e.g. ClamAV).
 
+> [!NOTE]
+> **CrisisMind 3.0 Remediation Note (Image Upload Validation):**  
+> CrisisMind 3.0 addresses decompression vulnerabilities by enforcing `Image.MAX_IMAGE_PIXELS = 25_000_000` (25-megapixel decompression limit) in `backend/services/image_analyzer.py` alongside magic-byte header inspection (`image/jpeg`, `image/png`, `image/webp`), preventing memory-exhaustion denial-of-service from compressed high-resolution images.
+
 ### 3.5 CORS Configuration
 - **Issue:** CORS in `main.py` is hardcoded to `http://localhost:5173`, `http://127.0.0.1:5173`, and port 3000.
 - **Impact:** In a real disaster staging environment, field responders accessing the command center via local area network IPs (e.g. `http://192.168.1.50:5173`) or production domains will be blocked by the browser's CORS policy.
@@ -114,6 +133,11 @@ The application utilizes SQLite (`backend/crisismind.db`) managed via `backend/d
 ### 3.7 Sensitive Information & Privacy Protection
 - **Coordinate Fuzzing:** `apply_incident_privacy()` fuzzes civilian residential coordinates to ~1.1 km precision ($\pm 0.01^\circ$) for unauthenticated requests, protecting victim privacy.
 - **Data Leakage:** In several endpoints, raw Python exception details (`detail=f"Failed: {exc}"`) are returned in HTTP 500 error responses, potentially exposing database schema details and filesystem paths.
+
+### 3.8 Speech Recognition Audio Processing & Privacy Boundary
+- **Architecture & Processing Location:** Voice transcription utilizes the browser Web Speech API (`webkitSpeechRecognition` / `SpeechRecognition`). Audio processing is managed by the underlying browser vendor and host operating system; depending on the browser implementation (such as Google Chrome), speech audio may be transmitted to external cloud-based speech services for processing rather than remaining strictly local on the client device.
+- **Raw Audio Handling:** CrisisMind does not intentionally store raw microphone audio on its backend. The voice extraction endpoint processes the recognized text payload. Browser or operating-system speech services may process audio externally, depending on their configuration. Users are shown a privacy notice before recording, and manual text reporting remains available.
+- **Privacy & User Control:** A pre-recording privacy notice informs citizens of browser-mediated transcription before microphone activation. Citizens retain the option to decline microphone access and submit reports via the standard manual text input interface at all times.
 
 ---
 
@@ -135,6 +159,10 @@ The application utilizes SQLite (`backend/crisismind.db`) managed via `backend/d
 
 A critical finding of this audit is that **100% of CrisisMind 2.0 algorithmic systems are deterministic rule engines, heuristic formulas, or topological simulations**. There is currently **zero trained machine learning (ML) or deep neural network inference** deployed in the core pipeline:
 
+> [!NOTE]
+> **CrisisMind 3.0 Remediation Note (Supervised ML Integration):**  
+> CrisisMind 3.0 introduces a supervised machine learning triage model (`LogisticRegression` with balanced class weighting) trained on the CrisisMind Synthetic Hydrology Benchmark v1 (3,000 synthetic records, 94.83% High-Risk Recall) in `backend/services/ml_service.py`. The model operates alongside deterministic rule-based analysis as an experimental, advisory decision-support indicator; it is not validated on empirical clinical or real-world disaster data.
+
 1. **Incident Triage & Priority Scoring (`crisis_score.py`, `emergency_analyzer.py`):**
    - *Method:* Regex pattern matching, dictionary keyword lookup, and weighted linear summation.
    - *Status:* Highly explainable and deterministic; however, it lacks statistical calibration against historical disaster casualty distributions.
@@ -143,13 +171,15 @@ A critical finding of this audit is that **100% of CrisisMind 2.0 algorithmic sy
    - *Status:* Physics-inspired pedagogical model; not a certified hydrodynamic flood simulator (e.g. HEC-RAS or SWMM).
 3. **Resource Optimization (`resource_optimizer_v2.py`):**
    - *Method:* Multi-pass greedy priority assignment constrained by vehicle suitability rules and Haversine distance penalties.
-   - *Status:* Effective operational heuristic; not an integer linear programming (ILP) or genetic algorithm solver.
+   - *Status:* Effective operational heuristic for simulated scenario exploration (`is_simulation: 1`); not an integer linear programming (ILP) or genetic algorithm solver. All outputs require human coordinator review and do not execute automated live dispatch.
 4. **Satellite Water Detection (`satellite_analyzer_v2.py`):**
    - *Method:* Visible optical RGB blue-dominance ratio and darkness thresholding via Pillow/NumPy.
    - *Status:* Exploratory computer vision prototype. Highly sensitive to shadows, cloud cover, and water turbidity.
-5. **Multilingual Voice Reporting (Phase 5):**
-   - *Method:* Browser Web Speech API (`webkitSpeechRecognition`) coupled with dictionary translation lookups.
-   - *Status:* Dependent on client browser vendor support; lacks a server-side acoustic model (e.g. Whisper / Conformer).
+5. **Multilingual Voice Reporting & Natural Language Extraction (Phase 5 / CrisisMind 3.0):**
+   - *Method:* Browser Web Speech API (`webkitSpeechRecognition`) coupled with Gemini 2.5 Flash structured triage extraction (`POST /api/v3/voice/extract`) and an offline-resilient deterministic rule-based multilingual fallback (`backend/services/voice_extraction_service.py`).
+   - *Citizen Review & Safety:* Extracted entities (disaster category, severity, victim count, hazards) are presented in a mandatory review modal (`VoiceReviewPanel.jsx`), requiring citizen confirmation or manual editing prior to report submission.
+   - *Admin Voice Assistant:* CrisisMind 3.0 introduces an authenticated voice query interface (`POST /api/v3/voice/admin-query`) restricted to authorized incident responders and administrators (`require_responder_or_admin`). Query intents are strictly read-only informational lookups (incident summaries, resource tallies, cluster status); mutating operational commands via voice are explicitly rejected.
+   - *Status:* Transcription accuracy remains dependent on client browser vendor support; LLM extraction is paired with deterministic fallback; audio processing privacy is governed by the browser vendor.
 
 ---
 
@@ -159,6 +189,10 @@ A critical finding of this audit is that **100% of CrisisMind 2.0 algorithmic sy
 - SQLite relies on database-level file locks for write transactions.
 - During high-velocity emergency influx (dozens of citizens reporting simultaneous incidents while digital twin scenarios are being written), SQLite will throw `sqlite3.OperationalError: database is locked`.
 - **Verdict:** Unsuitable for concurrent production without enabling **Write-Ahead Logging (WAL)** or migrating to **PostgreSQL / PostGIS**.
+
+> [!NOTE]
+> **CrisisMind 3.0 Remediation Note (Database Reliability & WAL Mode):**  
+> CrisisMind 3.0 configures SQLite Write-Ahead Logging (`PRAGMA journal_mode = WAL;`) and a busy timeout (`PRAGMA busy_timeout = 5000;`) in `backend/database.py`, allowing concurrent readers during write transactions and mitigating transient locking errors. While significantly improving concurrency for single-node prototypes, it remains an embedded single-server database without distributed high availability.
 
 ### 6.2 WebSocket Scalability
 - `ConnectionManager` maintains WebSocket client connections in single-process memory.
@@ -175,13 +209,15 @@ A critical finding of this audit is that **100% of CrisisMind 2.0 algorithmic sy
 
 ## 7. Audit Classification & Risk Priority Matrix
 
+*(Historical CrisisMind 2.0 baseline risk classifications with CrisisMind 3.0 remediation annotations)*
+
 | Category | Finding / Vulnerability | Severity | Impact |
 |:---|:---|:---:|:---|
 | **Security** | Unprotected V2 API endpoints (`prediction`, `digital-twin`, `resources`, `satellite`, `analytics`) | **CRITICAL** | Unauthorized scenario injection, data exfiltration, compute exhaustion. |
 | **Security** | Hardcoded secret key and master admin API key in source code | **CRITICAL** | Universal authentication bypass and token forgery. |
-| **Database** | SQLite lack of WAL mode and connection pooling | **HIGH** | Write locks and crashes during concurrent incident reporting. |
+| **Database** | SQLite lack of WAL mode and connection pooling<br>*[REMEDIATED in 3.0: Configured `PRAGMA journal_mode = WAL;` and `busy_timeout = 5000` in `backend/database.py`]* | **HIGH** | Write locks and crashes during concurrent incident reporting. |
 | **Infrastructure**| Single-process in-memory WebSocket manager | **HIGH** | Real-time dispatch radar desynchronization across multi-worker servers. |
-| **Security** | Uncapped image dimension decompression bomb risk in image analysis | **HIGH** | Memory exhaustion and server Denial of Service (DoS). |
+| **Security** | Uncapped image dimension decompression bomb risk in image analysis<br>*[REMEDIATED in 3.0: Enforced `Image.MAX_IMAGE_PIXELS = 25_000_000` and magic-byte validation]* | **HIGH** | Memory exhaustion and server Denial of Service (DoS). |
 | **Security** | Hardcoded CORS allowed origins | **MEDIUM** | Inability to connect field responder tablets or production domains. |
 | **Data** | Reliance on static weather mocks and synthetic infrastructure coordinates | **MEDIUM** | Inability to reflect ground-truth field conditions during actual deployment. |
 | **Operations** | Absence of Docker containerization and automated systemd management | **MEDIUM** | Fragile manual deployment; configuration drift across server environments. |

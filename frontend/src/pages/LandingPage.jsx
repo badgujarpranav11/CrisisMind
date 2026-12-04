@@ -4,10 +4,10 @@ import './LandingPage.css'
 
 export default function LandingPage() {
   const stats = [
-    { label: 'Triage Response', value: '< 2.4s', desc: 'Average AI inference time' },
-    { label: 'Decision Reliability', value: '100%', desc: 'Deterministic fallback pipeline' },
-    { label: 'Operational Coverage', value: 'Multi-Unit', desc: 'Boats, Medical, NDRF Teams' },
-    { label: 'Decision Accuracy', value: '0–100', desc: 'Clamped multi-factor scoring' },
+    { label: 'Triage Pipeline', value: 'Sub-Second', desc: 'Deterministic local rule pipeline' },
+    { label: 'Hazard Scopes', value: '4 Disasters', desc: 'Flood, Fire, Quake, Cyclone' },
+    { label: 'Decision Logic', value: 'Explainable', desc: 'Transparent multi-factor breakdown' },
+    { label: 'Priority Scale', value: '0–100', desc: 'Calibrated 5-factor scoring model' },
   ]
 
   const features = [

@@ -156,5 +156,5 @@ flowchart TD
 1. **Security:** Zero high-severity vulnerabilities in OWASP Top 10 automated scans.
 2. **Concurrency:** Sub-100ms API response latency under 200 concurrent simulated report submissions without database write locks.
 3. **Availability:** 99.9% uptime during 48-hour continuous simulation drills.
-4. **Offline Resilience:** 100% preservation and guaranteed deduplicated sync of offline citizen reports upon network re-establishment.
+4. **Offline Resilience:** Best-effort local buffering and deduplicated sync for retries using the same idempotency key upon network re-establishment.
 5. **Operational Trust:** >90% commander acceptance rate on AI resource optimization allocations during simulated disaster scenarios.

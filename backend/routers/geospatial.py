@@ -18,9 +18,8 @@ from pydantic import BaseModel, Field
 
 from security import (
     check_rate_limit,
-    decode_access_token,
     geospatial_rate_limiter,
-    verify_admin_api_key,
+    is_authenticated_responder,
 )
 from services.geospatial_service import (
     DEFAULT_CLUSTER_RADIUS_KM,
@@ -105,25 +104,17 @@ class GeographicContextResponse(BaseModel):
 # Helper for Optional Responder Authorization
 # ==============================================================================
 
-def _is_request_authorized(authorization: str | None, token: str | None) -> bool:
+def _is_request_authorized(
+    authorization: str | None,
+    token: str | None,
+    request: Request | None = None,
+) -> bool:
     """Check if the caller has valid responder or admin credentials."""
-    token_str = ""
-    if isinstance(authorization, str) and authorization.startswith("Bearer "):
-        token_str = authorization.replace("Bearer ", "").strip()
-    elif isinstance(token, str) and token.strip():
-        token_str = token.strip()
-
-    if not token_str:
-        return False
-
-    if verify_admin_api_key(token_str):
-        return True
-
-    payload = decode_access_token(token_str)
-    if payload and payload.get("role") in ("responder", "admin"):
-        return True
-
-    return False
+    return is_authenticated_responder(
+        authorization=authorization,
+        request=request,
+        token=token,
+    )
 
 
 # ==============================================================================
@@ -175,6 +166,7 @@ def get_nearby_incidents(
     limit: int = Query(default=100, description="Maximum incidents to return"),
     authorization: str | None = Header(default=None),
     token: str | None = Query(default=None),
+    request: Request = None,
 ) -> dict[str, Any]:
     """Search for recorded real-world incidents within radius_km.
     
@@ -202,7 +194,7 @@ def get_nearby_incidents(
         )
 
     capped_radius = min(r_km, MAX_SEARCH_RADIUS_KM)
-    is_authorized = _is_request_authorized(authorization, token)
+    is_authorized = _is_request_authorized(authorization, token, request=request)
 
     incidents = find_nearby_incidents(
         latitude=latitude,

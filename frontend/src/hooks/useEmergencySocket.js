@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getToken } from '../services/authService.js'
+import { getCurrentUser, isAuthenticated, getToken } from '../services/authService.js'
 import { getWebSocketUrl } from '../config.js'
 
 const WS_BASE_URL = getWebSocketUrl('/ws/incidents')
@@ -54,8 +54,9 @@ export function useEmergencySocket({ onEvent, onSnapshotSync } = {}) {
   }, [])
 
   const connect = useCallback(() => {
-    const token = getToken()
-    if (!token) {
+    const currentUser = getCurrentUser()
+    const userRole = (currentUser?.role || '').toLowerCase()
+    if (!isAuthenticated() || !['responder', 'admin'].includes(userRole)) {
       setConnectionStatus('UNAUTHORIZED')
       return
     }
@@ -75,7 +76,8 @@ export function useEmergencySocket({ onEvent, onSnapshotSync } = {}) {
       }
     }
 
-    const wsUrl = `${WS_BASE_URL}?token=${encodeURIComponent(token)}`
+    const token = getToken()
+    const wsUrl = token ? `${WS_BASE_URL}?token=${encodeURIComponent(token)}` : WS_BASE_URL
     setConnectionStatus((prev) => (prev === 'CONNECTED' ? 'CONNECTED' : 'CONNECTING'))
 
     try {

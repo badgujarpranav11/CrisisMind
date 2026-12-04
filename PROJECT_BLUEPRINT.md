@@ -1,7 +1,15 @@
 # CrisisMind — Project Blueprint
 
-> **The complete technical specification for building CrisisMind from scratch.**  
-> **Date:** 2026-08-23 | **Target:** Hackathon-grade, real-world disaster management platform
+> [!WARNING]
+> ### Historical Conceptual Blueprint — Not the Current Operational Specification
+> **This document is a historical record of the initial hackathon concept and aspirational design (August 2026).**
+> - Some early ideas in this blueprint—such as automatic dispatch, live shelter occupancy feeds, and fixed rescue arrival ETAs—were exploratory brainstorming concepts.
+> - The implemented platform, **CrisisMind 3.0**, strictly enforces **human-in-the-loop governance** where all AI assessments are advisory and all resource allocations are **simulated**. CrisisMind 3.0 never executes autonomous real-world dispatches.
+> - References to shelters, routes, and ETAs in this document are hypothetical demonstration examples, NOT verified live emergency feeds or guaranteed rescue instructions.
+> - For the accurate, implemented technical specification and safety boundaries, refer to [README.md](README.md) and [CRISISMIND_3_0_FINAL_PROJECT_REPORT.md](CRISISMIND_3_0_FINAL_PROJECT_REPORT.md).
+
+> **The complete technical specification for building CrisisMind from scratch (Historical Hackathon Design).**  
+> **Date:** 2026-08-23 | **Target:** Academic hackathon decision-support concept
 
 ---
 
@@ -39,7 +47,7 @@ A crisis is a crisis. Rating someone's emergency as "23/100" is dehumanizing and
 
 | Level | Icon | Color | Meaning | System Action |
 |---|---|---|---|---|
-| 🔴 **IMMEDIATE** | `⬤` | `#DC2626` | Active life threat. People trapped, injured, drowning. | Auto-dispatch nearest resources. Push alert to all responders. |
+| 🔴 **IMMEDIATE** | `⬤` | `#DC2626` | Active life threat. People trapped, injured, drowning. | Propose simulated allocation for immediate coordinator review. Push alert to responders. |
 | 🟠 **URGENT** | `▲` | `#EA580C` | Escalating danger. Evacuation needed. Infrastructure failing. | Queue for dispatch within 30 min. Alert area responders. |
 | 🟡 **DELAYED** | `◆` | `#CA8A04` | Damage present but no immediate life threat. Property at risk. | Add to response queue. Monitor for escalation. |
 | 🟢 **MONITOR** | `●` | `#16A34A` | Potential threat developing. Early warning. Situation stable. | Watch list. Prepare resources. No immediate dispatch. |
@@ -71,7 +79,7 @@ else                    → MONITOR
 
 **What the user sees (example):**
 
-> 🔴 **IMMEDIATE** — 12 people reported trapped in flooded building. Water rising. Elderly residents present. Nearest rescue boat dispatched (ETA 8 min).
+> 🔴 **IMMEDIATE** — 12 people reported trapped in flooded building. Water rising. Elderly residents present. Rescue Boat RB-02 proposed (Hypothetical demonstration example: estimated transit indicator 8 min — not a real-world dispatch or guaranteed arrival).
 
 NOT: "Crisis Score: 87/100"
 
@@ -94,7 +102,7 @@ NOT: "Crisis Score: 87/100"
 | 2 | **SOS Panic Button** | One-tap emergency. Auto-captures location. Sends instant alert to command center. | 🔴 Must |
 | 3 | **Live Crisis Map** | See all active incidents near you, color-coded by triage level, with clustering | 🔴 Must |
 | 4 | **Safety Alerts Feed** | Real-time push notifications for disasters in your area | 🟠 Should |
-| 5 | **Nearby Shelters & Resources** | Map overlay showing nearest shelters, hospitals, relief camps | 🟠 Should |
+| 5 | **Nearby Shelters & Resources** | Map overlay showing demonstration reference locations for shelters and relief points (illustrative reference only) | 🟠 Should |
 | 6 | **Report Upvoting** | Citizens can confirm/upvote existing reports (crowdsource verification) | 🟡 Nice |
 | 7 | **Offline Report Queue** | Submit reports without internet — auto-syncs when connectivity returns | 🟡 Nice |
 | 8 | **Multi-language Support** | Hindi + English (expandable) | 🟡 Nice |
@@ -233,7 +241,7 @@ User clicks "Sign In" → Firebase Auth (Google/Phone)
 /sos                       → SOS panic button (full-screen, one tap)
 /map                       → Full-screen live crisis map (public)
 /alerts                    → Safety alerts feed
-/shelters                  → Nearby shelters & resources finder
+/shelters                  → Demonstration shelter & resource directory (reference locations only)
 /profile                   → User profile + notification preferences
 
 /dashboard                 → Command center (responder/admin only)
@@ -377,7 +385,7 @@ User clicks "Sign In" → Firebase Auth (Google/Phone)
   type: "incident" | "weather" | "system" | "sos",
   severity: "info" | "warning" | "critical",
   title: "Flood Warning — Sector 5",
-  message: "Heavy flooding reported. Avoid the area. Nearest shelter: Community Hall (1.2 km)",
+  message: "Heavy flooding reported. Avoid the area. Nearest shelter: Community Hall (illustrative demonstration reference point only)",
   target_location: { lat: 18.52, lng: 73.85 } | null,
   target_radius_km: 5 | null,
   incident_ref: "incident-id" | null,
@@ -393,9 +401,9 @@ User clicks "Sign In" → Firebase Auth (Google/Phone)
 {
   id: "auto-generated",
   type: "reported" | "triaged" | "verified" | "resource_dispatched" | "volunteer_assigned" | "status_changed" | "escalated" | "resolved",
-  description: "Rescue Boat RB-02 dispatched (ETA 8 min)",
+  description: "Rescue Boat RB-02 simulated assignment (Demonstration ETA example: 8 min — unverified estimate)",
   actor: { uid: "...", name: "...", role: "responder" },
-  metadata: { resource_id: "RB-02", eta_minutes: 8 },
+  metadata: { resource_id: "RB-02", eta_minutes: 8, note: "Demonstration estimate only" },
   timestamp: Timestamp
 }
 ```
@@ -527,10 +535,12 @@ Time: {current_time}
     │                   [If IMMEDIATE]                │                        │                      │
     │                        │── Push notification ──────────────────────────────────────────────────▶│
     │                        │── WS: alert:critical ─────────────────────────▶│                      │
-    │                        │── Auto-dispatch ──────▶│                        │                      │
-    │                        │── WS: resource:dispatched ───────────────────▶│                      │
+    │                        │── Propose allocation ─▶│ (Historical concept)   │                      │
+    │                        │── WS: resource:staged ────────────────────────▶│ (Requires human sign-off)
     │                        │                       │                        │                      │
 ```
+
+*(Note: The above diagram represents the early hackathon concept. Implemented CrisisMind 3.0 eliminates autonomous auto-dispatch in favor of coordinator review before simulated staging).*
 
 ### Socket.IO Rooms
 
@@ -970,7 +980,7 @@ VITE_FIREBASE_VAPID_KEY=
 1. **Open phone** → Submit a report (photo of fire/flood + auto GPS)
 2. **Switch to laptop** → Command center. Report appears in real-time via WebSocket. 🔴 IMMEDIATE triage.
 3. **Click the incident** → Show AI analysis: "Building fire detected, 3 people visible, road accessible"
-4. **Dispatch a resource** → Fire brigade assigned, ETA calculated
+4. **Stage resource allocation** → Fire brigade simulated assignment, estimated transit calculated (demonstration only)
 5. **Back to phone** → Push notification: "Help dispatched. Fire Brigade Unit 1 arriving in 12 minutes."
 6. **Show the map** → Multiple incidents, heatmap showing cluster in Sector 5
 7. **Show triage in action** → 5 incidents, sorted by triage level. IMMEDIATE first, MONITOR last.

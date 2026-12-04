@@ -4,8 +4,8 @@
   "private": true,
   "description": "CrisisMind - AI-Powered Emergency Intelligence Platform",
   "scripts": {
-    "start": "python run.py",
-    "dev": "python run.py"
+    "start": "python run_all.py",
+    "dev": "python run_all.py"
   }
 }
 

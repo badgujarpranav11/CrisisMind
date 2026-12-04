@@ -1,141 +1,216 @@
-# CrisisMind — AI-Assisted Disaster Decision Support Platform
+﻿# CrisisMind 3.0 — AI-Assisted Disaster Decision Support
 
-CrisisMind is an emergency intelligence prototype and decision-support radar designed to assist citizens, field responders, and disaster management commanders during urban floods, structural fires, earthquakes, and cyclones.
+CrisisMind 3.0 is an academic and research prototype that demonstrates how AI, geospatial analysis, risk scoring, voice interfaces and simulation can support disaster-reporting and emergency coordination workflows.
 
----
+The project focuses primarily on flood-related reporting and decision-support scenarios. Other disaster categories and modules are prototype capabilities and are not equally validated.
 
-## Architecture Overview
+## Project Architecture
 
+```text
+Citizen Portal
+     |
+     | Text, location, optional image and voice report
+     v
+React Frontend
+     |
+     | REST API / WebSocket
+     v
+FastAPI Backend
+     |
+     +-- Incident analysis and risk scoring
+     +-- AI-assisted report extraction
+     +-- Geospatial analysis and clustering
+     +-- Weather context
+     +-- Voice report processing
+     +-- Resource optimization simulation
+     +-- Digital Twin simulation
+     |
+     v
+Command Dashboard
+     |
+     +-- Incident monitoring
+     +-- Report review
+     +-- Risk visualization
+     +-- Decision-support insights
+     +-- Simulation and analytics
 ```
-                      +-----------------------------------+
-                      |      Citizen Portal (/report)     |
-                      |   - GPS SOS Panic Beacon (Demo)   |
-                      |   - Multi-Disaster Reporting      |
-                      |   - Offline IndexedDB Queue & PWA |
-                      |   - Low-Bandwidth Image Downscale |
-                      +-----------------+-----------------+
-                                        |
-                         HTTP / REST    |  WebSocket Events
-                                        v
-                      +-----------------+-----------------+
-                      |     FastAPI Modular Backend       |
-                      |   - Explainable Triage Scoring    |
-                      |   - Spatiotemporal Clustering     |
-                      |   - In-Memory Rate Limiters       |
-                      |   - Coordinate Fuzzing (~1.1km)   |
-                      |   - Simulated Resource Dispatch   |
-                      +-----------------+-----------------+
-                                        |
-                                        v
-                      +-----------------+-----------------+
-                      |    Command Center (/dashboard)    |
-                      |   - Real-Time Incident Radar      |
-                      |   - Clustered Leaflet Crisis Map  |
-                      |   - SOS Beacon Priority Filter    |
-                      |   - Volunteer Coordination Hub    |
-                      +-----------------------------------+
-```
 
----
+## Main Features
 
-## Key Features
+### 1. Citizen Reporting
+- Text-based incident reporting.
+- Location-assisted reporting.
+- Optional image-based report analysis.
+- Voice-assisted reporting.
+- Report review and confirmation workflows.
 
-1. **Simulated GPS SOS Beacon (Demo Prototype)**
-   - High-visibility SOS trigger on the Citizen Portal with unmissable prototype safety disclaimers (does NOT contact 911/112).
-   - HTML5 Geolocation with automatic timeout fallback and manual landmark/street entry.
-   - Dedicated `/analyze-sos` endpoint with explainable `sos_beacon: 15` factor, duplicate incident clustering, and idempotent replay protection.
-   - Distinct pulsing red markers on the Tactical Command Map and instant WebSocket broadcast.
+### 2. AI-Assisted Analysis
+- Gemini-assisted text and image extraction.
+- Explainable incident risk scoring.
+- Structured report extraction.
+- Fallback processing when external AI services are unavailable.
 
-2. **Multi-Disaster Decision Engine**
-   - Canonical categories: **Flood**, **Fire**, **Earthquake**, **Cyclone**.
-   - Modular risk scoring combining people at risk, vulnerable populations, water depth/structural damage/heat/wind, and road accessibility.
-   - Deterministic NLP extraction and Gemini vision triage with robust offline fallbacks.
+### 3. Geospatial Intelligence
+- Map-based incident visualization.
+- Location-based clustering.
+- Duplicate incident detection.
+- Geographic privacy protections.
 
-3. **Spatiotemporal Duplicate Incident Clustering**
-   - Haversine distance matching (500m radius threshold).
-   - Time window proximity (30-minute window).
-   - Description similarity and disaster category matching.
-   - Automatic merge into parent clusters with cluster review workflows.
+### 4. Voice Assistance
+- Hindi, Marathi and English language support.
+- Speech-based incident reporting.
+- Review before report submission.
+- Read-only administrative voice assistance for supported queries.
 
-4. **Volunteer & Field Responder Coordination**
-   - Dedicated registration portal (`/volunteer/register`) and field console (`/volunteer/dashboard`).
-   - Incident Commander approvals queue and skill-based task dispatch (first aid, boat operations, heavy machinery).
-   - Volunteer privacy masking and service area centroid mapping.
+### 5. Digital Twin and Simulation
+- Simplified cellular-automata flood simulation.
+- Scenario comparison.
+- Hypothetical risk visualization.
+- Resource optimization experiments.
 
-5. **Offline Progressive Web App (PWA) & Low-Bandwidth Resilience**
-   - Standards-compliant Web App Manifest and offline emergency shell (`offline.html`).
-   - Client-side IndexedDB draft queue (`crisismind_offline_db`) with idempotency key generation.
-   - HTML5 Canvas client-side downscaling reducing multi-megabyte photos to ~50–100KB for weak cellular uplinks.
-   - Strict Network-Only Service Worker policy for authenticated APIs to prevent stale incident cache poisoning.
+### 6. Offline and Low-Bandwidth Support
+- Local report queue using IndexedDB.
+- Retry and synchronization mechanisms.
+- Image compression for lower-bandwidth connections.
+- Best-effort offline operation.
 
-6. **Security Hardening & Privacy Protections**
-   - Thread-safe sliding-window rate limiters protecting authentication, reporting, tracking, and volunteer registration.
-   - High-entropy tracking tokens (`CM-` + 64-bit hex) preventing enumeration attacks.
-   - Geographic coordinate fuzzing to 2 decimal places (~1.1 km) for public and unauthenticated viewers.
-   - PBKDF2-HMAC-SHA256 password hashing with unique salts and HMAC-SHA256 signed bearer access tokens.
+### 7. Security and Privacy
+- Authentication and authorization.
+- API rate limiting.
+- Input validation.
+- Privacy-aware location handling.
+- Idempotency protections.
 
----
+## Technology Stack
 
-## Quickstart
+| Component | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| AI | Google Gemini API |
+| Mapping | Leaflet and OpenStreetMap |
+| Voice | Browser speech capabilities and AI-assisted extraction |
+| Testing | Pytest, Oxlint, Node.js tests |
+| Simulation | Python-based simplified simulation models |
 
-### Backend Setup (Python 3.11+)
+## Requirements
+
+- Windows, Linux or macOS.
+- Python 3.11 or compatible supported version.
+- Node.js and npm.
+- Git.
+- Optional Gemini API key for AI-assisted functionality.
+
+## Installation
+
+### 1. Clone the repository
 
 ```bash
-cd backend
-python -m venv venv
-.\venv\Scripts\activate   # Windows (or source venv/bin/activate on Unix)
-pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+git clone -b feature/crisismind-v2 https://github.com/badgujarpranav11/CrisisMind.git
+cd CrisisMind
 ```
 
-### Frontend Setup (Node.js 18+)
+### 2. Install backend dependencies
 
-```bash
+Windows PowerShell:
+
+```powershell
+python -m venv backend/venv
+backend\venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+```
+
+### 3. Install frontend dependencies
+
+```powershell
 cd frontend
-npm install
-npm run dev
+npm ci
+cd ..
 ```
 
-The web interface will be accessible at:
-- **Landing Page**: `http://localhost:5173/`
-- **Citizen Portal**: `http://localhost:5173/report`
-- **Responder Login**: `http://localhost:5173/login`
-- **Tactical Command Center**: `http://localhost:5173/dashboard`
-- **Volunteer Registration**: `http://localhost:5173/volunteer/register`
-- **Volunteer Console**: `http://localhost:5173/volunteer/dashboard`
+### 4. Configure environment variables
 
----
+Copy the example files:
 
-## Test & Verification Suite
-
-### Backend Pytest Suite (81 Tests)
-
-```bash
-python -m pytest backend/tests -v
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
 ```
 
-### Frontend Lint & Production Build
+Add your own credentials only when required. Never commit actual API keys, passwords or private service-account credentials.
 
-```bash
-npm --prefix frontend run lint   # oxlint (0 errors, 0 warnings)
-npm --prefix frontend run build  # Vite production build
+### 5. Start the application
+
+From the project root:
+
+```powershell
+backend\venv\Scripts\python.exe run_all.py
 ```
 
----
+The unified runner starts the backend and frontend.
 
-## Demo Credentials
+Local development addresses:
 
-For testing and local demonstration:
+- Frontend: http://localhost:5173
+- Backend API: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
 
-| Role | Username | Password |
-|---|---|---|
-| Incident Commander (Admin) | `commander@crisismind.org` | `Emergency2026!` |
-| Field Responder | `responder@crisismind.org` | `Emergency2026!` |
-| Volunteer Medic | `volunteer@crisismind.org` | `Emergency2026!` |
+Press Ctrl+C in the runner terminal to stop the services.
 
----
+## Testing
 
-## Disclaimer
+Backend:
 
-**PROTOTYPE ONLY**: CrisisMind is an educational and technical research prototype demonstrating AI-assisted emergency decision support. It is **NOT** connected to real-world emergency dispatch services (112, 911, 999). In any life-threatening situation, always contact official national emergency numbers immediately.
+```powershell
+backend\venv\Scripts\python.exe -m pytest backend\tests -q
+```
 
+Frontend lint:
+
+```powershell
+cd frontend
+npm.cmd run lint
+```
+
+Frontend production build:
+
+```powershell
+npm.cmd run build
+```
+
+Test results can change as the project evolves. Refer to the latest testing reports in the repository rather than treating historical counts as permanent.
+
+## Documentation
+
+The repository includes project documentation covering:
+
+- Technical architecture.
+- API documentation.
+- Database design.
+- AI/ML methodology.
+- Security and privacy.
+- Testing and verification.
+- Demonstration instructions.
+- Presentation and viva preparation.
+
+## Important Limitations
+
+CrisisMind 3.0 is an academic and technical research prototype.
+
+- It is not a certified emergency response or dispatch platform.
+- It does not contact official emergency services such as India's 112.
+- Simulation outputs are hypothetical and should not be interpreted as verified real-world predictions.
+- The Digital Twin uses a simplified cellular-automata model, not a validated hydrodynamic model.
+- ML benchmarking uses synthetic data and does not establish real-world predictive accuracy.
+- Weather and map information may be incomplete or unavailable.
+- Offline synchronization is best-effort.
+- Resource recommendations are decision-support simulations, not confirmed rescue assignments.
+- Human review is required before acting on system-generated information.
+
+For real emergencies in India, contact the official emergency number 112.
+
+## Project Status
+
+CrisisMind 3.0 is developed as an academic prototype for demonstrating AI-assisted disaster reporting, analysis, visualization and decision-support workflows.
+
+Contributions, testing feedback and suggestions are welcome.

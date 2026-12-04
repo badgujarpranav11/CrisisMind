@@ -1,7 +1,16 @@
 """Tests for Phase 7 Offline Resilience, Idempotent Incident Replay, and Health Probe."""
 
+import os
+import tempfile
 import uuid
 import pytest
+
+# Ensure isolated temporary test database is used so production DB is never modified
+temp_idemp_fd, temp_idemp_path = tempfile.mkstemp(suffix="_test_idemp_isolated.db")
+os.close(temp_idemp_fd)
+os.environ["CRISIS_DB_PATH"] = temp_idemp_path
+os.environ["CRISIS_ENV"] = "test"
+
 from database import (
     get_all_incidents,
     get_incident_by_idempotency_key,
@@ -16,6 +25,14 @@ from routers.analysis import EmergencyReport, analyze_report
 def setup_database():
     """Ensure database schema is initialized before each test."""
     init_db()
+
+
+def teardown_module():
+    if os.path.exists(temp_idemp_path):
+        try:
+            os.remove(temp_idemp_path)
+        except Exception:
+            pass
 
 
 def test_health_check_endpoint():

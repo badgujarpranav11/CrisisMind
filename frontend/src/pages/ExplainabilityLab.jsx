@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Navbar from '../components/Navbar.jsx'
+import LabErrorBanner from '../components/LabErrorBanner.jsx'
 import { analyzeExplainability, fetchExplainabilitySummary } from '../services/apiService.js'
 import './ExplainabilityLab.css'
 
@@ -206,7 +207,7 @@ export default function ExplainabilityLab() {
         {/* Header */}
         <header className="xai-header">
           <div className="header-titles">
-            <span className="subtitle-tag">CRISISMIND 2.0 • DECISION INSIGHTS & AUDITABILITY</span>
+            <span className="subtitle-tag">CRISISMIND 3.0 • DECISION INSIGHTS & AUDITABILITY</span>
             <h1 className="main-title">Explainable AI (XAI) Studio</h1>
             <p className="description">
               Inspect transparent factor attributions behind incident priority scores, runoff flood predictions, emergency dispatch constraints, and counterfactual What-If weather shifts.
@@ -246,13 +247,12 @@ export default function ExplainabilityLab() {
           </div>
         </header>
 
-        {error && (
-          <div className="xai-error-alert" role="alert">
-            <span className="error-icon" aria-hidden="true">⚠️</span>
-            <span className="error-msg">{error}</span>
-            <button type="button" className="btn-error-dismiss" onClick={() => setError('')}>Dismiss</button>
-          </div>
-        )}
+        <LabErrorBanner
+          error={error}
+          className="xai-error-alert"
+          onDismiss={() => setError('')}
+          dismissClassName="btn-error-dismiss"
+        />
 
         {/* TAB 1: INCIDENT TRIAGE EXPLANATION */}
         {activeTab === 'incident' && (

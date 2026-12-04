@@ -210,7 +210,7 @@ export default function MonitoringDashboard() {
               </div>
               <h3 className="component-name">Machine Learning Engine</h3>
               <p className="component-desc">
-                Evaluated classification pipeline with holdout validation, SHAP explainability, and confidence scoring.
+                Evaluated classification pipeline with holdout validation, feature-contribution explainability, and confidence scoring.
               </p>
               <div className="component-metrics">
                 <div className="comp-metric-row">

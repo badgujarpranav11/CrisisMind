@@ -59,18 +59,60 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/report" element={<CitizenPortal />} />
-        <Route path="/risk-lab" element={<DisasterRiskLab />} />
-        <Route path="/digital-twin" element={<DigitalTwinLab />} />
-        <Route path="/resource-optimizer" element={<ResourceOptimizationLab />} />
-        <Route path="/satellite-lab" element={<SatelliteAnalysisLab />} />
-        <Route path="/explainability" element={<ExplainabilityLab />} />
-        <Route path="/analytics" element={<AnalyticsDashboard />} />
+        <Route
+          path="/risk-lab"
+          element={
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
+              <DisasterRiskLab />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/digital-twin"
+          element={
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
+              <DigitalTwinLab />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/resource-optimizer"
+          element={
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
+              <ResourceOptimizationLab />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/satellite-lab"
+          element={
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
+              <SatelliteAnalysisLab />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/explainability"
+          element={
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
+              <ExplainabilityLab />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/analytics"
+          element={
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
+              <AnalyticsDashboard />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/geospatial" element={<GeospatialLab />} />
         <Route path="/ml-lab" element={<MLIntelligenceLab />} />
         <Route
           path="/coordination"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
               <CoordinationCenter />
             </ProtectedRoute>
           }
@@ -80,7 +122,7 @@ export default function App() {
         <Route
           path="/volunteer/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['volunteer', 'responder', 'admin']}>
               <VolunteerDashboard />
             </ProtectedRoute>
           }
@@ -88,7 +130,7 @@ export default function App() {
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={['responder', 'admin']}>
               <CommandDashboard />
             </ProtectedRoute>
           }

@@ -29,6 +29,14 @@ let dbPromise = null
 let isIndexedDBAvailable = true
 const memoryStore = new Map()
 
+// Helper to create a DOMException-like ConstraintError for Node/in-memory environments
+export class OfflineQueueConstraintError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'ConstraintError'
+  }
+}
+
 // Normalize legacy status strings to canonical QUEUE_STATUS
 export function normalizeQueueStatus(rawStatus) {
   if (!rawStatus) return QUEUE_STATUS.PENDING
@@ -162,8 +170,19 @@ export async function saveOfflineDraft(draftInput) {
       request.onsuccess = () => resolve(draftRecord)
       request.onerror = () => reject(request.error)
     })
-  } catch {
-    // Memory fallback
+  } catch (err) {
+    // If IndexedDB threw a native ConstraintError (duplicate key), re-throw immediately!
+    if (err && (err.name === 'ConstraintError' || (err.message && err.message.includes('Key already exists')))) {
+      throw err
+    }
+    // Memory fallback with strict idempotency_key uniqueness enforcement
+    for (const existing of memoryStore.values()) {
+      if (existing.idempotency_key && existing.idempotency_key === draftRecord.idempotency_key) {
+        throw new OfflineQueueConstraintError(
+          `ConstraintError: Key already exists in offline queue: ${draftRecord.idempotency_key}`
+        )
+      }
+    }
     memoryStore.set(draftRecord.id, draftRecord)
     return draftRecord
   }
@@ -264,6 +283,16 @@ export async function updateDraft(id, updates) {
     const existing = memoryStore.get(id)
     if (!existing) {
       throw new Error(`Draft with ID ${id} not found in memory store.`)
+    }
+    // If update alters idempotency_key, ensure no collision with another draft
+    if (updates.idempotency_key && updates.idempotency_key !== existing.idempotency_key) {
+      for (const [otherId, otherDraft] of memoryStore.entries()) {
+        if (otherId !== id && otherDraft.idempotency_key === updates.idempotency_key) {
+          throw new OfflineQueueConstraintError(
+            `ConstraintError: Key already exists in offline queue: ${updates.idempotency_key}`
+          )
+        }
+      }
     }
     const updated = {
       ...existing,

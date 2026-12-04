@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Circle, Marker, Popup, useMap } from 'react-le
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import Navbar from '../components/Navbar.jsx'
+import LabErrorBanner from '../components/LabErrorBanner.jsx'
 import { optimizeEmergencyResources } from '../services/apiService.js'
 import './ResourceOptimizationLab.css'
 
@@ -202,7 +203,7 @@ export default function ResourceOptimizationLab() {
         {/* Header */}
         <header className="ro-header">
           <div className="header-titles">
-            <span className="subtitle-tag">CRISISMIND 2.0 • AI DISPATCH SANDBOX</span>
+            <span className="subtitle-tag">CRISISMIND 3.0 • AI DISPATCH SANDBOX</span>
             <h1 className="main-title">AI Resource Optimization & Dispatch</h1>
             <p className="description">
               Compare naive population-proportional allocation against constrained multi-objective optimization balancing risk priority, road passability, and specialized vehicle suitability.
@@ -230,19 +231,12 @@ export default function ResourceOptimizationLab() {
           </div>
         </header>
 
-        {error && (
-          <div className="ro-error-alert" role="alert">
-            <span className="error-icon" aria-hidden="true">⚠️</span>
-            <div className="error-msg">{error}</div>
-            <button
-              type="button"
-              className="btn-retry"
-              onClick={handleRunOptimization}
-            >
-              Retry
-            </button>
-          </div>
-        )}
+        <LabErrorBanner
+          error={error}
+          className="ro-error-alert"
+          onRetry={handleRunOptimization}
+          retryLabel="Retry"
+        />
 
         {/* Quick Presets Strip */}
         <div className="ro-presets-strip">

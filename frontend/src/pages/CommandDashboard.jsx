@@ -13,6 +13,7 @@ import VisionAnalysisCard from '../components/VisionAnalysisCard.jsx'
 import WeatherWidget from '../components/WeatherWidget.jsx'
 import DuplicateDetectionPanel from '../components/DuplicateDetectionPanel.jsx'
 import VolunteerManagementPanel from '../components/VolunteerManagementPanel.jsx'
+import AdminVoiceAssistant from '../components/AdminVoiceAssistant.jsx'
 import { getCurrentUser, logout } from '../services/authService.js'
 import { fetchClusters, fetchIncidents, submitEmergencyReport, updateIncidentStatus } from '../services/apiService.js'
 import { dismissAlert as dismissFirestoreAlert, saveEmergencyReport } from '../services/firestoreService.js'
@@ -429,8 +430,15 @@ export default function CommandDashboard() {
       <main className="dashboard-main-content">
         <section className="dashboard-intro">
           <div className="intro-title-block">
-            <p className="eyebrow">URBAN FLOOD & EMERGENCY RESPONSE RADAR</p>
-            <h1>Emergency Incident Command Center</h1>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div>
+                <p className="eyebrow">URBAN FLOOD & EMERGENCY RESPONSE RADAR</p>
+                <h1>Emergency Incident Command Center</h1>
+              </div>
+              <span className="badge-simulation-notice" role="status">
+                ACADEMIC DECISION SUPPORT PROTOTYPE
+              </span>
+            </div>
             <p>Real-time AI triage classification, situational awareness, and proximity resource dispatch.</p>
           </div>
         </section>
@@ -765,6 +773,9 @@ export default function CommandDashboard() {
           onClose={() => setIsAlertsOpen(false)}
         />
       )}
+
+      {/* Multilingual Read-Only Admin Voice Assistant */}
+      <AdminVoiceAssistant />
     </div>
   )
 }

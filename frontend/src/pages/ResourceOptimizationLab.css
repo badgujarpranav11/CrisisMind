@@ -177,7 +177,8 @@
   margin-right: 4px;
 }
 
-.btn-preset {
+.btn-preset,
+.ro-preset-pill {
   background: #21262d;
   border: 1px solid #30363d;
   color: #c9d1d9;
@@ -188,13 +189,67 @@
   align-items: baseline;
   gap: 6px;
   font-size: 0.8rem;
+  font-weight: 600;
   transition: all 0.15s ease;
 }
 
-.btn-preset:hover:not(:disabled) {
+.btn-preset:hover:not(:disabled),
+.ro-preset-pill:hover:not(:disabled) {
   background: #30363d;
   border-color: #58a6ff;
   color: #f0f6fc;
+}
+
+/* Comparative KPI Cards */
+.ro-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.ro-kpi-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kpi-num {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #f0f6fc;
+}
+
+.kpi-num.color-boost { color: #3fb950; }
+.kpi-num.color-saved { color: #58a6ff; }
+.kpi-num.color-unmet { color: #f0883e; }
+.kpi-num.color-shelter { color: #a371f7; }
+
+.kpi-unit {
+  font-size: 0.85rem;
+  color: #8b949e;
+}
+
+.kpi-subtext {
+  font-size: 0.76rem;
+  color: #7d8590;
 }
 
 .btn-preset:disabled {
@@ -341,7 +396,8 @@
 }
 
 /* Main Layout Grid */
-.ro-main-layout {
+.ro-main-layout,
+.ro-work-layout {
   display: grid;
   grid-template-columns: 290px 1fr 340px;
   gap: 16px;
@@ -349,7 +405,8 @@
 }
 
 /* Left Controls Card */
-.ro-controls-card {
+.ro-controls-card,
+.ro-controls-panel {
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 10px;
@@ -359,25 +416,41 @@
   gap: 14px;
 }
 
-.ro-card-title {
+.ro-card-title,
+.panel-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
   color: #f0f6fc;
 }
 
-.ro-form-group {
+.panel-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #8b949e;
+  line-height: 1.4;
+}
+
+.ro-form-group,
+.slider-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.ro-label-row {
+.ro-label-row,
+.slider-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 0.82rem;
   font-weight: 600;
   color: #c9d1d9;
+}
+
+.slider-val {
+  color: #58a6ff;
+  font-weight: 700;
 }
 
 .ro-unit {
@@ -532,6 +605,12 @@
   width: 100%;
 }
 
+.ro-leaflet-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
 .map-hint-overlay {
   position: absolute;
   top: 10px;
@@ -618,7 +697,8 @@
 }
 
 /* Right Inspector Card */
-.ro-inspector-card {
+.ro-inspector-card,
+.ro-details-panel {
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 10px;

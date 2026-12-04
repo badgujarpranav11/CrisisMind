@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import Navbar from '../components/Navbar.jsx'
+import AdminVoiceAssistant from '../components/AdminVoiceAssistant.jsx'
 import {
   fetchCoordinationReviews,
   fetchCoordinationReviewDetail,
@@ -122,13 +123,13 @@ export default function CoordinationCenter() {
     async function loadAssignmentTargets() {
       try {
         const res = await fetchResources()
-        setResourcesList(res || [])
+        setResourcesList(Array.isArray(res) ? res : (res?.resources || []))
       } catch {
         // ignore
       }
       try {
         const vols = await fetchVolunteers('approved')
-        setVolunteersList(vols || [])
+        setVolunteersList(Array.isArray(vols) ? vols : (vols?.volunteers || []))
       } catch {
         // ignore
       }
@@ -138,7 +139,7 @@ export default function CoordinationCenter() {
 
   // Live WebSocket connection for instant updates
   useEffect(() => {
-    const wsUrl = getWebSocketUrl('/ws')
+    const wsUrl = getWebSocketUrl('/ws/incidents')
     let socket = null
 
     try {
@@ -677,7 +678,7 @@ export default function CoordinationCenter() {
                                 <option value="">-- Select Approved Volunteer --</option>
                                 {volunteersList.map((v) => (
                                   <option key={v.id} value={v.id}>
-                                    #{v.id} - {v.name} ({v.skills ? v.skills.join(', ') : 'Responder'})
+                                    #{v.id} - {v.display_name || v.name} ({v.skills ? v.skills.join(', ') : 'Responder'})
                                   </option>
                                 ))}
                               </select>
@@ -859,6 +860,9 @@ export default function CoordinationCenter() {
           </section>
         </div>
       </main>
+
+      {/* Multilingual Read-Only Admin Voice Assistant */}
+      <AdminVoiceAssistant />
     </div>
   )
 }

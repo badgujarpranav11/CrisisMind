@@ -2,50 +2,87 @@ import { useState, useEffect, useRef } from 'react'
 import './VoiceReportInput.css'
 
 const SUPPORTED_VOICE_LANGUAGES = [
-  { code: 'en-IN', label: 'English (India)', native: 'English' },
-  { code: 'hi-IN', label: 'Hindi (India)', native: 'हिन्दी' },
-  { code: 'mr-IN', label: 'Marathi (India)', native: 'मराठी' },
+  {
+    code: 'mr-IN',
+    label: 'Marathi (India)',
+    native: 'मराठी',
+    hint: 'उदा. "सिंहगड रस्त्यावर पुराचे पाणी वाढले असून १० लोक अडकले आहेत"',
+    prompt: 'मराठीत बोला (उदा. पूर, आग, अडकलेले नागरिक...)',
+  },
+  {
+    code: 'hi-IN',
+    label: 'Hindi (India)',
+    native: 'हिन्दी',
+    hint: 'उदा. "यमुना बाजार में बाढ़ का पानी भर गया है, तुरंत मदद चाहिए"',
+    prompt: 'हिन्दी में बोलें (उदा. बाढ़, आग, फंसे हुए लोग...)',
+  },
+  {
+    code: 'en-IN',
+    label: 'English (India)',
+    native: 'English',
+    hint: 'e.g. "Severe waterlogging near bridge, 5 people trapped on rooftop"',
+    prompt: 'Speak in English (e.g. flood, trapped residents, road blocked...)',
+  },
 ]
 
 export default function VoiceReportInput({
   onTranscriptConfirmed,
   onRecordingStateChange,
+  onAnalyzeWithAI,
+  isAiAnalyzing = false,
   disabled = false,
+  initialTranscript = '',
 }) {
   const [isSupported, setIsSupported] = useState(true)
-  const [selectedLanguage, setSelectedLanguage] = useState('en-IN')
+  const [selectedLanguage, setSelectedLanguage] = useState('mr-IN')
   const [isRecording, setIsRecording] = useState(false)
-  const [transcript, setTranscript] = useState('')
+  const [transcript, setTranscript] = useState(initialTranscript)
   const [interimText, setInterimText] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
-  const [applyMode, setApplyMode] = useState('append') // 'append' | 'replace'
+  const [permissionState, setPermissionState] = useState('unknown') // 'unknown' | 'granted' | 'denied'
+  const [applyMode, setApplyMode] = useState('replace') // 'replace' | 'append'
   const [confirmedNotice, setConfirmedNotice] = useState('')
 
   const recognitionRef = useRef(null)
   const isManuallyStoppedRef = useRef(false)
 
-  // Check browser Web Speech API support
+  // Verify browser Web Speech API availability on mount
   useEffect(() => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
       setIsSupported(false)
     }
+
+    // Query microphone permission status if supported by Permissions API
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions
+        .query({ name: 'microphone' })
+        .then((permissionStatus) => {
+          setPermissionState(permissionStatus.state)
+          permissionStatus.onchange = () => {
+            setPermissionState(permissionStatus.state)
+          }
+        })
+        .catch(() => {
+          // Permissions query not supported for microphone on some browsers
+        })
+    }
   }, [])
 
-  // Notify parent of recording state
+  // Sync recording state with parent component
   useEffect(() => {
     onRecordingStateChange?.(isRecording)
   }, [isRecording, onRecordingStateChange])
 
-  // Cleanup on unmount
+  // Cleanup active recognition session on unmount
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort()
         } catch {
-          // ignore cleanup abort errors
+          // Ignore abort errors during cleanup
         }
       }
     }
@@ -63,7 +100,7 @@ export default function VoiceReportInput({
     if (!SpeechRecognition) {
       setIsSupported(false)
       setErrorMessage(
-        'Web Speech Recognition is not supported by your browser. Please use manual keyboard input or Chrome/Edge/Android.'
+        'Voice input is unavailable in this browser. Please use manual text reporting, or try a supported browser such as Google Chrome or Microsoft Edge.'
       )
       return
     }
@@ -73,7 +110,7 @@ export default function VoiceReportInput({
         try {
           recognitionRef.current.abort()
         } catch {
-          // ignore
+          // Ignore abort
         }
       }
 
@@ -85,6 +122,7 @@ export default function VoiceReportInput({
 
       recognition.onstart = () => {
         setIsRecording(true)
+        setPermissionState('granted')
       }
 
       recognition.onresult = (event) => {
@@ -112,22 +150,25 @@ export default function VoiceReportInput({
 
       recognition.onerror = (event) => {
         if (event.error === 'no-speech') {
-          // Normal silence timeout; keep listening or report subtle hint
+          // Normal brief silence; do not abruptly terminate
           return
         }
+
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setPermissionState('denied')
           setErrorMessage(
-            'Microphone access was denied. Please allow microphone permissions in your browser address bar to use voice reporting.'
+            'Microphone access denied. Please click the lock or camera/mic icon in your browser address bar, set Microphone to "Allow", and try again.'
           )
         } else if (event.error === 'network') {
           setErrorMessage(
-            'Speech recognition network error. Please check your internet connectivity or type manually.'
+            'Network connectivity issue with speech recognition service. Please check your internet connection or use manual text entry.'
           )
         } else if (event.error === 'aborted') {
-          // Intentional stop or abort
           return
         } else {
-          setErrorMessage(`Speech recognition error (${event.error}). You may type manually or retry.`)
+          setErrorMessage(
+            `Speech recognition encountered an issue (${event.error}). You can retry or edit text directly below.`
+          )
         }
         setIsRecording(false)
       }
@@ -135,14 +176,13 @@ export default function VoiceReportInput({
       recognition.onend = () => {
         setIsRecording(false)
         setInterimText('')
-        // If stopped unexpectedly without user stop click, do not auto-restart
       }
 
       recognitionRef.current = recognition
       recognition.start()
     } catch (err) {
       setErrorMessage(
-        `Unable to initialize microphone: ${err.message || 'Check browser permissions.'}`
+        `Unable to initialize microphone: ${err.message || 'Please check browser audio permissions.'}`
       )
       setIsRecording(false)
     }
@@ -154,7 +194,7 @@ export default function VoiceReportInput({
       try {
         recognitionRef.current.stop()
       } catch {
-        // ignore
+        // Ignore stop error
       }
     }
     setIsRecording(false)
@@ -172,7 +212,7 @@ export default function VoiceReportInput({
   function handleApplyTranscript() {
     const textToApply = transcript.trim()
     if (!textToApply) {
-      setErrorMessage('Please speak or type a description before applying it to the report.')
+      setErrorMessage('Please speak or type emergency details before applying to the report.')
       return
     }
 
@@ -180,57 +220,72 @@ export default function VoiceReportInput({
       onTranscriptConfirmed(textToApply, applyMode)
       setConfirmedNotice(
         applyMode === 'replace'
-          ? 'Voice transcript replaced report description. Review and confirm below before transmitting.'
-          : 'Voice transcript appended to report description. Review and confirm below before transmitting.'
+          ? 'Voice transcript successfully applied to incident description. Please review all fields below before submitting.'
+          : 'Voice transcript successfully appended to incident description. Please review all fields below before submitting.'
       )
     }
   }
 
-  const selectedLangMeta = SUPPORTED_VOICE_LANGUAGES.find(
-    (l) => l.code === selectedLanguage
-  )
+  const selectedLangMeta =
+    SUPPORTED_VOICE_LANGUAGES.find((l) => l.code === selectedLanguage) ||
+    SUPPORTED_VOICE_LANGUAGES[0]
 
   return (
-    <div className="voice-report-widget" role="region" aria-label="Multilingual Voice Reporting">
+    <div
+      className="voice-report-widget"
+      role="region"
+      aria-label="Multilingual Voice Reporting Assistant"
+    >
+      {/* Header with Title and Mode Indicator */}
       <div className="vr-header-row">
         <div className="vr-title-group">
-          <span className="vr-badge" aria-hidden="true">🎙️ MULTILINGUAL VOICE</span>
-          <span className="vr-title">Speak Emergency Details</span>
+          <span className="vr-badge" aria-hidden="true">
+            🎙️ MULTILINGUAL VOICE INPUT
+          </span>
+          <span className="vr-title">Speak Your Emergency Details</span>
         </div>
 
-        {/* Language Selection */}
-        <div className="vr-lang-group">
-          <label htmlFor="voice-lang-select" className="vr-lang-label">
-            Language / भाषा / भाषा:
-          </label>
-          <select
-            id="voice-lang-select"
-            className="vr-lang-select"
-            value={selectedLanguage}
-            onChange={(e) => {
-              if (isRecording) stopRecording()
-              setSelectedLanguage(e.target.value)
-            }}
-            disabled={disabled || isRecording}
-          >
-            {SUPPORTED_VOICE_LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.native} ({lang.label})
-              </option>
-            ))}
-          </select>
+        {/* Clear Language Selector Tabs */}
+        <div className="vr-lang-selector" role="radiogroup" aria-label="Select Voice Language">
+          {SUPPORTED_VOICE_LANGUAGES.map((lang) => (
+            <button
+              key={lang.code}
+              type="button"
+              role="radio"
+              aria-checked={selectedLanguage === lang.code}
+              className={`vr-lang-tab ${selectedLanguage === lang.code ? 'active' : ''}`}
+              onClick={() => {
+                if (isRecording) stopRecording()
+                setSelectedLanguage(lang.code)
+              }}
+              disabled={disabled || isRecording}
+            >
+              <span className="lang-native">{lang.native}</span>
+              <span className="lang-label">{lang.label.split(' ')[0]}</span>
+            </button>
+          ))}
         </div>
       </div>
 
+      {/* Language Prompt & Quick Hint */}
+      <div className="vr-lang-hint-bar">
+        <span className="hint-icon" aria-hidden="true">💡</span>
+        <span className="hint-text">
+          <strong>{selectedLangMeta.native}:</strong> {selectedLangMeta.prompt}
+        </span>
+      </div>
+
+      {/* Browser Compatibility Notice */}
       {!isSupported && (
-        <div className="vr-unsupported-notice" role="alert">
+        <div className="vr-unsupported-notice" role="note" aria-label="Browser compatibility notice">
           <span className="notice-icon" aria-hidden="true">ℹ️</span>
-          <div>
-            <strong>Browser Speech Recognition Not Supported:</strong> Your current browser does not support the Web Speech API. You can type your emergency description manually in the box below, or try Google Chrome, Microsoft Edge, or Android Chrome for voice support.
+          <div className="notice-content">
+            <strong>Voice Input Unavailable in This Browser:</strong> Speech recognition is not supported in your current browser. You can type your emergency details directly into the text box below. For voice dictation, a supported browser such as <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> is recommended (compatibility may vary across devices). Manual text reporting remains fully available.
           </div>
         </div>
       )}
 
+      {/* Error Banner with Dismiss */}
       {errorMessage && (
         <div className="vr-error-banner" role="alert">
           <span className="error-icon" aria-hidden="true">⚠️</span>
@@ -239,12 +294,14 @@ export default function VoiceReportInput({
             type="button"
             className="btn-vr-dismiss"
             onClick={() => setErrorMessage('')}
+            aria-label="Dismiss error notice"
           >
             ✕
           </button>
         </div>
       )}
 
+      {/* Confirmation Success Banner */}
       {confirmedNotice && (
         <div className="vr-success-banner" role="status">
           <span className="success-icon" aria-hidden="true">✓</span>
@@ -253,13 +310,14 @@ export default function VoiceReportInput({
             type="button"
             className="btn-vr-dismiss"
             onClick={() => setConfirmedNotice('')}
+            aria-label="Dismiss confirmation notice"
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Main Microphone & Controls Bar */}
+      {/* Controls Bar: Start/Stop Listening & Clear */}
       <div className="vr-controls-strip">
         <div className="vr-mic-block">
           <button
@@ -267,24 +325,30 @@ export default function VoiceReportInput({
             className={`btn-voice-mic ${isRecording ? 'is-recording' : ''}`}
             onClick={isRecording ? stopRecording : startRecording}
             disabled={disabled || !isSupported}
-            title={isRecording ? 'Stop Voice Recording' : 'Start Voice Recording'}
+            title={isRecording ? 'Stop Voice Recording' : `Start Voice Input in ${selectedLangMeta.native}`}
             aria-pressed={isRecording}
           >
             <span className="mic-icon" aria-hidden="true">
               {isRecording ? '⏹' : '🎤'}
             </span>
             <span className="mic-label">
-              {isRecording ? 'Stop Recording' : 'Start Voice Input'}
+              {isRecording ? 'Stop Listening' : `Start Listening (${selectedLangMeta.native})`}
             </span>
           </button>
 
           {isRecording && (
-            <div className="recording-live-indicator" role="status">
+            <div className="recording-live-indicator" role="status" aria-live="polite">
               <span className="live-pulsing-dot" />
               <span className="live-listening-text">
-                Listening in <strong>{selectedLangMeta?.native}</strong>... Speak now
+                Listening in <strong>{selectedLangMeta.native}</strong> ({selectedLangMeta.label})... Speak now
               </span>
             </div>
+          )}
+
+          {!isRecording && permissionState === 'denied' && (
+            <span className="mic-denied-badge">
+              ⚠️ Mic blocked in browser settings
+            </span>
           )}
         </div>
 
@@ -295,8 +359,9 @@ export default function VoiceReportInput({
               className="btn-vr-clear"
               onClick={handleClear}
               disabled={disabled || isRecording}
+              title="Clear recognized transcript and start over"
             >
-              🔄 Clear
+              🔄 Clear & Retry
             </button>
           )}
         </div>
@@ -314,11 +379,11 @@ export default function VoiceReportInput({
       <div className="vr-transcript-container">
         <div className="transcript-label-bar">
           <label htmlFor="vr-transcript-textarea">
-            Generated Voice Transcript (Review & Edit):
+            Recognized Transcript (Editable):
           </label>
           <span className="word-count-tag">
             {transcript.trim() ? transcript.trim().split(/\s+/).length : 0} words •{' '}
-            {transcript.length} chars
+            {transcript.length} characters
           </span>
         </div>
 
@@ -328,12 +393,13 @@ export default function VoiceReportInput({
           rows={3}
           placeholder={
             isRecording
-              ? `Listening in ${selectedLangMeta?.label}... Your spoken words will appear here in real time.`
-              : `Click 'Start Voice Input' above and speak in ${selectedLangMeta?.native} (${selectedLangMeta?.label}). You can also type or edit text here directly.`
+              ? `Listening in ${selectedLangMeta.native}... Spoken words will appear here in real time.`
+              : `Click 'Start Listening' and describe the disaster in ${selectedLangMeta.native}. You can also type or edit text here at any time.`
           }
           value={transcript}
           onChange={(e) => setTranscript(e.target.value)}
           disabled={disabled || isRecording}
+          aria-label="Editable recognized voice transcript"
         />
       </div>
 
@@ -345,39 +411,72 @@ export default function VoiceReportInput({
             <input
               type="radio"
               name="vr-apply-mode"
-              value="append"
-              checked={applyMode === 'append'}
-              onChange={() => setApplyMode('append')}
-              disabled={disabled || isRecording}
-            />
-            <span>Append to description</span>
-          </label>
-          <label className="mode-radio">
-            <input
-              type="radio"
-              name="vr-apply-mode"
               value="replace"
               checked={applyMode === 'replace'}
               onChange={() => setApplyMode('replace')}
               disabled={disabled || isRecording}
             />
-            <span>Replace description</span>
+            <span>Replace Description</span>
+          </label>
+          <label className="mode-radio">
+            <input
+              type="radio"
+              name="vr-apply-mode"
+              value="append"
+              checked={applyMode === 'append'}
+              onChange={() => setApplyMode('append')}
+              disabled={disabled || isRecording}
+            />
+            <span>Append to Description</span>
           </label>
         </div>
 
-        <button
-          type="button"
-          className="btn-apply-transcript"
-          onClick={handleApplyTranscript}
-          disabled={disabled || isRecording || !transcript.trim()}
-          title="Transfer editable transcript into the main incident description field"
-        >
-          ✓ Use Voice Transcript in Report
-        </button>
+        <div className="vr-action-buttons-group">
+          {onAnalyzeWithAI && (
+            <button
+              type="button"
+              className="btn-ai-analyze-transcript"
+              onClick={() => onAnalyzeWithAI(transcript.trim(), selectedLanguage)}
+              disabled={disabled || isRecording || isAiAnalyzing || transcript.trim().length < 3}
+              title="Extract structured disaster, location, urgency, and trapped counts using CrisisMind AI"
+            >
+              {isAiAnalyzing ? (
+                <>
+                  <span className="vr-spinner-dot" aria-hidden="true" />
+                  <span>Analyzing with AI…</span>
+                </>
+              ) : (
+                <>
+                  <span aria-hidden="true">✨</span>
+                  <span>Analyse with CrisisMind AI</span>
+                </>
+              )}
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="btn-apply-transcript"
+            onClick={handleApplyTranscript}
+            disabled={disabled || isRecording || isAiAnalyzing || !transcript.trim()}
+            title="Transfer editable transcript into the main incident description field for review"
+          >
+            ✓ Use Voice Transcript in Report
+          </button>
+        </div>
       </div>
 
+      {/* Speech Privacy Notice */}
+      <div className="vr-privacy-notice" role="note" aria-label="Speech recognition privacy notice">
+        <span className="privacy-icon" aria-hidden="true">🛡️</span>
+        <div className="privacy-text">
+          <strong>Privacy Notice:</strong> Voice recognition uses your browser or operating system speech service. Depending on your browser and its configuration, speech audio may be processed by an external service. CrisisMind does not intentionally store raw microphone audio on its backend. Manual text input is always available instead.
+        </div>
+      </div>
+
+      {/* Safety Notice & No-Silent-Submit Guarantee */}
       <p className="vr-disclaimer-note">
-        <strong>Safety Rule:</strong> Spoken reports are never submitted automatically. Review your transcript, edit if needed, and click <em>"Use Voice Transcript in Report"</em> to populate the incident details before transmitting.
+        <strong>Safety Rule:</strong> Spoken reports are never submitted automatically. Review your transcript, edit any errors if needed, and click <em>"Use Voice Transcript in Report"</em> to populate the details before transmitting.
       </p>
     </div>
   )

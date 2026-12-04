@@ -204,6 +204,16 @@ def build_analysis_response(
         recommendation_text,
     )
 
+    from services.idempotency_service import compute_canonical_payload_hash
+    computed_payload_hash = compute_canonical_payload_hash(
+        location=clean_location,
+        description=clean_description,
+        disaster_type=structured_analysis.disaster_type,
+        is_sos=is_sos,
+        report_type=report_type,
+        provided_coords=provided_coords,
+    )
+
     tracking_token = f"CM-{secrets.token_hex(8).upper()}"
     unpersisted_data = {
         "success": True,
@@ -238,6 +248,7 @@ def build_analysis_response(
         "idempotency_key": idempotency_key,
         "is_sos": is_sos,
         "report_type": report_type,
+        "payload_hash": computed_payload_hash,
         "is_demo_simulation": is_sos,
     }
     saved_incident = save_incident(unpersisted_data)
@@ -275,7 +286,16 @@ def analyze_report(
     if clean_key:
         existing = get_incident_by_idempotency_key(clean_key)
         if existing:
-            logger.info("Idempotent replay detected for key '%s'. Returning existing incident #%s", clean_key, existing["id"])
+            from services.idempotency_service import compute_canonical_payload_hash, validate_idempotent_request_or_raise
+            incoming_hash = compute_canonical_payload_hash(
+                location=report.location,
+                description=report.description,
+                disaster_type=report.disaster_type,
+                is_sos=bool(report.is_sos),
+                report_type=report.report_type,
+            )
+            validate_idempotent_request_or_raise(existing, incoming_hash, clean_key)
+            logger.info("Idempotent replay verified for key '%s'. Returning existing incident #%s", clean_key, existing["id"])
             replay = dict(existing)
             replay["is_idempotent_replay"] = True
             return replay
@@ -304,7 +324,20 @@ def analyze_sos(
     if clean_key:
         existing = get_incident_by_idempotency_key(clean_key)
         if existing:
-            logger.info("Idempotent replay detected for SOS key '%s'. Returning existing incident #%s", clean_key, existing["id"])
+            from services.idempotency_service import compute_canonical_payload_hash, validate_idempotent_request_or_raise
+            incoming_coords = None
+            if report.latitude is not None and report.longitude is not None:
+                incoming_coords = {"latitude": float(report.latitude), "longitude": float(report.longitude)}
+            incoming_hash = compute_canonical_payload_hash(
+                location=report.location,
+                description=report.description or "Simulated Emergency Panic Beacon Activated.",
+                disaster_type=report.disaster_type,
+                is_sos=True,
+                report_type="sos",
+                provided_coords=incoming_coords,
+            )
+            validate_idempotent_request_or_raise(existing, incoming_hash, clean_key)
+            logger.info("Idempotent replay verified for SOS key '%s'. Returning existing incident #%s", clean_key, existing["id"])
             replay = dict(existing)
             replay["is_idempotent_replay"] = True
             return replay
@@ -350,7 +383,16 @@ async def analyze_report_with_image(
     if clean_key:
         existing = get_incident_by_idempotency_key(clean_key)
         if existing:
-            logger.info("Idempotent replay detected for key '%s' (with image). Returning existing incident #%s", clean_key, existing["id"])
+            from services.idempotency_service import compute_canonical_payload_hash, validate_idempotent_request_or_raise
+            incoming_hash = compute_canonical_payload_hash(
+                location=location,
+                description=description,
+                disaster_type=disaster_type,
+                is_sos=bool(is_sos),
+                report_type="sos" if is_sos else "standard",
+            )
+            validate_idempotent_request_or_raise(existing, incoming_hash, clean_key)
+            logger.info("Idempotent replay verified for key '%s' (with image). Returning existing incident #%s", clean_key, existing["id"])
             replay = dict(existing)
             replay["is_idempotent_replay"] = True
             return replay

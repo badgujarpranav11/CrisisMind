@@ -247,6 +247,60 @@
   margin: 0;
 }
 
+/* Command Summary Counters */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  position: relative;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stat-dot {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.stat-dot.critical { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+.stat-dot.danger { background: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.6); }
+.stat-dot.warning { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.5); }
+.stat-dot.info { background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.5); }
+
+.stat-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.stat-card strong {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.1;
+}
+
+.stat-card small {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
 /* Command Filter Toolbar */
 .command-filter-toolbar {
   background: rgba(15, 23, 42, 0.85);

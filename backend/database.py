@@ -1,14 +1,18 @@
 """SQLite database service for persistent incidents, simulated resources, and users."""
 
 from datetime import datetime, timezone
+import logging
 import json
 import os
 import re
 import secrets
 import sqlite3
+import time
 from typing import Any
 
 from services.resource_recommender import SIMULATED_RESOURCES
+
+logger = logging.getLogger("crisismind.database")
 
 DB_FILE_PATH = os.getenv("CRISIS_DB_PATH", os.path.join(os.path.dirname(__file__), "crisismind.db"))
 
@@ -24,8 +28,10 @@ DEMO_COORDINATE_OFFSETS = [
 
 def get_db_connection() -> sqlite3.Connection:
     """Return a database connection with dictionary row formatting enabled."""
-    conn = sqlite3.connect(DB_FILE_PATH)
+    conn = sqlite3.connect(DB_FILE_PATH, timeout=5.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 
@@ -33,6 +39,8 @@ def init_db() -> None:
     """Initialize database tables, seed simulated emergency resources, and seed default responders."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
+        cursor.execute("PRAGMA journal_mode = WAL;")
+        cursor.execute("PRAGMA synchronous = NORMAL;")
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS incidents (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,6 +88,8 @@ def init_db() -> None:
             cursor.execute("ALTER TABLE incidents ADD COLUMN is_sos INTEGER NOT NULL DEFAULT 0")
         if "report_type" not in incident_columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN report_type TEXT NOT NULL DEFAULT 'standard'")
+        if "payload_hash" not in incident_columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN payload_hash TEXT DEFAULT NULL")
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_idempotency ON incidents(idempotency_key) WHERE idempotency_key IS NOT NULL")
 
         # Incident Clusters table for spatiotemporal grouping
@@ -512,6 +522,35 @@ def init_db() -> None:
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_created_at ON incidents(created_at)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_disaster_severity ON incidents(disaster, severity)")
 
+        # Revoked Tokens table for persistent cross-process token invalidation (SEC-05)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS revoked_tokens (
+                token_hash TEXT PRIMARY KEY,
+                expires_at INTEGER NOT NULL,
+                revoked_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_revoked_tokens_expires_at ON revoked_tokens(expires_at)")
+        cursor.execute(
+            "DELETE FROM revoked_tokens WHERE expires_at < ?",
+            (int(datetime.now(timezone.utc).timestamp()),),
+        )
+
+        # Rate limit events table for persistent cross-process rate limiting (SEC-06)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS rate_limit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                rate_key TEXT NOT NULL,
+                timestamp REAL NOT NULL
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_rate_limit_key_ts ON rate_limit_events(rate_key, timestamp)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_rate_limit_ts ON rate_limit_events(timestamp)")
+        cursor.execute(
+            "DELETE FROM rate_limit_events WHERE timestamp < ?",
+            (time.time() - 86400,),
+        )
+
         # Backfill existing incidents into incident_reviews if not present
         cursor.execute("""
             SELECT id, location, disaster, severity, crisis_score, recommendation, ai_analysis, created_at
@@ -587,8 +626,8 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                     severity, factors, explanation, recommendation, analysis,
                     recommended_resources, resource_summary, image_analysis,
                     visual_adjustment, ai_analysis, coordinates_available,
-                    status, tracking_token, idempotency_key, is_sos, report_type, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, tracking_token, idempotency_key, is_sos, report_type, payload_hash, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     data["location"],
@@ -613,6 +652,7 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
                     idempotency_key,
                     is_sos,
                     report_type,
+                    data.get("payload_hash"),
                     created_at,
                 ),
             )
@@ -622,6 +662,9 @@ def save_incident(data: dict[str, Any]) -> dict[str, Any]:
             if idempotency_key:
                 existing = get_incident_by_idempotency_key(idempotency_key)
                 if existing:
+                    if data.get("payload_hash"):
+                        from services.idempotency_service import validate_idempotent_request_or_raise
+                        validate_idempotent_request_or_raise(existing, data["payload_hash"], idempotency_key)
                     replay = dict(existing)
                     replay["is_idempotent_replay"] = True
                     return replay
@@ -697,6 +740,7 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
     idempotency_key = row["idempotency_key"] if "idempotency_key" in row_keys else None
     is_sos = bool(row["is_sos"]) if "is_sos" in row_keys else False
     report_type = row["report_type"] if "report_type" in row_keys else ("sos" if is_sos else "standard")
+    payload_hash = row["payload_hash"] if "payload_hash" in row_keys else None
 
     return {
         "id": row["id"],
@@ -723,6 +767,7 @@ def _row_to_incident(row: sqlite3.Row) -> dict[str, Any]:
         "idempotency_key": idempotency_key,
         "is_sos": is_sos,
         "report_type": report_type,
+        "payload_hash": payload_hash,
         "cluster_id": cluster_id,
         "cluster_status": cluster_status,
         "cluster_match_confidence": float(cluster_match_confidence),
@@ -895,6 +940,180 @@ def create_user(username: str, password: str, role: str = "responder", full_name
 # ---------------------------------------------------------------------------
 # Spatiotemporal Clustering & Duplicate Detection Database Operations
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Persistent Token Revocation Database Operations (SEC-05)
+# ---------------------------------------------------------------------------
+
+def record_revoked_token(token_hash: str, expires_at: int, max_retries: int = 3) -> bool:
+    """Record a token fingerprint in the persistent SQLite revocation store."""
+    if not token_hash or not isinstance(token_hash, str):
+        return False
+    now_iso = datetime.now(timezone.utc).isoformat()
+    for attempt in range(max_retries):
+        try:
+            with get_db_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute(
+                    """
+                    INSERT INTO revoked_tokens (token_hash, expires_at, revoked_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(token_hash) DO UPDATE SET
+                        expires_at = excluded.expires_at,
+                        revoked_at = excluded.revoked_at
+                    """,
+                    (token_hash, int(expires_at), now_iso),
+                )
+                conn.commit()
+                return True
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e).lower() and attempt < max_retries - 1:
+                time.sleep(0.01 * (attempt + 1))
+                continue
+            logger.error(f"Error persisting revoked token: {e}")
+            return False
+        except Exception as e:
+            logger.error(f"Error persisting revoked token: {e}")
+            return False
+    return False
+
+
+def is_token_hash_revoked(token_hash: str) -> bool:
+    """Check if a token fingerprint exists in the persistent revocation store."""
+    if not token_hash or not isinstance(token_hash, str):
+        return False
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT 1 FROM revoked_tokens WHERE token_hash = ? LIMIT 1",
+                (token_hash,),
+            )
+            return cursor.fetchone() is not None
+    except Exception as e:
+        logger.error(f"Error querying revoked token store: {e}")
+        return False
+
+
+def prune_expired_revoked_tokens() -> int:
+    """Remove expired token records from the revocation store."""
+    try:
+        now_ts = int(datetime.now(timezone.utc).timestamp())
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "DELETE FROM revoked_tokens WHERE expires_at < ?",
+                (now_ts,),
+            )
+            deleted = cursor.rowcount
+            conn.commit()
+            return deleted
+    except Exception as e:
+        logger.error(f"Error pruning expired revoked tokens: {e}")
+        return 0
+
+
+# ---------------------------------------------------------------------------
+# Persistent Rate Limiting Database Operations (SEC-06)
+# ---------------------------------------------------------------------------
+
+def record_and_check_rate_limit(
+    rate_key: str,
+    max_requests: int,
+    window_seconds: int,
+    max_retries: int = 3,
+) -> tuple[bool, int]:
+    """Atomic sliding-window rate limit evaluation in SQLite.
+
+    Returns:
+        (allowed: bool, retry_after: int)
+    """
+    now = time.time()
+    cutoff = now - window_seconds
+
+    for attempt in range(max_retries):
+        try:
+            with get_db_connection() as conn:
+                cursor = conn.cursor()
+
+                # Clean old entries for this key to prevent unbounded row growth
+                cursor.execute(
+                    "DELETE FROM rate_limit_events WHERE rate_key = ? AND timestamp <= ?",
+                    (rate_key, cutoff),
+                )
+
+                # Fetch recent request timestamps within sliding window
+                cursor.execute(
+                    "SELECT timestamp FROM rate_limit_events WHERE rate_key = ? AND timestamp > ? ORDER BY timestamp ASC",
+                    (rate_key, cutoff),
+                )
+                rows = cursor.fetchall()
+                timestamps = [r[0] for r in rows]
+
+                if len(timestamps) >= max_requests:
+                    earliest = timestamps[0]
+                    retry_after = max(1, int(earliest + window_seconds - now))
+                    conn.commit()
+                    return False, retry_after
+
+                # Within limit: record current event
+                cursor.execute(
+                    "INSERT INTO rate_limit_events (rate_key, timestamp) VALUES (?, ?)",
+                    (rate_key, now),
+                )
+                conn.commit()
+                return True, 0
+
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e).lower() and attempt < max_retries - 1:
+                time.sleep(0.01 * (attempt + 1))
+                continue
+            logger.error(f"Error checking rate limit in database: {e}")
+            return False, 1 if "locked" in str(e).lower() else (True, 0)
+        except Exception as e:
+            logger.error(f"Unexpected error in rate limiter: {e}")
+            return True, 0
+
+    return True, 0
+
+
+def clear_rate_limit_events(rate_key_prefix: str | None = None) -> int:
+    """Clear rate limit events, optionally filtering by prefix (for testing)."""
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            if rate_key_prefix:
+                cursor.execute(
+                    "DELETE FROM rate_limit_events WHERE rate_key LIKE ?",
+                    (f"{rate_key_prefix}%",),
+                )
+            else:
+                cursor.execute("DELETE FROM rate_limit_events")
+            deleted = cursor.rowcount
+            conn.commit()
+            return deleted
+    except Exception as e:
+        logger.error(f"Error clearing rate limit events: {e}")
+        return 0
+
+
+def prune_expired_rate_limit_events(retention_seconds: int = 86400) -> int:
+    """Clean all expired rate limit events across the table."""
+    try:
+        cutoff = time.time() - retention_seconds
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "DELETE FROM rate_limit_events WHERE timestamp < ?",
+                (cutoff,),
+            )
+            deleted = cursor.rowcount
+            conn.commit()
+            return deleted
+    except Exception as e:
+        logger.error(f"Error pruning rate limit events: {e}")
+        return 0
+
 
 SEVERITY_WEIGHTS = {"Critical": 4, "High": 3, "Moderate": 2, "Low": 1}
 

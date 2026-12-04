@@ -104,7 +104,7 @@ export async function getIncidentHistory(maxResults = 50) {
   if (!isFirebaseConfigured || !db) {
     // When Firestore is not configured, load incidents from backend SQLite database
     try {
-      const response = await fetch(getApiUrl('/incidents'))
+      const response = await fetch(getApiUrl('/incidents'), { credentials: 'include' })
       if (response.ok) {
         const data = await response.json()
         const items = Array.isArray(data.incidents) ? data.incidents : []

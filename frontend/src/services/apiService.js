@@ -2,9 +2,47 @@
  * Centralized API client service for CrisisMind backend operations.
  */
 
-import { getAuthHeaders, getToken } from './authService.js'
+import { getAuthHeaders, getCsrfToken, getToken, markSessionExpired } from './authService.js'
 
 import { API_BASE } from '../config.js'
+
+async function throwApiError(response, fallbackMessage) {
+  const errPayload = await response.json().catch(() => ({}))
+  let message = errPayload.detail || fallbackMessage
+  if (response.status === 401) {
+    markSessionExpired()
+    message = 'Session expired or authentication required. Please sign in with an authorized responder account.'
+  } else if (response.status === 403) {
+    message = errPayload.detail || 'Access restricted: responder or admin role is required.'
+  }
+  const error = new Error(message)
+  error.status = response.status
+  throw error
+}
+
+const _nativeFetch = typeof window !== 'undefined' ? window.fetch.bind(window) : globalThis.fetch
+
+const fetch = (input, init = {}) => {
+  const opts = { ...init }
+  opts.credentials = opts.credentials || 'include'
+  const method = (opts.method || 'GET').toUpperCase()
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    const csrfToken = getCsrfToken()
+    if (csrfToken) {
+      if (opts.headers instanceof Headers) {
+        opts.headers.set('X-CSRF-Token', csrfToken)
+      } else if (Array.isArray(opts.headers)) {
+        opts.headers.push(['X-CSRF-Token', csrfToken])
+      } else {
+        opts.headers = {
+          ...opts.headers,
+          'X-CSRF-Token': csrfToken,
+        }
+      }
+    }
+  }
+  return _nativeFetch(input, opts)
+}
 
 export async function submitEmergencyReport(
   location,
@@ -49,6 +87,74 @@ export async function submitEmergencyReport(
     throw new Error(err.detail || 'Unable to submit emergency report.')
   }
   return response.json()
+}
+
+export async function extractVoiceIntelligence(transcript, language = 'en-IN') {
+  const response = await fetch(`${API_BASE}/api/v3/voice/extract`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ transcript, language }),
+  })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Unable to extract structured emergency intelligence from voice.')
+  }
+  return response.json()
+}
+
+export async function queryAdminVoiceAssistant(query, language = 'en-IN', { timeoutMs = 15000 } = {}) {
+  const cleanQuery = (query || '').trim()
+  if (!cleanQuery || cleanQuery.length < 3) {
+    throw new Error('Query is too short. Please speak or type at least 3 characters.')
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('Network offline: Internet connection is currently unavailable. Please check your connection and retry.')
+  }
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
+
+  try {
+    const response = await fetch(`${API_BASE}/api/v3/voice/admin-query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({ query: cleanQuery, language }),
+      signal: controller ? controller.signal : undefined,
+    })
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}))
+      if (response.status === 401) {
+        throw new Error('Authentication expired or invalid. Please log in again with an authorized responder/admin account.')
+      }
+      if (response.status === 403) {
+        throw new Error('Access restricted: Authorized emergency responders and commanders only.')
+      }
+      if (response.status === 429) {
+        throw new Error(err.detail || 'Voice query rate limit reached (30 requests/minute). Please wait a moment before trying again.')
+      }
+      if (response.status === 422) {
+        throw new Error(err.detail || 'Invalid voice query format or unprocessable transcript.')
+      }
+      throw new Error(err.detail || `Server returned error (${response.status}). Please try again.`)
+    }
+
+    return await response.json()
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('Request timed out: The CrisisMind backend server did not respond within 15 seconds. Please check server status.')
+    }
+    if (error instanceof TypeError && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      throw new Error('Backend server is unreachable. Please verify that the CrisisMind backend is running on http://127.0.0.1:8000.')
+    }
+    throw error
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId)
+  }
 }
 
 export async function submitEmergencySOS(
@@ -413,8 +519,7 @@ export async function simulateDisasterRisk(params) {
     body: JSON.stringify(params),
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to run disaster risk simulation.')
+    await throwApiError(response, 'Failed to run disaster risk simulation.')
   }
   return response.json()
 }
@@ -422,8 +527,7 @@ export async function simulateDisasterRisk(params) {
 export async function fetchCityTopology() {
   const response = await fetch(`${API_BASE}/api/v2/digital-twin/city`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to load Digital Twin city topology.')
+    await throwApiError(response, 'Failed to load Digital Twin city topology.')
   }
   return response.json()
 }
@@ -438,8 +542,7 @@ export async function simulateDigitalTwin(params) {
     body: JSON.stringify(params),
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to execute Digital Twin simulation.')
+    await throwApiError(response, 'Failed to execute Digital Twin simulation.')
   }
   return response.json()
 }
@@ -447,8 +550,7 @@ export async function simulateDigitalTwin(params) {
 export async function fetchSavedScenarios() {
   const response = await fetch(`${API_BASE}/api/v2/digital-twin/scenarios`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch saved scenarios.')
+    await throwApiError(response, 'Failed to fetch saved scenarios.')
   }
   return response.json()
 }
@@ -463,8 +565,7 @@ export async function saveDigitalTwinScenario(payload) {
     body: JSON.stringify(payload),
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to save Digital Twin scenario.')
+    await throwApiError(response, 'Failed to save Digital Twin scenario.')
   }
   return response.json()
 }
@@ -472,8 +573,7 @@ export async function saveDigitalTwinScenario(payload) {
 export async function fetchScenarioById(scenarioId) {
   const response = await fetch(`${API_BASE}/api/v2/digital-twin/scenarios/${scenarioId}`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch scenario details.')
+    await throwApiError(response, 'Failed to fetch scenario details.')
   }
   return response.json()
 }
@@ -481,8 +581,7 @@ export async function fetchScenarioById(scenarioId) {
 export async function fetchOptimizationSummary() {
   const response = await fetch(`${API_BASE}/api/v2/resources/optimization-summary`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch optimization summary.')
+    await throwApiError(response, 'Failed to fetch optimization summary.')
   }
   return response.json()
 }
@@ -497,8 +596,7 @@ export async function optimizeEmergencyResources(params) {
     body: JSON.stringify(params),
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to run resource optimization.')
+    await throwApiError(response, 'Failed to run resource optimization.')
   }
   return response.json()
 }
@@ -506,8 +604,7 @@ export async function optimizeEmergencyResources(params) {
 export async function fetchSatelliteInfo() {
   const response = await fetch(`${API_BASE}/api/v2/satellite/info`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch satellite module info.')
+    await throwApiError(response, 'Failed to fetch satellite module info.')
   }
   return response.json()
 }
@@ -525,8 +622,7 @@ export async function analyzeSatelliteImage(file, sensitivity = 1.0) {
     body: formData,
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to analyze satellite image.')
+    await throwApiError(response, 'Failed to analyze satellite image.')
   }
   return response.json()
 }
@@ -534,8 +630,7 @@ export async function analyzeSatelliteImage(file, sensitivity = 1.0) {
 export async function fetchExplainabilitySummary() {
   const response = await fetch(`${API_BASE}/api/v2/explainability/summary`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch explainability summary.')
+    await throwApiError(response, 'Failed to fetch explainability summary.')
   }
   return response.json()
 }
@@ -550,8 +645,7 @@ export async function analyzeExplainability(payload) {
     body: JSON.stringify(payload),
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to analyze explainability.')
+    await throwApiError(response, 'Failed to analyze explainability.')
   }
   return response.json()
 }
@@ -566,8 +660,7 @@ export async function fetchAnalyticsSummary(scenarioId = null) {
     : `${API_BASE}/api/v2/analytics/summary`
   const response = await fetch(url)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch analytics summary.')
+    await throwApiError(response, 'Failed to fetch analytics summary.')
   }
   return response.json()
 }
@@ -575,8 +668,7 @@ export async function fetchAnalyticsSummary(scenarioId = null) {
 export async function fetchAnalyticsScenarios(limit = 50) {
   const response = await fetch(`${API_BASE}/api/v2/analytics/scenarios?limit=${limit}`)
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch saved scenarios.')
+    await throwApiError(response, 'Failed to fetch saved scenarios.')
   }
   return response.json()
 }
@@ -592,8 +684,7 @@ export async function fetchAnalyticsZones(scenarioId = null, zoneId = null) {
     },
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch zone analytics.')
+    await throwApiError(response, 'Failed to fetch zone analytics.')
   }
   return response.json()
 }
@@ -609,8 +700,7 @@ export async function fetchAnalyticsResources(scenarioId = null, zoneId = null) 
     },
   })
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to fetch resource analytics.')
+    await throwApiError(response, 'Failed to fetch resource analytics.')
   }
   return response.json()
 }
@@ -625,8 +715,7 @@ export async function compareAnalyticsScenarios(scenarioId1, scenarioId2) {
     }
   )
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.detail || 'Failed to compare scenarios.')
+    await throwApiError(response, 'Failed to compare scenarios.')
   }
   return response.json()
 }
@@ -639,6 +728,27 @@ export function getAnalyticsExportUrl(scenarioId = null, zoneId = null) {
   if (token) params.append('token', token)
   const qs = params.toString() ? `?${params.toString()}` : ''
   return `${API_BASE}/api/v2/analytics/export${qs}`
+}
+
+export async function downloadAnalyticsCsv(scenarioId = null, zoneId = null) {
+  const url = getAnalyticsExportUrl(scenarioId, zoneId)
+  const response = await fetch(url, {
+    headers: {
+      ...getAuthHeaders(),
+    },
+  })
+  if (!response.ok) {
+    await throwApiError(response, 'Failed to export analytics CSV report.')
+  }
+  const blob = await response.blob()
+  const blobUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = blobUrl
+  link.download = 'crisismind_analytics_export.csv'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(blobUrl)
 }
 
 // ==========================================

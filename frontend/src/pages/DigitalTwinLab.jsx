@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Circle, Polyline, Marker, Popup, useMap } from
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import Navbar from '../components/Navbar.jsx'
+import LabErrorBanner from '../components/LabErrorBanner.jsx'
 import WeatherPanel from '../components/WeatherPanel.jsx'
 import {
   fetchSavedScenarios,
@@ -287,7 +288,7 @@ export default function DigitalTwinLab() {
         {/* Header Title & Scenario Selector */}
         <header className="dt-header">
           <div className="header-titles">
-            <span className="subtitle-tag">CRISISMIND 2.0 • URBAN RESILIENCE SANDBOX</span>
+            <span className="subtitle-tag">CRISISMIND 3.0 • URBAN RESILIENCE SANDBOX</span>
             <h1 className="main-title">Digital Twin City Simulation</h1>
             <p className="description">
               Analyze cascading flood vulnerability across 8 zones, 11 road links, and 15 critical infrastructure assets under variable surge loads.
@@ -329,19 +330,12 @@ export default function DigitalTwinLab() {
           </div>
         )}
 
-        {error && (
-          <div className="dt-error-alert" role="alert">
-            <span className="error-icon" aria-hidden="true">⚠️</span>
-            <div className="error-msg">{error}</div>
-            <button
-              type="button"
-              className="btn-retry"
-              onClick={handleRunSimulation}
-            >
-              Retry
-            </button>
-          </div>
-        )}
+        <LabErrorBanner
+          error={error}
+          className="dt-error-alert"
+          onRetry={handleRunSimulation}
+          retryLabel="Retry"
+        />
 
         {/* Preset Quick Actions */}
         <div className="dt-presets-strip">

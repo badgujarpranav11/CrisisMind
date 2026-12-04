@@ -5,8 +5,8 @@ import './LoginPage.css'
 
 export default function LoginPage() {
   const isDevMode = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true'
-  const [username, setUsername] = useState(isDevMode ? 'responder@crisismind.org' : '')
-  const [password, setPassword] = useState(isDevMode ? 'Emergency2026!' : '')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -20,8 +20,13 @@ export default function LoginPage() {
     setError('')
 
     try {
-      await login(username.trim(), password)
-      navigate(from, { replace: true })
+      const data = await login(username.trim(), password)
+      const role = (data?.user?.role || '').toLowerCase()
+      const target =
+        role === 'volunteer' && from !== '/volunteer/dashboard'
+          ? '/volunteer/dashboard'
+          : from
+      navigate(target, { replace: true })
     } catch (err) {
       setError(err.message || 'Login failed. Invalid username or password.')
     } finally {
@@ -47,10 +52,10 @@ export default function LoginPage() {
 
         {isDevMode && (
           <div className="demo-credentials-banner">
-            <span className="demo-badge">DEVELOPMENT DEMO</span>
+            <span className="demo-badge">ISOLATED DEMO ACCESS</span>
             <p>
               <strong>User:</strong> <code>responder@crisismind.org</code><br />
-              <strong>Pass:</strong> <code>Emergency2026!</code>
+              <strong>Pass:</strong> Configured locally via <code>setup_avishkar_demo.py</code>
             </p>
           </div>
         )}

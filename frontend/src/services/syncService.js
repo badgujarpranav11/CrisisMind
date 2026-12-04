@@ -228,10 +228,11 @@ export async function syncAllPending() {
     needsReview: 0,
   }
 
+  let finalEvent = null
   try {
     const isReachable = await checkBackendReachable()
     if (!isReachable) {
-      notifySyncListeners({ type: 'SYNC_ABORTED_BACKEND_UNREACHABLE' })
+      finalEvent = { type: 'SYNC_ABORTED_BACKEND_UNREACHABLE' }
       return { aborted: true, reason: 'Backend is currently unreachable.' }
     }
 
@@ -253,10 +254,15 @@ export async function syncAllPending() {
       }
     }
 
-    notifySyncListeners({ type: 'SYNC_COMPLETED', summary })
+    finalEvent = { type: 'SYNC_COMPLETED', summary }
     return { completed: true, summary }
   } finally {
     isSyncInProgress = false
+    if (finalEvent) {
+      notifySyncListeners(finalEvent)
+    } else {
+      notifySyncListeners({ type: 'SYNC_COMPLETED', summary })
+    }
   }
 }
 

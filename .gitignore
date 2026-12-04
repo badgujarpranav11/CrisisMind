@@ -33,3 +33,30 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
+
+# Additional project exclusions
+backend/venv/
+backend/.venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.pyc
+*.pyo
+*.pyd
+frontend/node_modules/
+frontend/dist/
+.vite/
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.pid
+*.tmp
+scratch_backend_20_results.json
+
+# Local safety backup
+README_before_github_backup.md
