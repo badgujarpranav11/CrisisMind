@@ -1,0 +1,721 @@
+{
+  "phase": "2D",
+  "dataset_id": "IMD/RAINFALL",
+  "catalog_url": "https://developers.google.com/earth-engine/datasets/catalog/IMD_RAINFALL",
+  "citation": "Pai, D.S., Latha Sridhar, Rajeevan, M., Sreejith, O.P., Satbhai, N.S. and Mukhopadhyay, B., 2014: Development of a new high spatial resolution (0.25x0.25 degree) Long period (1901-2010) daily gridded rainfall data set over India and its comparison with existing data sets over the region. MAUSAM, 65(1), 1-18. DOI: 10.54302/mausam.v65i1.851",
+  "license": "Strict non-commercial academic/research use only; requires IMD acknowledgement & Pai et al. (2014) citation; no-warranty disclaimer.",
+  "units": "mm",
+  "spatial_resolution_deg": 0.25,
+  "accumulation_window": "08:30 IST (03:00 UTC) day D-1 to 08:30 IST (03:00 UTC) day D",
+  "timezone": "Asia/Kolkata",
+  "spatial_scope_target": {
+    "district": "Nanded, Maharashtra",
+    "bounding_box_wgs84": {
+      "min_lat": 18.25,
+      "max_lat": 19.9167,
+      "min_lon": 77.0,
+      "max_lon": 78.4167
+    },
+    "cwc_nanded_station": {
+      "lat": 19.15,
+      "lon": 77.31
+    },
+    "bounding_box_grid_cells_count": 56,
+    "cwc_nanded_enclosing_grid_cell": "IMD_025DEG_19p25N_77p25E"
+  },
+  "temporal_scope_target": "2014-01-01 to 2025-12-31 (prioritizing September 2016)",
+  "extraction_status": "SOURCE_VERIFIED_ACCESS_BLOCKED",
+  "data_extracted": false,
+  "synthetic_fallback_used": false,
+  "access_diagnostics": {
+    "asset_id": "IMD/RAINFALL",
+    "ee_sdk_installed": false,
+    "credentials_file_exists": false,
+    "ee_env_vars_present": [],
+    "access_verified": false,
+    "status": "SOURCE_VERIFIED_ACCESS_BLOCKED",
+    "blockers": [
+      "Python package 'earthengine-api' ('ee') is not installed in backend/venv.",
+      "No Google Earth Engine credentials found (~/.config/earthengine/credentials or service-account env vars)."
+    ]
+  },
+  "candidate_output_files_not_created_due_to_block": [
+    "imd_nanded_grid_daily_2014_2025.csv",
+    "imd_nanded_district_daily_2014_2025.csv",
+    "imd_rainfall_provenance.json"
+  ],
+  "enumerated_bbox_grid_cells": [
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_77p00E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_77p25E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_77p50E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_77p75E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_78p00E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_78p25E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p25N_78p50E",
+      "pixel_center_lat": 18.25,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 18.125,
+        "north": 18.375,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94969913
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_77p00E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_77p25E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_77p50E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_77p75E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_78p00E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_78p25E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p50N_78p50E",
+      "pixel_center_lat": 18.5,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 18.375,
+        "north": 18.625,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94832366
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_77p00E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_77p25E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_77p50E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_77p75E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_78p00E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_78p25E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_18p75N_78p50E",
+      "pixel_center_lat": 18.75,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 18.625,
+        "north": 18.875,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94693013
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_77p00E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_77p25E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_77p50E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_77p75E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_78p00E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_78p25E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p00N_78p50E",
+      "pixel_center_lat": 19.0,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 18.875,
+        "north": 19.125,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94551858
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_77p00E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_77p25E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_77p50E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_77p75E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_78p00E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_78p25E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p25N_78p50E",
+      "pixel_center_lat": 19.25,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 19.125,
+        "north": 19.375,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94408902
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_77p00E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_77p25E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_77p50E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_77p75E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_78p00E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_78p25E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p50N_78p50E",
+      "pixel_center_lat": 19.5,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 19.375,
+        "north": 19.625,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94264149
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_77p00E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_77p25E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_77p50E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_77p75E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_78p00E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_78p25E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_19p75N_78p50E",
+      "pixel_center_lat": 19.75,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 19.625,
+        "north": 19.875,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.94117602
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_77p00E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 77.0,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 76.875,
+        "east": 77.125
+      },
+      "cos_lat_weight": 0.93969262
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_77p25E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 77.25,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 77.125,
+        "east": 77.375
+      },
+      "cos_lat_weight": 0.93969262
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_77p50E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 77.5,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 77.375,
+        "east": 77.625
+      },
+      "cos_lat_weight": 0.93969262
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_77p75E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 77.75,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 77.625,
+        "east": 77.875
+      },
+      "cos_lat_weight": 0.93969262
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_78p00E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 78.0,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 77.875,
+        "east": 78.125
+      },
+      "cos_lat_weight": 0.93969262
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_78p25E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 78.25,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 78.125,
+        "east": 78.375
+      },
+      "cos_lat_weight": 0.93969262
+    },
+    {
+      "grid_cell_id": "IMD_025DEG_20p00N_78p50E",
+      "pixel_center_lat": 20.0,
+      "pixel_center_lon": 78.5,
+      "cell_bounds": {
+        "south": 19.875,
+        "north": 20.125,
+        "west": 78.375,
+        "east": 78.625
+      },
+      "cos_lat_weight": 0.93969262
+    }
+  ]
+}

@@ -1,0 +1,2294 @@
+{
+  "generated_utc": "2026-12-11T18:07:54.772263+00:00",
+  "script": "backend/scripts/acquire_nanded_flood_data_v31.py",
+  "cwc_ckan_metadata": {
+    "1991_2020": {
+      "resource_show": {
+        "id": "2b9fc001-0bb8-4577-b923-dbabbc6f063f",
+        "name": "River Water Level Manual Hourly CWC Godavari (1991-2020)",
+        "format": "CSV",
+        "size": 475908282,
+        "hash_md5": "9285c3a971b9beeadd0bb960dd291e0c",
+        "created": "2025-02-20T09:04:58.362570",
+        "last_modified": "2025-02-20T09:04:58.219977",
+        "metadata_modified": "2025-04-29T10:10:05.088204",
+        "datastore_active": true,
+        "datastore_contains_all_records_of_source_file": true
+      },
+      "datastore_total_rows": 2733269
+    },
+    "2021_2025": {
+      "resource_show": {
+        "id": "fd97393a-f830-421c-81c7-f836f1ec2f3d",
+        "name": "River Water Level CWC Godavari (2021 - 2025) Manual Hourly Maharashtra",
+        "format": "CSV",
+        "size": 522869684,
+        "hash_md5": "3628958c3ca4b98315794aa6f37fbfae",
+        "created": "2025-02-18T09:56:03.801120",
+        "last_modified": "2026-01-24T23:38:14.932698",
+        "metadata_modified": "2026-09-10T07:19:15.902773",
+        "datastore_active": true,
+        "datastore_contains_all_records_of_source_file": false
+      },
+      "datastore_total_rows": 2973089
+    }
+  },
+  "raw_files": {
+    "1991_2020": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\raw\\rwl_manual_hr_cwc_006_1991_2020.csv",
+      "action": "downloaded_fresh",
+      "retrieved_utc": "2026-12-11T18:07:55.748370+00:00",
+      "bytes": 475908282,
+      "sha256": "c69d4af06bccad68d6a56a245dae181fa5592d3d3e749c6cd4b7a90c6a582ac5",
+      "md5": "9285c3a971b9beeadd0bb960dd291e0c"
+    },
+    "2021_2025": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\raw\\rwl_manual_hr_cwc_006_2021_2025.csv",
+      "action": "downloaded_fresh",
+      "retrieved_utc": "2026-12-11T18:08:41.033796+00:00",
+      "bytes": 522869684,
+      "sha256": "bdb8ea311619afc850aa1a14c5db55aadef6ea31797ac82138a5f409a07806dc",
+      "md5": "3628958c3ca4b98315794aa6f37fbfae"
+    }
+  },
+  "datastore_vs_raw_verification": {
+    "1991_2020": {
+      "ckan_metadata_bytes": 475908282,
+      "downloaded_raw_bytes": 475908282,
+      "size_matches": true,
+      "ckan_metadata_md5": "9285c3a971b9beeadd0bb960dd291e0c",
+      "downloaded_raw_md5": "9285c3a971b9beeadd0bb960dd291e0c",
+      "md5_matches": true,
+      "datastore_total_rows": 2733269,
+      "raw_csv_total_rows": 2733269,
+      "datastore_equals_csv": true,
+      "row_difference_csv_minus_ds": 0,
+      "datastore_contains_all_flag": true
+    },
+    "2021_2025": {
+      "ckan_metadata_bytes": 522869684,
+      "downloaded_raw_bytes": 522869684,
+      "size_matches": true,
+      "ckan_metadata_md5": "3628958c3ca4b98315794aa6f37fbfae",
+      "downloaded_raw_md5": "3628958c3ca4b98315794aa6f37fbfae",
+      "md5_matches": true,
+      "datastore_total_rows": 2973089,
+      "raw_csv_total_rows": 2973089,
+      "datastore_equals_csv": true,
+      "row_difference_csv_minus_ds": 0,
+      "datastore_contains_all_flag": false
+    }
+  },
+  "cwc_quality_and_extraction": {
+    "station_target": "Nanded",
+    "study_window": "2014-2025",
+    "source_row_comparison": {
+      "1991_2020": {
+        "raw_file": "rwl_manual_hr_cwc_006_1991_2020.csv",
+        "total_csv_data_rows": 2733269,
+        "station_rows_any_year": 32418,
+        "station_rows_in_study_window": 32418
+      },
+      "2021_2025": {
+        "raw_file": "rwl_manual_hr_cwc_006_2021_2025.csv",
+        "total_csv_data_rows": 2973089,
+        "station_rows_any_year": 21284,
+        "station_rows_in_study_window": 21284
+      }
+    },
+    "extracted_files": {
+      "full_extract": {
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_manual_hourly_2014_2025.csv",
+        "bytes": 10995914,
+        "sha256": "f6a09f82af0528ed1ad69b320e3759873138f491e286884154d006425a74ed55",
+        "md5": "fa0f8b094d4137024c66c223e53f64ea",
+        "rows": 53702
+      },
+      "sep_2016_extract": {
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_sep_2016_extract.csv",
+        "bytes": 166102,
+        "sha256": "56bf6573652349f9d98d42b39203aeb35f33bb3f872fde699f427837e098d228",
+        "md5": "3e4660c7d8e9a4a7bb397cb51dac272a",
+        "rows": 810
+      }
+    },
+    "station_metadata_variants": [
+      {
+        "Station": "Nanded",
+        "State": "Maharashtra",
+        "District": "Nanded",
+        "Tehsil": "NANDED",
+        "River": "Godavari",
+        "Basin": "Godavari",
+        "Latitude": "19.15000000",
+        "Longitude": "77.31000000",
+        "Is_DischargeDataAvailable": "Yes",
+        "RL_of_zeroGauge": "340.5000",
+        "MeanSeaLevel": "340.50"
+      }
+    ],
+    "overall_quality": {
+      "total_extracted_rows": 53702,
+      "unique_timestamps": 51213,
+      "extra_duplicate_rows": 2489,
+      "duplicate_timestamp_count": 2489,
+      "duplicates_sample_first_30": [
+        {
+          "timestamp": "01-01-2017 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.72",
+            "343.72"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2017 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.72",
+            "343.72"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2017 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.72",
+            "343.72"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2018 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.17",
+            "342.3"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2018 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.19",
+            "342.3"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2018 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.21",
+            "342.3"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2019 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.12",
+            "342.95"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2019 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.12",
+            "342.95"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-01-2019 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.12",
+            "342.95"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-02-2017 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.67",
+            "343.63"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-02-2017 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.67",
+            "343.63"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-02-2017 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.67",
+            "343.63"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-02-2019 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.27",
+            "342.26"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-02-2019 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.26",
+            "342.26"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-02-2019 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.25",
+            "342.25"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2017 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "2.84",
+            "343.34"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2017 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "2.84",
+            "343.34"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2017 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "2.83",
+            "343.33"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2018 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.47",
+            "341.47"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2018 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.47",
+            "341.47"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2018 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.47",
+            "341.47"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2019 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.9",
+            "341.9"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2019 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.89",
+            "341.89"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-03-2019 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.89",
+            "341.89"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-04-2018 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.07",
+            "341.07"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-04-2018 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.07",
+            "341.07"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-04-2018 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "341.07",
+            "341.07"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-05-2017 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.16",
+            "342.16"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-05-2017 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.16",
+            "342.16"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-05-2017 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.16",
+            "342.16"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        }
+      ],
+      "missing_water_level_rows": 0,
+      "non_numeric_water_level_rows": 0,
+      "negative_water_level_rows": 0,
+      "below_zero_gauge_rows": 61,
+      "rapid_jumps_ge_2m_in_2h": [
+        {
+          "from_time": "10-10-2015 23:00",
+          "from_m": 343.26,
+          "to_time": "11-10-2015 00:00",
+          "to_m": 340.5,
+          "delta_m": -2.76,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "11-10-2015 23:00",
+          "from_m": 340.5,
+          "to_time": "12-10-2015 00:00",
+          "to_m": 343.25,
+          "delta_m": 2.75,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "24-09-2016 23:00",
+          "from_m": 348.8,
+          "to_time": "25-09-2016 00:00",
+          "to_m": 343.77,
+          "delta_m": -5.03,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-09-2016 08:00",
+          "from_m": 348.8,
+          "to_time": "25-09-2016 09:00",
+          "to_m": 343.34,
+          "delta_m": -5.46,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-09-2016 13:00",
+          "from_m": 348.85,
+          "to_time": "25-09-2016 14:00",
+          "to_m": 343.5,
+          "delta_m": -5.35,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-09-2016 18:00",
+          "from_m": 349.1,
+          "to_time": "25-09-2016 19:00",
+          "to_m": 343.66,
+          "delta_m": -5.44,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-09-2016 23:00",
+          "from_m": 343.74,
+          "to_time": "26-09-2016 00:00",
+          "to_m": 349.4,
+          "delta_m": 5.66,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "10-10-2016 23:00",
+          "from_m": 344.2,
+          "to_time": "11-10-2016 00:00",
+          "to_m": 340.5,
+          "delta_m": -3.7,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "11-10-2016 23:00",
+          "from_m": 340.5,
+          "to_time": "12-10-2016 00:00",
+          "to_m": 344.0,
+          "delta_m": 3.5,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "01-12-2016 08:00",
+          "from_m": 343.67,
+          "to_time": "01-12-2016 09:00",
+          "to_m": 340.5,
+          "delta_m": -3.17,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "01-12-2016 13:00",
+          "from_m": 343.67,
+          "to_time": "01-12-2016 14:00",
+          "to_m": 340.5,
+          "delta_m": -3.17,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "01-12-2016 18:00",
+          "from_m": 343.67,
+          "to_time": "01-12-2016 19:00",
+          "to_m": 340.5,
+          "delta_m": -3.17,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-12-2016 08:00",
+          "from_m": 343.75,
+          "to_time": "25-12-2016 09:00",
+          "to_m": 348.8,
+          "delta_m": 5.05,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-12-2016 13:00",
+          "from_m": 343.75,
+          "to_time": "25-12-2016 14:00",
+          "to_m": 348.93,
+          "delta_m": 5.18,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "25-12-2016 18:00",
+          "from_m": 343.75,
+          "to_time": "25-12-2016 19:00",
+          "to_m": 349.15,
+          "delta_m": 5.4,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "08-03-2017 17:00",
+          "from_m": 2.72,
+          "to_time": "08-03-2017 18:00",
+          "to_m": 343.22,
+          "delta_m": 340.5,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "10-11-2018 08:00",
+          "from_m": 343.34,
+          "to_time": "10-11-2018 09:00",
+          "to_m": 341.14,
+          "delta_m": -2.2,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "10-11-2018 13:00",
+          "from_m": 343.33,
+          "to_time": "10-11-2018 14:00",
+          "to_m": 341.0,
+          "delta_m": -2.33,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "10-11-2018 18:00",
+          "from_m": 343.33,
+          "to_time": "10-11-2018 19:00",
+          "to_m": 340.97,
+          "delta_m": -2.36,
+          "hours_apart": 1.0
+        },
+        {
+          "from_time": "31-07-2019 23:00",
+          "from_m": 340.5,
+          "to_time": "01-08-2019 00:00",
+          "to_m": 343.31,
+          "delta_m": 2.81,
+          "hours_apart": 1.0
+        }
+      ],
+      "rapid_jumps_count": 32,
+      "earliest_timestamp": "23-01-2014 00:00",
+      "latest_timestamp": "31-12-2025 18:00",
+      "overall_min_m": {
+        "time": "16-03-2017 08:00",
+        "value_m": 2.63
+      },
+      "overall_max_m": {
+        "time": "28-09-2025 07:00",
+        "value_m": 353.92
+      },
+      "hour_of_day_histogram": {
+        "00": 1846,
+        "01": 1848,
+        "02": 1848,
+        "03": 1854,
+        "04": 1848,
+        "05": 1848,
+        "06": 1856,
+        "07": 1849,
+        "08": 4916,
+        "09": 1881,
+        "10": 1875,
+        "11": 1874,
+        "12": 1882,
+        "13": 4891,
+        "14": 1880,
+        "15": 1880,
+        "16": 1874,
+        "17": 1876,
+        "18": 4857,
+        "19": 1849,
+        "20": 1843,
+        "21": 1847,
+        "22": 1840,
+        "23": 1840
+      },
+      "threshold_exceedances": {
+        "ge_warning_353_00m_rows": 65,
+        "ge_danger_354_00m_rows": 0,
+        "warning_events_dates": [
+          "2021-09-29",
+          "2021-09-30",
+          "2024-09-03",
+          "2025-09-27",
+          "2025-09-28",
+          "2025-09-29"
+        ],
+        "danger_events_dates": []
+      }
+    },
+    "yearly_coverage": {
+      "2014": {
+        "row_count": 3806,
+        "unique_days_observed": 200,
+        "calendar_days": 365,
+        "missing_calendar_days": 165,
+        "sources": {
+          "1991_2020": 3806
+        }
+      },
+      "2015": {
+        "row_count": 4327,
+        "unique_days_observed": 354,
+        "calendar_days": 365,
+        "missing_calendar_days": 11,
+        "sources": {
+          "1991_2020": 4327
+        }
+      },
+      "2016": {
+        "row_count": 4910,
+        "unique_days_observed": 347,
+        "calendar_days": 366,
+        "missing_calendar_days": 19,
+        "sources": {
+          "1991_2020": 4910
+        }
+      },
+      "2017": {
+        "row_count": 5975,
+        "unique_days_observed": 365,
+        "calendar_days": 365,
+        "missing_calendar_days": 0,
+        "sources": {
+          "1991_2020": 5975
+        }
+      },
+      "2018": {
+        "row_count": 5179,
+        "unique_days_observed": 365,
+        "calendar_days": 365,
+        "missing_calendar_days": 0,
+        "sources": {
+          "1991_2020": 5179
+        }
+      },
+      "2019": {
+        "row_count": 3869,
+        "unique_days_observed": 276,
+        "calendar_days": 365,
+        "missing_calendar_days": 89,
+        "sources": {
+          "1991_2020": 3869
+        }
+      },
+      "2020": {
+        "row_count": 4352,
+        "unique_days_observed": 366,
+        "calendar_days": 366,
+        "missing_calendar_days": 0,
+        "sources": {
+          "1991_2020": 4352
+        }
+      },
+      "2021": {
+        "row_count": 4308,
+        "unique_days_observed": 365,
+        "calendar_days": 365,
+        "missing_calendar_days": 0,
+        "sources": {
+          "2021_2025": 4308
+        }
+      },
+      "2022": {
+        "row_count": 4303,
+        "unique_days_observed": 363,
+        "calendar_days": 365,
+        "missing_calendar_days": 2,
+        "sources": {
+          "2021_2025": 4303
+        }
+      },
+      "2023": {
+        "row_count": 4311,
+        "unique_days_observed": 365,
+        "calendar_days": 365,
+        "missing_calendar_days": 0,
+        "sources": {
+          "2021_2025": 4311
+        }
+      },
+      "2024": {
+        "row_count": 4305,
+        "unique_days_observed": 366,
+        "calendar_days": 366,
+        "missing_calendar_days": 0,
+        "sources": {
+          "2021_2025": 4305
+        }
+      },
+      "2025": {
+        "row_count": 4057,
+        "unique_days_observed": 354,
+        "calendar_days": 365,
+        "missing_calendar_days": 11,
+        "sources": {
+          "2021_2025": 4057
+        }
+      }
+    },
+    "september_2016_investigation": {
+      "row_count": 810,
+      "valid_numeric_count": 810,
+      "duplicate_timestamps": [
+        {
+          "timestamp": "01-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.16",
+            "343.1"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.12",
+            "343.12"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "01-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.15",
+            "343.15"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "02-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.3",
+            "343.31"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "02-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.32",
+            "343.32"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "02-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.33",
+            "343.33"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "03-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.4",
+            "343.4"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "03-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.41",
+            "343.41"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "03-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.42",
+            "343.42"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "04-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.45",
+            "343.45"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "04-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.45",
+            "343.45"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "04-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.46",
+            "343.46"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "05-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.48",
+            "343.48"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "05-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.49",
+            "343.49"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "05-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.49",
+            "343.49"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "06-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.51",
+            "343.51"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "06-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.52",
+            "343.52"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "06-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.52",
+            "343.52"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "07-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.54",
+            "343.54"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "07-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.54",
+            "343.54"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "07-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.54",
+            "343.54"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "08-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.54",
+            "343.54"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "08-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.54",
+            "343.54"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "08-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "09-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "09-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "09-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "10-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "10-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "10-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.56",
+            "343.56"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "11-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "11-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "11-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "12-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "12-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "12-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "13-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "13-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "13-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "14-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.14",
+            "343.54"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "14-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.35",
+            "343.35"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "14-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.57",
+            "343.57"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "15-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.52",
+            "343.51"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "15-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.8",
+            "343.8"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "15-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.24",
+            "343.24"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "16-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344",
+            "344"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "16-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.8",
+            "343.8"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "16-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.2",
+            "343.2"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "17-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "346.1",
+            "346.1"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "17-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.55",
+            "344.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "17-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.85",
+            "343.85"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "18-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.58",
+            "343.58"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "18-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.06",
+            "344.06"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "18-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.53",
+            "343.53"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "19-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.23",
+            "343.23"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "19-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.33",
+            "343.33"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "19-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.41",
+            "343.41"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "20-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.62",
+            "343.62"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "20-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.8",
+            "343.8"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "20-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.6",
+            "343.6"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "21-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.5",
+            "343.45"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "21-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.1",
+            "344.1"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "21-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.55",
+            "343.55"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "22-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.2",
+            "344.2"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "22-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.9",
+            "343.9"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "22-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.65",
+            "343.65"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "23-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.95",
+            "344.95"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "23-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.75",
+            "344.75"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "23-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "345.65",
+            "345.65"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "24-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "346.45",
+            "346.45"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "24-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "347.7",
+            "347.7"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "24-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "348.7",
+            "348.7"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "25-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.32",
+            "348.8"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "25-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.47",
+            "348.85"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "25-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.64",
+            "349.1"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "26-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "349.85",
+            "349.85"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "26-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "349.65",
+            "349.65"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "26-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "349.15",
+            "349.15"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "27-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "345.1",
+            "345.1"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "27-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.65",
+            "343.65"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "27-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.39",
+            "343.3"
+          ],
+          "values_identical": false,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "28-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "342.9",
+            "342.9"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "28-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344",
+            "344"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "28-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343",
+            "343"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "29-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.9",
+            "343.9"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "29-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344.02",
+            "344.02"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "29-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "343.8",
+            "343.8"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "30-09-2016 08:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344",
+            "344"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "30-09-2016 13:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344",
+            "344"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        },
+        {
+          "timestamp": "30-09-2016 18:00",
+          "occurrences": 2,
+          "recorded_values": [
+            "344",
+            "344"
+          ],
+          "values_identical": true,
+          "sources": [
+            "1991_2020",
+            "1991_2020"
+          ]
+        }
+      ],
+      "missing_calendar_days": [],
+      "gaps_gt_1h": [],
+      "min_recorded_m": {
+        "time": "28-09-2016 06:00",
+        "value_m": 342.8
+      },
+      "peak_recorded_m": {
+        "time": "26-09-2016 11:00",
+        "value_m": 349.9
+      },
+      "peak_vs_thresholds_m": {
+        "above_zero_gauge_340_50m": 9.4,
+        "below_warning_353_00m": 3.1,
+        "below_danger_354_00m": 4.1,
+        "below_ddmp_2016_figure_352_10m": 2.2
+      },
+      "daily_summary": {
+        "2016-09-01": {
+          "obs_count": 27,
+          "min_m": 343.09,
+          "max_m": 343.31
+        },
+        "2016-09-02": {
+          "obs_count": 27,
+          "min_m": 343.22,
+          "max_m": 343.36
+        },
+        "2016-09-03": {
+          "obs_count": 27,
+          "min_m": 343.36,
+          "max_m": 343.44
+        },
+        "2016-09-04": {
+          "obs_count": 27,
+          "min_m": 343.44,
+          "max_m": 343.46
+        },
+        "2016-09-05": {
+          "obs_count": 27,
+          "min_m": 343.46,
+          "max_m": 343.5
+        },
+        "2016-09-06": {
+          "obs_count": 27,
+          "min_m": 343.5,
+          "max_m": 343.53
+        },
+        "2016-09-07": {
+          "obs_count": 27,
+          "min_m": 343.53,
+          "max_m": 343.54
+        },
+        "2016-09-08": {
+          "obs_count": 27,
+          "min_m": 343.54,
+          "max_m": 343.55
+        },
+        "2016-09-09": {
+          "obs_count": 27,
+          "min_m": 343.55,
+          "max_m": 343.55
+        },
+        "2016-09-10": {
+          "obs_count": 27,
+          "min_m": 343.55,
+          "max_m": 343.56
+        },
+        "2016-09-11": {
+          "obs_count": 27,
+          "min_m": 343.56,
+          "max_m": 343.57
+        },
+        "2016-09-12": {
+          "obs_count": 27,
+          "min_m": 343.57,
+          "max_m": 343.57
+        },
+        "2016-09-13": {
+          "obs_count": 27,
+          "min_m": 343.57,
+          "max_m": 343.61
+        },
+        "2016-09-14": {
+          "obs_count": 27,
+          "min_m": 343.3,
+          "max_m": 344.33
+        },
+        "2016-09-15": {
+          "obs_count": 27,
+          "min_m": 343.24,
+          "max_m": 344.15
+        },
+        "2016-09-16": {
+          "obs_count": 27,
+          "min_m": 343.2,
+          "max_m": 345.25
+        },
+        "2016-09-17": {
+          "obs_count": 27,
+          "min_m": 343.48,
+          "max_m": 347.35
+        },
+        "2016-09-18": {
+          "obs_count": 27,
+          "min_m": 343.35,
+          "max_m": 344.18
+        },
+        "2016-09-19": {
+          "obs_count": 27,
+          "min_m": 343.2,
+          "max_m": 343.49
+        },
+        "2016-09-20": {
+          "obs_count": 27,
+          "min_m": 343.24,
+          "max_m": 344.22
+        },
+        "2016-09-21": {
+          "obs_count": 27,
+          "min_m": 343.21,
+          "max_m": 344.31
+        },
+        "2016-09-22": {
+          "obs_count": 27,
+          "min_m": 343.32,
+          "max_m": 344.6
+        },
+        "2016-09-23": {
+          "obs_count": 27,
+          "min_m": 344.29,
+          "max_m": 345.96
+        },
+        "2016-09-24": {
+          "obs_count": 27,
+          "min_m": 346.01,
+          "max_m": 348.8
+        },
+        "2016-09-25": {
+          "obs_count": 27,
+          "min_m": 343.24,
+          "max_m": 349.1
+        },
+        "2016-09-26": {
+          "obs_count": 27,
+          "min_m": 347.5,
+          "max_m": 349.9
+        },
+        "2016-09-27": {
+          "obs_count": 27,
+          "min_m": 343.3,
+          "max_m": 347.3
+        },
+        "2016-09-28": {
+          "obs_count": 27,
+          "min_m": 342.8,
+          "max_m": 344.0
+        },
+        "2016-09-29": {
+          "obs_count": 27,
+          "min_m": 343.1,
+          "max_m": 344.05
+        },
+        "2016-09-30": {
+          "obs_count": 27,
+          "min_m": 343.45,
+          "max_m": 344.0
+        }
+      },
+      "other_nanded_district_stations_sep_2016": {
+        "Betmogra": {
+          "lat": "18.71222222",
+          "lon": "77.52500000",
+          "rl_zero_gauge": "347.5000",
+          "mean_sea_level": "0",
+          "sep_2016_rows": 114,
+          "sep_2016_max_m": 352.96,
+          "sep_2016_max_time": "24-09-2016 08:00"
+        },
+        "Degloor": {
+          "lat": "18.54555556",
+          "lon": "77.57750000",
+          "rl_zero_gauge": "352.0000",
+          "mean_sea_level": "352.00",
+          "sep_2016_rows": 800,
+          "sep_2016_max_m": 360.96,
+          "sep_2016_max_time": "24-09-2016 14:00"
+        },
+        "Yelli": {
+          "lat": "19.03527778",
+          "lon": "77.46666667",
+          "rl_zero_gauge": "331.3000",
+          "mean_sea_level": "331.30",
+          "sep_2016_rows": 810,
+          "sep_2016_max_m": 346.22,
+          "sep_2016_max_time": "26-09-2016 12:00"
+        }
+      }
+    }
+  },
+  "imd_rainfall_audit": {
+    "status": "SOURCE_VERIFIED_ACCESS_BLOCKED",
+    "checked_utc": "2026-12-11T18:07:54.773787+00:00",
+    "catalog": {
+      "catalog_url": "https://developers.google.com/earth-engine/datasets/catalog/IMD_RAINFALL",
+      "ee_collection": "IMD/RAINFALL",
+      "band": "rainfall",
+      "unit": "mm",
+      "spatial_resolution_deg": 0.25,
+      "nominal_pixel_m": 27830,
+      "grid_origin_center_lat": 6.5,
+      "grid_origin_center_lon": 66.5,
+      "daily_accumulation_window": "08:30 IST (03:00 UTC) on day D-1 to 08:30 IST (03:00 UTC) on day D",
+      "catalog_availability_utc": "1900-12-31T03:00:00Z to 2025-12-30T03:00:00Z",
+      "nanded_ddmp_bbox": {
+        "lat_min": 18.25,
+        "lat_max": 19.9167,
+        "lon_min": 77.0,
+        "lon_max": 78.4167
+      },
+      "cwc_nanded_station_coords": {
+        "lat": 19.15,
+        "lon": 77.31
+      },
+      "license": "Non-commercial academic/research only (India Meteorological Department, CRS Pune; cite Pai et al., 2014)"
+    },
+    "grid_geometry": {
+      "grid_lat_centers": [
+        18.25,
+        18.5,
+        18.75,
+        19.0,
+        19.25,
+        19.5,
+        19.75,
+        20.0
+      ],
+      "grid_lon_centers": [
+        77.0,
+        77.25,
+        77.5,
+        77.75,
+        78.0,
+        78.25,
+        78.5
+      ],
+      "bbox_grid_cell_count": 56,
+      "cwc_nanded_enclosing_cell_center": {
+        "lat": 19.25,
+        "lon": 77.25
+      },
+      "note": "Bounding-box intersection includes square cells around Nanded's irregular administrative polygon (18.25N-19.9167N, 77.00E-78.4167E). Spatial masking to the exact district boundary polygon requires Earth Engine or district shapefile overlay."
+    },
+    "environment_checks": {
+      "earthengine_sdk_installed": false,
+      "netcdf_or_xarray_installed": false,
+      "credentials_file_present": false,
+      "relevant_env_vars": []
+    },
+    "blockers": [
+      "Python package 'earthengine-api' (`ee`) is not installed in backend virtual environment.",
+      "No Earth Engine user credentials (`~/.config/earthengine/credentials`) or service-account environment variables (`EARTHENGINE_*` / `GOOGLE_APPLICATION_CREDENTIALS`) found."
+    ],
+    "data_extracted": false,
+    "policy_note": "Real rainfall values were NOT fabricated because authenticated Earth Engine extraction is blocked in this environment."
+  }
+}

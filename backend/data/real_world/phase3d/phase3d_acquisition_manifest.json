@@ -1,0 +1,27 @@
+{
+  "phase": "3D",
+  "audit_date_utc": "2026-12-12T14:29:16Z",
+  "phase3b_reference_catalog": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\metadata\\sentinel1_nanded_flood_scenes.json",
+  "phase3b_catalog_scene_count": 6,
+  "expanded_catalog_scene_count": 15,
+  "cdse_credentials_present_in_env": false,
+  "unauthenticated_download_http_status": 401,
+  "download_status": "BLOCKED_CDSE_OAUTH2_CREDENTIALS_REQUIRED",
+  "local_disk_free_gb": 561.71,
+  "total_cataloged_gb": 21.92,
+  "reproducible_acquisition_procedure": [
+    "1. Register a free Copernicus Data Space Ecosystem account at https://dataspace.copernicus.eu/",
+    "2. Obtain an OAuth2 access token via https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",
+    "3. Stream-download desired IW_GRDH_1S_COG.SAFE scenes with Authorization: Bearer <token> and verify SHA-256 checksums."
+  ],
+  "expanded_catalog_checksum": {
+    "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3d\\metadata\\cdse_sentinel1_nanded_catalog_expanded.json",
+    "sha256": "fbc3b9d60d29958535a932f99f1fc2e143f18d3fff14ef9d5ac9bbeff5dd8f4a",
+    "size_bytes": 105373
+  },
+  "scene_register_checksum": {
+    "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3d\\phase3d_sar_scene_register.csv",
+    "sha256": "28f29643e084bae2851cf1851f2d42dba35fbcbfd600a8073d8fb85d0ad1b2f9",
+    "size_bytes": 8352
+  }
+}

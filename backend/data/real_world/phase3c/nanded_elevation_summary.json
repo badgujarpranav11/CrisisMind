@@ -1,0 +1,25 @@
+{
+  "study_area": "Nanded Core (18.50-19.65N, 77.00-78.00E)",
+  "source_tiles": [
+    "DEM_COPERNICUS_N19E077",
+    "DEM_COPERNICUS_N18E077"
+  ],
+  "vertical_datum": "EGM2008",
+  "grid_shape": [
+    4140,
+    3600
+  ],
+  "valid_pixel_count": 14904000,
+  "invalid_pixel_count": 0,
+  "min_elevation_m": 287.612,
+  "max_elevation_m": 615.864,
+  "mean_elevation_m": 409.586,
+  "median_elevation_m": 398.283,
+  "p10_elevation_m": 354.89,
+  "p90_elevation_m": 487.079,
+  "derived_archive": {
+    "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\processed\\nanded_core_dem_utm43n_metrics.npz",
+    "sha256": "e94e3c05b1e9bca5a90d6712f0e7f752d41b1ee62155a1343dd9f5f60b29495a",
+    "size_bytes": 49134626
+  }
+}

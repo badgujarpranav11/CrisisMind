@@ -1,0 +1,109 @@
+.cm31-shell {
+  min-height: 100vh;
+  background: #0b1120;
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, sans-serif;
+  padding: 1.5rem 2rem;
+}
+
+.cm31-header h1 {
+  margin: 0.4rem 0 0.25rem;
+  font-size: 1.55rem;
+}
+
+.cm31-badge {
+  display: inline-block;
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #38bdf8;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cm31-banner {
+  padding: 0.85rem 1rem;
+  border-radius: 6px;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.cm31-banner-warn {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+}
+
+.cm31-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.cm31-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.cm31-card h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+  color: #f8fafc;
+}
+
+.cm31-sub {
+  color: #94a3b8;
+  font-size: 0.86rem;
+}
+
+.cm31-tag {
+  display: inline-block;
+  background: #1e293b;
+  color: #93c5fd;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.cm31-tag-exp {
+  color: #fca5a5;
+  border: 1px solid #ef4444;
+}
+
+.cm31-list {
+  padding-left: 1.2rem;
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+.cm31-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  margin-top: 0.6rem;
+}
+
+.cm31-table th,
+.cm31-table td {
+  border-bottom: 1px solid #1f2937;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+}
+
+.cm31-table th {
+  color: #93c5fd;
+  background: #0f172a;
+}
+
+@media (max-width: 900px) {
+  .cm31-grid {
+    grid-template-columns: 1fr;
+  }
+}

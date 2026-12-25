@@ -1,0 +1,61 @@
+{
+  "phase": "3C",
+  "audit_date_utc": "2026-12-12T14:19:55Z",
+  "original_crs": "EPSG:4326",
+  "analysis_crs": "EPSG:32643 (WGS 84 / UTM Zone 43N, units: meters)",
+  "full_district_bbox_requested": {
+    "min_lat": 18.45,
+    "max_lat": 19.85,
+    "min_lon": 76.9,
+    "max_lon": 78.25
+  },
+  "verified_core_overlap_bbox": {
+    "min_lat": 18.5,
+    "max_lat": 19.65,
+    "min_lon": 77.0,
+    "max_lon": 78.0
+  },
+  "dataset_coverage": {
+    "DEM_COPERNICUS_N19E077": {
+      "bounds_deg": {
+        "min_lon": 77.0,
+        "max_lon": 78.0,
+        "min_lat": 19.0,
+        "max_lat": 20.0
+      },
+      "covers_nanded_city": true,
+      "full_district_coverage": "PARTIAL (19-20N, 77-78E; misses <77E and >78E strips)"
+    },
+    "DEM_COPERNICUS_N18E077": {
+      "bounds_deg": {
+        "min_lon": 77.0,
+        "max_lon": 78.0,
+        "min_lat": 18.0,
+        "max_lat": 19.0
+      },
+      "covers_southern_nanded_gauges": true,
+      "full_district_coverage": "PARTIAL (18-19N, 77-78E; misses <77E and >78E strips)"
+    },
+    "LULC_ESA_WORLDCOVER_N18E075": {
+      "bounds_deg": {
+        "min_lon": 75.0,
+        "max_lon": 78.0,
+        "min_lat": 18.0,
+        "max_lat": 21.0
+      },
+      "covers_nanded_core_18_50_to_19_65N_77_to_78E": true,
+      "full_district_coverage": "PARTIAL (75-78E, 18-21N; misses >78E eastern Kinwat/Dharmabad edge)"
+    },
+    "POP_WORLDPOP_IND_2020_1KM": {
+      "bounds_deg": {
+        "min_lon": 68.182083,
+        "max_lon": 97.415416,
+        "min_lat": 6.749583,
+        "max_lat": 35.507917
+      },
+      "covers_nanded_core": true,
+      "full_district_coverage": "COUNTRY_WIDE_INDIA (clipped to Nanded core 18.50-19.65N, 77.00-78.00E)"
+    }
+  },
+  "additional_tiles_note": "Nanded Core (18.50-19.65N, 77.00-78.00E) covers Nanded City and all 5 CWC gauges (Nanded, Yelli, Betmogra, Degloor, Rui) across all datasets. Eastern >78.0E edge requires N18E078/N19E078 DEM + N18E078 WorldCover if expanded later."
+}

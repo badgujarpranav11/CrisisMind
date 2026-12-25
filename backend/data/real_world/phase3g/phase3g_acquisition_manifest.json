@@ -1,0 +1,32 @@
+{
+  "phase": "3G",
+  "run_date_utc": "2026-12-12T14:48:54Z",
+  "verdict": "MORE_OFFICIAL_GEOGRAPHIC_DATA_REQUIRED",
+  "blocked_sources": [
+    "SRC_CENSUS_2011",
+    "SRC_INDIA_WRIS",
+    "SRC_SOI"
+  ],
+  "outputs": {
+    "official_source_register": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3g\\phase3g_official_source_register.csv",
+      "sha256": "393ab26e84da169b68f4bcc9cf9b3f322d77d91b8762a16a46c3119d44fb0fd1",
+      "size_bytes": 1917
+    },
+    "location_resolution": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3g\\phase3g_location_resolution.csv",
+      "sha256": "aa918612f1b7bdbe7b3c9b30b939f466b7a5ec725eb6527e93117b7f59d74d03",
+      "size_bytes": 6079
+    },
+    "boundary_inventory": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3g\\phase3g_boundary_inventory.csv",
+      "sha256": "4859b217391567577e99a915ae971b14ebd24a7d3da1e0b5c2411a886a4593da",
+      "size_bytes": 398
+    },
+    "coordinate_validation": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3g\\phase3g_coordinate_validation.json",
+      "sha256": "0e3974c06cc7bf194b357555101d1067193a025b255998bfa062eeda2aac1a4a",
+      "size_bytes": 1894
+    }
+  }
+}

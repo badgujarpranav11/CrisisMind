@@ -1,0 +1,4 @@
+boundary_level,source_name,official_url,license,polygon_acquired,status,fallback_used
+district_and_taluka,Survey of India (SoI) / LGD,https://lgdirectory.gov.in/,Government Restricted / Open Directory Codes Only,False,UNAVAILABLE_OFFICIAL_POLYGONS,"Nanded Core rectangular study box (18.50-19.65N, 77.00-78.00E) — NOT substituted as official district polygon"
+village,Survey of India / SVAMITVA / Mahabhumi,https://mahabhumi.gov.in/,Government IP Restricted,False,UNAVAILABLE_OFFICIAL_POLYGONS,None (no synthetic village polygons created)
+municipal_ward,Nanded Waghala City Municipal Corporation (NWCMC),https://www.nwcmc.gov.in/,Public Municipal PDFs Only,False,UNAVAILABLE_VECTOR_POLYGONS_PDF_ONLY,None (community DataMeet GeoJSON not treated as authoritative)

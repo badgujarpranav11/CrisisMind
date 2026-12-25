@@ -1,0 +1,5 @@
+layer_id,core_coverage_pct,full_district_coverage,validity_status,key_audit_finding
+DEM_COPERNICUS_N19E077_AND_N18E077,100.0,PARTIAL (misses <77E and >78E strips),VALID_FOR_NANDED_CORE,100% Nanded Core coverage; 19.00N seam mean diff 0.647 m
+LULC_ESA_WORLDCOVER_N18E075,100.0,"PARTIAL (75-78E, 18-21N; misses >78E eastern edge)",VALID_FOR_NANDED_CORE_DISPROVED_MISMATCH,"3x3-deg tile (75-78E, 18-21N) covers 100% of Nanded Core; 19.15N 77.31E patch = class 50 Built-up"
+POP_WORLDPOP_IND_2020_1KM,100.0,COUNTRY_WIDE_CLIPPED_TO_RECTANGULAR_BBOX,VALID_WITH_RECTANGULAR_OVERCOVERAGE_CAVEAT,"5,113,624 is valid-pixel sum of ppp counts in ~13,440 km2 box (includes parts of neighboring districts/states)"
+RIVERS_NATURAL_EARTH_10M_NANDED,100.0,GENERALIZED_1_10M_MAINSTEM_ONLY,VALID_ONLY_AS_GENERALIZED_CENTERLINE,1.140 km offset at Nanded Old Bridge due to 1:10M scale; missing tributaries; not a flood-risk metric

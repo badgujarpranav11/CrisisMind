@@ -1,0 +1,48 @@
+{
+  "phase": "3C",
+  "run_date_utc": "2026-12-12T14:19:55Z",
+  "analysis_crs": "EPSG:32643",
+  "core_bbox": {
+    "min_lat": 18.5,
+    "max_lat": 19.65,
+    "min_lon": 77.0,
+    "max_lon": 78.0
+  },
+  "sentinel1_catalog_status": "METADATA_ACQUIRED_SAFE_DOWNLOAD_REQUIRES_CDSE_OAUTH",
+  "sentinel1_scenes_by_event": {
+    "NANDED_2024_09": 2,
+    "NANDED_2025_09": 4
+  },
+  "outputs": {
+    "coverage_audit": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\phase3c_coverage_audit.json",
+      "sha256": "44690c056edf53b8145db1995f1ac6dde5835cb9a91a4ea6e1fa3f998a5aeaca",
+      "size_bytes": 2023
+    },
+    "elevation_summary": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\nanded_elevation_summary.json",
+      "sha256": "2afcea52ac3fb6a51355c16b341b641e8043ba2fad4579993df68226b27c6101",
+      "size_bytes": 751
+    },
+    "slope_summary": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\nanded_slope_summary.json",
+      "sha256": "430dd463ec0f39276e6e6f76786510198c7fbb3cf8b2f50fd748e9b9c743f6a0",
+      "size_bytes": 636
+    },
+    "landcover_summary": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\nanded_landcover_summary.csv",
+      "sha256": "6d9d169ab2e532a6441bf93b80da08f1cefefa51bc55bcac3f5c2fc458c8dd3b",
+      "size_bytes": 394
+    },
+    "population_summary": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\nanded_population_summary.json",
+      "sha256": "02fe4322080bd4a4d1e6e968145df84fdf20046ea4cfd0459a48d7b279fc258e",
+      "size_bytes": 515
+    },
+    "river_proximity": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\nanded_river_proximity_analysis.csv",
+      "sha256": "14aab45f747927e8ccb8f3ad18788fb5f455bd10fb942c8954a3c853d689833c",
+      "size_bytes": 2134
+    }
+  }
+}

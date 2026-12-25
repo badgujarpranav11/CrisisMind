@@ -1,0 +1,54 @@
+{
+  "query_point": "POINT(77.31 19.15) (CWC Nanded)",
+  "product_type": "SENTINEL-1 IW_GRDH_1S",
+  "download_status": "METADATA_ACQUIRED_SAFE_DOWNLOAD_REQUIRES_CDSE_OAUTH",
+  "flood_classification_status": "NOT_PERFORMED_IN_PHASE_3B",
+  "windows": {
+    "NANDED_2024_09": [
+      {
+        "id": "5ad81c34-daac-41e7-878e-69d0a0559355",
+        "name": "S1A_IW_GRDH_1SDV_20240830T004655_20240830T004720_055435_06C30B_DFC7_COG.SAFE",
+        "start_utc": "2024-08-30T00:46:55.997023Z",
+        "size_bytes": 1229932412,
+        "online": true
+      },
+      {
+        "id": "105b6f0e-58cd-4c12-940b-b76a208faa54",
+        "name": "S1A_IW_GRDH_1SDV_20240830T004655_20240830T004720_055435_06C30B_8439.SAFE",
+        "start_utc": "2024-08-30T00:46:55.997023Z",
+        "size_bytes": 1718984103,
+        "online": true
+      }
+    ],
+    "NANDED_2025_09": [
+      {
+        "id": "2e4f3434-de52-4cd6-8022-2bc2a4796a09",
+        "name": "S1A_IW_GRDH_1SDV_20250930T004647_20250930T004712_061210_07A21D_82EC_COG.SAFE",
+        "start_utc": "2025-09-30T00:46:47.553848Z",
+        "size_bytes": 1242866210,
+        "online": true
+      },
+      {
+        "id": "e3229ace-d1f2-4c03-a9e5-554327393b40",
+        "name": "S1A_IW_GRDH_1SDV_20250930T004647_20250930T004712_061210_07A21D_3CC4.SAFE",
+        "start_utc": "2025-09-30T00:46:47.553848Z",
+        "size_bytes": 1719590296,
+        "online": true
+      },
+      {
+        "id": "1c2f2a75-9943-42b0-a21a-3bcf85cf8e8e",
+        "name": "S1A_IW_GRDH_1SDV_20250918T004647_20250918T004712_061035_079B11_6D28_COG.SAFE",
+        "start_utc": "2025-09-18T00:46:47.415770Z",
+        "size_bytes": 1250770450,
+        "online": true
+      },
+      {
+        "id": "d3cbd990-1328-450c-a2ab-932f5a23eb46",
+        "name": "S1A_IW_GRDH_1SDV_20250918T004647_20250918T004712_061035_079B11_CDA2.SAFE",
+        "start_utc": "2025-09-18T00:46:47.415770Z",
+        "size_bytes": 1719631592,
+        "online": true
+      }
+    ]
+  }
+}

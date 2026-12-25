@@ -1,0 +1,60 @@
+{
+  "dataset_id": "PLACEHOLDER-DATASET-001",
+  "source_name": "PLACEHOLDER_PUBLIC_FLOOD_ARCHIVE_NAME",
+  "source_url": "https://example.invalid/PLACEHOLDER_DATASET_URL",
+  "archival_identifier": "PLACEHOLDER_DOI_OR_ACCESSION_TBD",
+  "license": "PLACEHOLDER_LICENSE_TBD",
+  "retrieval_date": "2025-01-01",
+  "spatial_scope": "PLACEHOLDER_REGION_OR_RIVER_BASIN",
+  "temporal_range": {
+    "start_date": "2020-01-01",
+    "end_date": "2024-12-31"
+  },
+  "target_definition": {
+    "raw_label_type": "PLACEHOLDER_binary_flood_occurrence",
+    "allowed_values": [0, 1],
+    "definition_notes": "PLACEHOLDER template only. Replace with exact verified criteria defining observed flood events from the public source; do not treat weather measurements alone as flood labels."
+  },
+  "column_mapping": {
+    "target_column": "flood_observed",
+    "feature_columns": {
+      "rainfall_mm": "precip_24h_mm",
+      "humidity_pct": "rel_humidity_pct",
+      "river_level_m": "gauge_stage_m"
+    },
+    "identifier_columns": ["station_id", "observation_date"],
+    "date_column": "observation_date",
+    "latitude_column": "lat",
+    "longitude_column": "lon",
+    "provenance_column": "source_provenance",
+    "is_synthetic_column": "is_synthetic"
+  },
+  "feature_definitions": {
+    "rainfall_mm": {
+      "description": "Cumulative 24-hour precipitation measurement from station gauge",
+      "unit": "mm",
+      "required": true,
+      "physical_bounds": [0.0, 2000.0]
+    },
+    "humidity_pct": {
+      "description": "Relative atmospheric humidity percentage",
+      "unit": "%",
+      "required": false,
+      "physical_bounds": [0.0, 100.0]
+    },
+    "river_level_m": {
+      "description": "Observed river stage height at hydrometric gauge",
+      "unit": "m",
+      "required": false,
+      "physical_bounds": [-10.0, 100.0]
+    }
+  },
+  "units": {
+    "rainfall_mm": "mm",
+    "humidity_pct": "%",
+    "river_level_m": "m"
+  },
+  "is_synthetic": false,
+  "checksum_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "test_only": true
+}

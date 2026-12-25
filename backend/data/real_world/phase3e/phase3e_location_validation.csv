@@ -1,0 +1,23 @@
+location_id,location_name,location_type,taluka,flood_mechanism,latitude,longitude,coord_source,coordinate_status,within_nanded_core_bbox,boundary_polygon_available,historical_evidence_count,evidence_classification
+LOC_NANDED_OLD_BRIDGE,CWC Nanded Old Bridge Gauge,riverbank_gauge,Nanded,riverine,19.15000000,77.31000000,SRC_CWC_NWDP_CSV_2014_2025,VERIFIED_OFFICIAL_COORDS,True,False,1,verified
+LOC_VISHNUPURI_SCVP,Vishnupuri Barrage (S.C.V.P. Nanded),dam_reach,Nanded,riverine_regulated_release,,,UNKNOWN_NOT_IN_NWDP_CSV,UNKNOWN_NOT_INTERPOLATED,False,False,2,corroborated
+LOC_YELLI_GAUGE,CWC Yelli Gauge,riverbank_gauge,Nanded,riverine,19.03527778,77.46666667,SRC_CWC_NWDP_CSV_2014_2025,VERIFIED_OFFICIAL_COORDS,True,False,0,verified
+LOC_GOVARDHAN_GHAT,Govardhan Ghat (Kaleshwar / Shantidham),riverbank,Nanded,riverine,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,1,corroborated
+LOC_NAV_GHAT,Nav Ghat,riverbank,Nanded,riverine,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_NAGINA_GHAT,Nagina Ghat,riverbank,Nanded,riverine,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_DEGLOOR_NAKA,Degloor Naka,ward_locality,Nanded,riverine_and_urban_waterlogging,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,1,corroborated
+LOC_VASRANI,Vasrani,ward_locality,Nanded,riverine,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,1,corroborated
+LOC_MUJAMPETH,Mujampeth,ward_locality,Nanded,riverine,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_GADIPURA,Gadipura,ward_locality,Nanded,riverine_and_urban_waterlogging,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_SIDDHANATHPURI,Siddhanathpuri,ward_locality,Nanded,riverine,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_CHOUPHALA,Chouphala,ward_locality,Nanded,riverine_and_urban_waterlogging,,,UNKNOWN_NO_OFFICIAL_CENTROID,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_NANDED_CITY_RELIEF_WARDS,Nanded City Relief-Listed Wards (2023-2025),ward_cluster,Nanded,urban_waterlogging_and_riverine,,,UNKNOWN_AGGREGATED_BENEFICIARY_LIST,UNKNOWN_NOT_INTERPOLATED,False,False,3,verified
+LOC_HASNAAL,Hasnaal,village,Mukhed,tributary_backwater_flash_flood,,,UNKNOWN_NO_LGD_BOUNDARY_LOADED,UNKNOWN_NOT_INTERPOLATED,False,False,1,verified
+LOC_RAVANGAON,Ravangaon,village,Mukhed,tributary_backwater_flash_flood,,,UNKNOWN_NO_LGD_BOUNDARY_LOADED,UNKNOWN_NOT_INTERPOLATED,False,False,1,verified
+LOC_BHINGOLI,Bhingoli,village,Mukhed,tributary_backwater_flash_flood,,,UNKNOWN_NO_LGD_BOUNDARY_LOADED,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_BASWADI,Baswadi,village,Mukhed,tributary_backwater_flash_flood,,,UNKNOWN_NO_LGD_BOUNDARY_LOADED,UNKNOWN_NOT_INTERPOLATED,False,False,0,corroborated
+LOC_KINWAT_BELLORI,Kinwat / Bellori Nala Settlements,settlement_cluster,Kinwat,tributary_flash_flood,,,UNKNOWN_NO_LGD_BOUNDARY_LOADED,UNKNOWN_NOT_INTERPOLATED,False,False,1,corroborated
+LOC_BETMOGRA_GAUGE,CWC Betmogra Gauge,riverbank_gauge,Biloli/Mukhed,tributary,18.71222222,77.52500000,SRC_CWC_NWDP_CSV_2014_2025,VERIFIED_OFFICIAL_COORDS,True,False,0,verified
+LOC_DEGLOOR_GAUGE,CWC Degloor Gauge,riverbank_gauge,Degloor,tributary,18.54555556,77.57750000,SRC_CWC_NWDP_CSV_2014_2025,VERIFIED_OFFICIAL_COORDS,True,False,0,verified
+LOC_RUI_GAUGE,CWC Rui Gauge,riverbank_gauge,Kinwat/Himayatnagar,tributary,19.54138889,77.57777778,SRC_CWC_NWDP_CSV_2014_2025,VERIFIED_OFFICIAL_COORDS,True,False,0,verified
+LOC_DDMP_337_VILLAGES,DDMP 337 Flood-Prone Villages Roster,village_roster,Multiple (Nanded Mukhed Biloli Naigaon Dharmabad Kandhar),mixed_riverine_and_tributary,,,UNKNOWN_ROSTER_NOT_DIGITIZED,UNKNOWN_NOT_INTERPOLATED,False,False,0,candidate

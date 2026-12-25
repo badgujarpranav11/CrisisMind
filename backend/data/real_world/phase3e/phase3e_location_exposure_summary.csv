@@ -1,0 +1,23 @@
+location_id,location_name,flood_mechanism,overlay_status,point_elevation_m,buf1km_mean_elev_m,buf1km_mean_slope_deg,buf1km_flat_lt_2deg_pct,buf1km_built_up_pct,buf1km_cropland_pct,buf1km_water_pct,est_pop_3x3km_window,dist_ne10m_godavari_km,historical_evidence_count
+LOC_NANDED_OLD_BRIDGE,CWC Nanded Old Bridge Gauge,riverine,COMPUTED_LOCAL_BUFFER_OVERLAY,360.98,358.73,2.99,46.79,54.51,6.58,12.2,114393.6,1.14,1
+LOC_VISHNUPURI_SCVP,Vishnupuri Barrage (S.C.V.P. Nanded),riverine_regulated_release,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,2
+LOC_YELLI_GAUGE,CWC Yelli Gauge,riverine,COMPUTED_LOCAL_BUFFER_OVERLAY,343.55,351.79,2.77,53.85,3.12,41.53,12.92,5272.4,0.476,0
+LOC_GOVARDHAN_GHAT,Govardhan Ghat (Kaleshwar / Shantidham),riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,1
+LOC_NAV_GHAT,Nav Ghat,riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_NAGINA_GHAT,Nagina Ghat,riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_DEGLOOR_NAKA,Degloor Naka,riverine_and_urban_waterlogging,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,1
+LOC_VASRANI,Vasrani,riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,1
+LOC_MUJAMPETH,Mujampeth,riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_GADIPURA,Gadipura,riverine_and_urban_waterlogging,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_SIDDHANATHPURI,Siddhanathpuri,riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_CHOUPHALA,Chouphala,riverine_and_urban_waterlogging,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_NANDED_CITY_RELIEF_WARDS,Nanded City Relief-Listed Wards (2023-2025),urban_waterlogging_and_riverine,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,3
+LOC_HASNAAL,Hasnaal,tributary_backwater_flash_flood,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,1
+LOC_RAVANGAON,Ravangaon,tributary_backwater_flash_flood,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,1
+LOC_BHINGOLI,Bhingoli,tributary_backwater_flash_flood,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_BASWADI,Baswadi,tributary_backwater_flash_flood,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0
+LOC_KINWAT_BELLORI,Kinwat / Bellori Nala Settlements,tributary_flash_flood,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,1
+LOC_BETMOGRA_GAUGE,CWC Betmogra Gauge,tributary,COMPUTED_LOCAL_BUFFER_OVERLAY,385.74,370.58,2.18,61.92,0.3,86.82,1.6,1772.8,25.799,0
+LOC_DEGLOOR_GAUGE,CWC Degloor Gauge,tributary,COMPUTED_LOCAL_BUFFER_OVERLAY,377.75,373.83,1.21,84.5,59.06,26.1,0.0,29183.4,39.264,0
+LOC_RUI_GAUGE,CWC Rui Gauge,tributary,COMPUTED_LOCAL_BUFFER_OVERLAY,396.81,400.55,1.32,83.91,1.62,72.99,1.55,2018.9,47.406,0
+LOC_DDMP_337_VILLAGES,DDMP 337 Flood-Prone Villages Roster,mixed_riverine_and_tributary,SKIPPED_NO_VERIFIED_COORDINATES_OR_BOUNDARY,,,,,,,,,,0

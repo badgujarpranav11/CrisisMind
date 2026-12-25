@@ -1,0 +1,148 @@
+{
+  "phase": "2J",
+  "audit_date_utc": "2026-12-12T13:52:00Z",
+  "sources_investigated": {
+    "nasa_power_prectotcorr": "ACQUIRED_AND_VALIDATED",
+    "imd_pune_025_netcdf": "INTERACTIVE_FORM_ONLY (www.imdpune.gov.in HTTP 200 via RF25.php POST; netCDF4/xarray absent locally)",
+    "gee_imd_rainfall": "ACCESS_BLOCKED (earthengine-api SDK & credentials absent)",
+    "india_wris": "SSL_CHAIN_ERROR (indiawris.gov.in SSLCertVerificationError under verify=True; not bypassed)",
+    "wrd_maharashtra_reservoirs": "PORTAL_ONLY_NO_MACHINE_OUTFLOW_API (wrd.maharashtra.gov.in HTTP 200; no continuous Vishnupuri/Jayakwadi outflow CSV)"
+  },
+  "gauge_datum_audit": {
+    "Nanded": {
+      "rl_of_zero_gauge_m": [
+        "340.5000"
+      ],
+      "mean_sea_level_m": [
+        "340.50"
+      ],
+      "datum_consistent": true,
+      "unresolved_anomalies": "61 mixed-datum rows & step spikes excluded by Phase 2C; no auto-conversion applied."
+    },
+    "Dhalegaon": {
+      "rl_of_zero_gauge_m": [
+        "383.9000"
+      ],
+      "mean_sea_level_m": [
+        "398.00"
+      ],
+      "datum_consistent": false,
+      "unresolved_anomalies": "Metadata conflict: RL_of_zeroGauge=383.9000 m vs MeanSeaLevel=398.00 m (46 duplicate conflicts)."
+    },
+    "Gangakhed W/L Station": {
+      "rl_of_zero_gauge_m": [
+        "362.0000"
+      ],
+      "mean_sea_level_m": [
+        "364.75"
+      ],
+      "datum_consistent": false,
+      "unresolved_anomalies": "Metadata conflict: RL=362.0000 m vs MeanSeaLevel=364.75 m; 383 >500 m outliers & 1 <362 m row."
+    },
+    "Zari": {
+      "rl_of_zero_gauge_m": [
+        "373.0000"
+      ],
+      "mean_sea_level_m": [
+        "373.00"
+      ],
+      "datum_consistent": true,
+      "unresolved_anomalies": "19 below-zero-gauge (<373 m) rows, rare 455 m spikes, and 197 duplicate conflicts."
+    }
+  },
+  "nasa_power_manifest": {
+    "dataset_id": "nasa_power_godavari_daily_precip_2014_2025",
+    "source_name": "NASA Prediction Of Worldwide Energy Resources (POWER) API v2",
+    "parameter": "PRECTOTCORR (Bias-Corrected Total Precipitation, mm/day)",
+    "spatial_resolution": "0.5 deg latitude x 0.625 deg longitude (MERRA-2 assimilation)",
+    "temporal_resolution": "Daily (UTC calendar day, explicit 0.0 mm dry days preserved)",
+    "license": "Public Domain / NASA Open Data Policy (CC0-equivalent; attribution requested)",
+    "retrieval_date_utc": "2026-12-12T13:51:52Z",
+    "temporal_range": "2014-01-01 to 2025-12-31",
+    "ssl_verification": "standard_verify_true",
+    "raw_files": [
+      {
+        "station_id": "Nanded",
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2j\\raw\\nasa_power_daily_precip_nanded_2014_2025.json",
+        "sha256": "ef6c5091086b0bf94ce25b7471da4ec1486a04b3bae83a1f2cf8175b669dce66",
+        "size_bytes": 68610
+      },
+      {
+        "station_id": "Dhalegaon",
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2j\\raw\\nasa_power_daily_precip_dhalegaon_2014_2025.json",
+        "sha256": "f7d43bfa85c8a2d2a5fbb8c3c7a5b4952086f08ed7d8bf0197329f727994761f",
+        "size_bytes": 68602
+      },
+      {
+        "station_id": "Gangakhed_WL",
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2j\\raw\\nasa_power_daily_precip_gangakhed_wl_2014_2025.json",
+        "sha256": "3dbdd4f2bc4354ca83996cc54115cdc67222921537b8e0ca2db0cbdc35178ede",
+        "size_bytes": 68640
+      },
+      {
+        "station_id": "Zari",
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2j\\raw\\nasa_power_daily_precip_zari_2014_2025.json",
+        "sha256": "75d942a9c7327b66c1298c894a2cfdcee2c7fff46f3c464740dbedfa77078f95",
+        "size_bytes": 68606
+      }
+    ],
+    "processed_csv": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2j\\processed\\nasa_power_godavari_daily_precip_2014_2025.csv",
+    "processed_csv_checksum": {
+      "sha256": "38a07c74e1916629c48e55626cead39114a3c2372a643239e3b021228c51fa79",
+      "size_bytes": 1758439
+    },
+    "total_processed_rows": 17532,
+    "station_validation": {
+      "Nanded": {
+        "expected_days": 4383,
+        "raw_key_count": 4383,
+        "valid_days": 4383,
+        "missing_days_count": 0,
+        "missing_dates_sample": [],
+        "out_of_bounds_count": 0,
+        "explicit_zero_mm_days": 2151,
+        "wet_days_gt_0_mm": 2232,
+        "max_daily_mm": 141.3,
+        "passed": true
+      },
+      "Dhalegaon": {
+        "expected_days": 4383,
+        "raw_key_count": 4383,
+        "valid_days": 4383,
+        "missing_days_count": 0,
+        "missing_dates_sample": [],
+        "out_of_bounds_count": 0,
+        "explicit_zero_mm_days": 2096,
+        "wet_days_gt_0_mm": 2287,
+        "max_daily_mm": 75.34,
+        "passed": true
+      },
+      "Gangakhed_WL": {
+        "expected_days": 4383,
+        "raw_key_count": 4383,
+        "valid_days": 4383,
+        "missing_days_count": 0,
+        "missing_dates_sample": [],
+        "out_of_bounds_count": 0,
+        "explicit_zero_mm_days": 2073,
+        "wet_days_gt_0_mm": 2310,
+        "max_daily_mm": 83.68,
+        "passed": true
+      },
+      "Zari": {
+        "expected_days": 4383,
+        "raw_key_count": 4383,
+        "valid_days": 4383,
+        "missing_days_count": 0,
+        "missing_dates_sample": [],
+        "out_of_bounds_count": 0,
+        "explicit_zero_mm_days": 2142,
+        "wet_days_gt_0_mm": 2241,
+        "max_daily_mm": 70.76,
+        "passed": true
+      }
+    }
+  },
+  "ready_for_new_experiment": false,
+  "readiness_note": "Daily wet+dry rainfall gap is partially closed via NASA POWER (0.5x0.625 deg MERRA-2), but continuous Vishnupuri/Jayakwadi reservoir outflow discharges remain unavailable."
+}

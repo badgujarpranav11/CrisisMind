@@ -1,0 +1,20 @@
+{
+  "phase": "3D",
+  "preprocessing_performed": false,
+  "status": "PREPROCESSING_NOT_PERFORMED_IMAGERY_BLOCKED",
+  "reason": "CDSE product download returned HTTP 401 without OAuth2 credentials.",
+  "sar_software_available_locally": {
+    "esa_snappy": false,
+    "snappy": false,
+    "pyroSAR": false,
+    "rasterio": false,
+    "osgeo": false
+  },
+  "required_workflow_when_acquired": [
+    "Apply Orbit File (Precise/Restituted)",
+    "Thermal Noise Removal",
+    "Radiometric Calibration to Sigma0 (VV and VH)",
+    "Speckle Filtering (e.g. Lee 5x5) & Range-Doppler Terrain Correction using Copernicus DEM GLO-30 (EPSG:32643)",
+    "Coregister before-event and event-period scenes and mask permanent water bodies (ESA WorldCover class 80)"
+  ]
+}

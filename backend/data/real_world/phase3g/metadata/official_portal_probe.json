@@ -1,0 +1,113 @@
+{
+  "probe_utc": "2026-12-12T14:48:54Z",
+  "pdf_scan": {
+    "SRC_NANDED_DM": [],
+    "SRC_NWCMC": []
+  },
+  "sources": [
+    {
+      "source_id": "SRC_LGD",
+      "official_source_name": "Local Government Directory (LGD)",
+      "url": "https://lgdirectory.gov.in/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "Government Open Directory",
+      "data_format": "HTML / Interactive Export",
+      "geographic_coverage": "National (India)",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "200",
+      "acquisition_status": "HTTP_200_INTERACTIVE_PORTAL_NO_BULK_GIS_API"
+    },
+    {
+      "source_id": "SRC_MAHABHUMI",
+      "official_source_name": "Mahabhumi / Maharashtra Land Records",
+      "url": "https://mahabhumi.gov.in/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "State Government Portal",
+      "data_format": "HTML Portal",
+      "geographic_coverage": "Maharashtra",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "200",
+      "acquisition_status": "HTTP_200_INTERACTIVE_PORTAL_NO_BULK_GIS_API"
+    },
+    {
+      "source_id": "SRC_CENSUS_2011",
+      "official_source_name": "Census of India 2011 Directory & Maps",
+      "url": "https://censusindia.gov.in/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "Government of India",
+      "data_format": "HTML / PDF / Tables",
+      "geographic_coverage": "National (India)",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "",
+      "acquisition_status": "BLOCKED_CONNECTION_TIMEOUT"
+    },
+    {
+      "source_id": "SRC_NANDED_DM",
+      "official_source_name": "Nanded District Administration (Disaster Mgmt)",
+      "url": "https://nanded.gov.in/en/disaster-management/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "Public District Notice",
+      "data_format": "HTML / PDF",
+      "geographic_coverage": "Nanded District",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "200",
+      "acquisition_status": "HTTP_200_HTML_ONLY (relevant_pdfs=0)"
+    },
+    {
+      "source_id": "SRC_NWCMC",
+      "official_source_name": "Nanded-Waghala City Municipal Corporation (NWCMC)",
+      "url": "https://www.nwcmc.gov.in/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "Public Municipal Portal",
+      "data_format": "HTML / PDF",
+      "geographic_coverage": "Nanded City",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "200",
+      "acquisition_status": "HTTP_200_HTML_ONLY (relevant_pdfs=0)"
+    },
+    {
+      "source_id": "SRC_NWDP_CWC",
+      "official_source_name": "CWC / NWDP CKAN API (Vishnupuri Query)",
+      "url": "https://nwdp.nwic.gov.in/api/3/action/package_search?q=Vishnupuri",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "Government Open Data",
+      "data_format": "JSON CKAN API",
+      "geographic_coverage": "Godavari / Maharashtra",
+      "supplies_coordinates": true,
+      "supplies_boundary_geometry": false,
+      "http_status": "200",
+      "acquisition_status": "HTTP_200_NO_VISHNUPURI_DATASETS (count=0)"
+    },
+    {
+      "source_id": "SRC_INDIA_WRIS",
+      "official_source_name": "India-WRIS (CWC / DoWR)",
+      "url": "https://indiawris.gov.in/wris/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "Government Public Portal",
+      "data_format": "Web GIS",
+      "geographic_coverage": "National (India)",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "",
+      "acquisition_status": "BLOCKED_SSL_CERT_VERIFICATION_ERROR"
+    },
+    {
+      "source_id": "SRC_SOI",
+      "official_source_name": "Survey of India Online Maps",
+      "url": "https://onlinemaps.surveyofindia.gov.in/",
+      "access_date_utc": "2026-12-12T14:48:54Z",
+      "license_or_access_conditions": "SoI IP / Registration",
+      "data_format": "PDF / Restricted Vector",
+      "geographic_coverage": "National (India)",
+      "supplies_coordinates": false,
+      "supplies_boundary_geometry": false,
+      "http_status": "",
+      "acquisition_status": "BLOCKED_SSL_CERT_VERIFICATION_ERROR"
+    }
+  ]
+}

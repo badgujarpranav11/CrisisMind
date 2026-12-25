@@ -1,0 +1,533 @@
+{
+  "phase": "2G",
+  "generated_at_utc": "2026-12-11T18:57:39.146005+00:00",
+  "downstream_yelli_excluded": true,
+  "upstream_station_metadata": {
+    "Dhalegaon": {
+      "river": "Godavari",
+      "subbasin": "Godavari mainstem upstream (Pathri, Parbhani)",
+      "hydrological_role": "PRIMARY_UPSTREAM_MAINSTEM_GAUGE",
+      "expected_district": "Parbhani",
+      "approx_lead_hours_to_nanded": "30-42h",
+      "metadata_status": "CLEAN_ZERO_GAUGE_AND_MSL"
+    },
+    "G.R.BRIDGE": {
+      "river": "Godavari",
+      "subbasin": "Godavari mainstem upstream (Parbhani)",
+      "hydrological_role": "UPSTREAM_MAINSTEM_GAUGE",
+      "expected_district": "Parbhani",
+      "approx_lead_hours_to_nanded": "10-25h",
+      "metadata_status": "MSL_ZERO_DECIMAL_OUTLIERS_EXIST"
+    },
+    "Gangakhed W/L Station": {
+      "river": "Godavari",
+      "subbasin": "Godavari mainstem upstream (Gangakhed, Parbhani)",
+      "hydrological_role": "UPSTREAM_MAINSTEM_GAUGE",
+      "expected_district": "Parbhani",
+      "approx_lead_hours_to_nanded": "10-24h",
+      "metadata_status": "CONTAINS_SCALE_OUTLIERS_OVER_1000"
+    },
+    "Zari": {
+      "river": "Godavari / Purna",
+      "subbasin": "Purna tributary upstream (Parbhani)",
+      "hydrological_role": "UPSTREAM_TRIBUTARY_GAUGE",
+      "expected_district": "Parbhani",
+      "approx_lead_hours_to_nanded": "20-40h",
+      "metadata_status": "CLEAN_ZERO_GAUGE_CONTAINS_FEW_LOW_READINGS"
+    },
+    "Purna": {
+      "river": "Godavari / Purna",
+      "subbasin": "Lower Purna tributary upstream of Vishnupuri confluence",
+      "hydrological_role": "UPSTREAM_CONFLUENCE_TRIBUTARY_GAUGE",
+      "expected_district": "Parbhani",
+      "approx_lead_hours_to_nanded": "9-20h",
+      "metadata_status": "CONTAINS_3688_BELOW_ZERO_GAUGE_ROWS"
+    },
+    "Jaikwadi Dam": {
+      "river": "Godavari",
+      "subbasin": "Upper Godavari Reservoir (Paithan, Aurangabad)",
+      "hydrological_role": "UPSTREAM_RESERVOIR_STAGE_ONLY_NO_OUTFLOW",
+      "expected_district": "Aurangabad",
+      "approx_lead_hours_to_nanded": "48-96h+ (regulated)",
+      "metadata_status": "ZERO_GAUGE_UNSET_AND_DECIMAL_CORRUPTIONS"
+    }
+  },
+  "raw_downloads": {
+    "cwc_mh_manual_daily_rainfall_1991_2020": {
+      "package_id": "rainfall-cwc-manual-daily",
+      "resource_id": "f834e1fe-a0e0-4134-a23f-78e3e2eb73b3",
+      "url": "https://nwdp.nwic.gov.in/dataset/3b2b3516-f115-4c98-a11c-9ee7406147f2/resource/f834e1fe-a0e0-4134-a23f-78e3e2eb73b3/download/rainfall_manual_daily_cwc_mh_1991_2020.csv",
+      "local_path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2g\\raw\\rainfall_manual_daily_cwc_mh_1991_2020.csv",
+      "ckan_expected_size": 19790184,
+      "ckan_md5": null,
+      "ckan_datastore_contains_all": true,
+      "downloaded_now": true,
+      "retrieved_at_utc": "2026-12-11T18:57:06.535998+00:00",
+      "sha256": "b4e85a8401962eb17ad0ea3b6443f582bbf0f52c92de3a34b05988b0271d7310",
+      "md5": "8beaa92d1075c80d4d85b6e761f32ec0",
+      "size_bytes": 19790184
+    },
+    "cwc_mh_manual_daily_rainfall_2021_2025": {
+      "package_id": "rainfall-cwc-manual-daily",
+      "resource_id": "1d7a5f00-64a9-484d-a1fa-f77a8ad3f23d",
+      "url": "https://nwdp.nwic.gov.in/dataset/3b2b3516-f115-4c98-a11c-9ee7406147f2/resource/1d7a5f00-64a9-484d-a1fa-f77a8ad3f23d/download/rainfall_manual_daily_cwc_mh_2021_2025.csv",
+      "local_path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2g\\raw\\rainfall_manual_daily_cwc_mh_2021_2025.csv",
+      "ckan_expected_size": 12454189,
+      "ckan_md5": null,
+      "ckan_datastore_contains_all": false,
+      "downloaded_now": true,
+      "retrieved_at_utc": "2026-12-11T18:57:09.890874+00:00",
+      "sha256": "ac9b2321075160cfbaff98ae9a8f317d4989d99edac504a26b932f43fb5b61de",
+      "md5": "85a3bfba4e26a15fefe56f63a9e936db",
+      "size_bytes": 12454189
+    },
+    "cwc_mh_manual_daily_discharge_2001_2025": {
+      "package_id": "river-discharge-manual-dailly-central-water-commission-cwc",
+      "resource_id": "9c659865-ab21-4ffa-a3f9-edbae14f5c86",
+      "url": "https://nwdp.nwic.gov.in/dataset/08fa3fd0-7861-471d-a295-27c1b239d1fa/resource/9c659865-ab21-4ffa-a3f9-edbae14f5c86/download/river_discharge_manual_daily_cwc_mh_2001_2025.csv",
+      "local_path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2g\\raw\\river_discharge_manual_daily_cwc_mh_2001_2025.csv",
+      "ckan_expected_size": 49160379,
+      "ckan_md5": null,
+      "ckan_datastore_contains_all": true,
+      "downloaded_now": true,
+      "retrieved_at_utc": "2026-12-11T18:57:14.602057+00:00",
+      "sha256": "d8c01bd33edc2caff192d162c3a98ced45aff5b6be91f46af8917da5213b9b9b",
+      "md5": "9ec8135b4ea7a537c0b027ce4ad7c584",
+      "size_bytes": 49160379
+    }
+  },
+  "derived_extracts": {
+    "cwc_station_daily_rainfall": {
+      "output_csv": {
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2g\\processed\\cwc_godavari_station_daily_rainfall_2014_2025.csv",
+        "sha256": "5f9cce63198000b44d89b53d32c042e21851ee2c98b13310b497947b7d3bd7b4",
+        "md5": "f528a5ddc011d4b2a79c7ff0ea7b1b3a",
+        "size_bytes": 1580164
+      },
+      "total_source_rows_scanned": 220940,
+      "total_extracted_rows": 8442,
+      "station_statistics": {
+        "Dhalegaon": {
+          "rows": 2004,
+          "unique_timestamps": 1849,
+          "duplicates": 155,
+          "conflicting_duplicates": 47,
+          "blank_values": 0,
+          "min_value": 0.1,
+          "max_value": 116.6,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.19972222"
+          ],
+          "longitudes": [
+            "76.36638889"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "G.R.BRIDGE": {
+          "rows": 1022,
+          "unique_timestamps": 865,
+          "duplicates": 157,
+          "conflicting_duplicates": 19,
+          "blank_values": 0,
+          "min_value": 0.2,
+          "max_value": 140.8,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.01638889"
+          ],
+          "longitudes": [
+            "76.71638889"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Gangakhed W/L Station": {
+          "rows": 1237,
+          "unique_timestamps": 1063,
+          "duplicates": 174,
+          "conflicting_duplicates": 31,
+          "blank_values": 0,
+          "min_value": 0.2,
+          "max_value": 187.4,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "18.98000000"
+          ],
+          "longitudes": [
+            "76.75000000"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Jaikwadi Dam": {
+          "rows": 576,
+          "unique_timestamps": 573,
+          "duplicates": 3,
+          "conflicting_duplicates": 0,
+          "blank_values": 0,
+          "min_value": 0.01,
+          "max_value": 160.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.48722222"
+          ],
+          "longitudes": [
+            "75.37111111"
+          ],
+          "districts": [
+            "Aurangabad"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Nanded": {
+          "rows": 1505,
+          "unique_timestamps": 1313,
+          "duplicates": 192,
+          "conflicting_duplicates": 8,
+          "blank_values": 0,
+          "min_value": 0.1,
+          "max_value": 236.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.15000000"
+          ],
+          "longitudes": [
+            "77.31000000"
+          ],
+          "districts": [
+            "Nanded"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Purna": {
+          "rows": 1168,
+          "unique_timestamps": 1034,
+          "duplicates": 134,
+          "conflicting_duplicates": 25,
+          "blank_values": 0,
+          "min_value": 0.2,
+          "max_value": 156.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.18333333"
+          ],
+          "longitudes": [
+            "77.03305556"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Zari": {
+          "rows": 930,
+          "unique_timestamps": 798,
+          "duplicates": 132,
+          "conflicting_duplicates": 30,
+          "blank_values": 0,
+          "min_value": 0.2,
+          "max_value": 162.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.39472222"
+          ],
+          "longitudes": [
+            "76.77333333"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        }
+      }
+    },
+    "cwc_station_daily_discharge": {
+      "output_csv": {
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2g\\processed\\cwc_godavari_daily_discharge_2014_2025.csv",
+        "sha256": "89523bdb860016471143737e82727e0e14b30b4c3493494813b78e543c558cff",
+        "md5": "172255f1ae5c068bf304d90cab3ef886",
+        "size_bytes": 2464307
+      },
+      "total_source_rows_scanned": 332345,
+      "total_extracted_rows": 13329,
+      "station_statistics": {
+        "Dhalegaon": {
+          "rows": 2107,
+          "unique_timestamps": 2097,
+          "duplicates": 10,
+          "conflicting_duplicates": 5,
+          "blank_values": 0,
+          "min_value": 0.0,
+          "max_value": 10838.398,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.19972222"
+          ],
+          "longitudes": [
+            "76.36638889"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "G.R.BRIDGE": {
+          "rows": 2814,
+          "unique_timestamps": 2763,
+          "duplicates": 51,
+          "conflicting_duplicates": 2,
+          "blank_values": 0,
+          "min_value": 0.0,
+          "max_value": 9100.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.01638889"
+          ],
+          "longitudes": [
+            "76.71638889"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Nanded": {
+          "rows": 3053,
+          "unique_timestamps": 3034,
+          "duplicates": 19,
+          "conflicting_duplicates": 5,
+          "blank_values": 0,
+          "min_value": 0.0,
+          "max_value": 2576385.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.15000000"
+          ],
+          "longitudes": [
+            "77.31000000"
+          ],
+          "districts": [
+            "Nanded"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Purna": {
+          "rows": 2650,
+          "unique_timestamps": 2590,
+          "duplicates": 60,
+          "conflicting_duplicates": 22,
+          "blank_values": 0,
+          "min_value": 0.0,
+          "max_value": 3230.445,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.18333333"
+          ],
+          "longitudes": [
+            "77.03305556"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Zari": {
+          "rows": 2705,
+          "unique_timestamps": 2674,
+          "duplicates": 31,
+          "conflicting_duplicates": 15,
+          "blank_values": 0,
+          "min_value": 0.0,
+          "max_value": 1500.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.39472222"
+          ],
+          "longitudes": [
+            "76.77333333"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        }
+      }
+    },
+    "cwc_upstream_hourly_stage": {
+      "output_csv": {
+        "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase2g\\processed\\cwc_godavari_upstream_hourly_stage_2014_2025.csv",
+        "sha256": "62cb21867674ff71d305d2197da98a89a71ba365ea057b3f1522889a1c6137cc",
+        "md5": "b61b741cd5d96f667b206d20fb5cbf90",
+        "size_bytes": 65177861
+      },
+      "total_source_rows_scanned": 5706358,
+      "total_extracted_rows": 308100,
+      "station_statistics": {
+        "Dhalegaon": {
+          "rows": 52570,
+          "unique_timestamps": 50546,
+          "duplicates": 2024,
+          "conflicting_duplicates": 46,
+          "blank_values": 0,
+          "min_value": 383.9,
+          "max_value": 398.22,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.19972222"
+          ],
+          "longitudes": [
+            "76.36638889"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "G.R.BRIDGE": {
+          "rows": 42837,
+          "unique_timestamps": 41130,
+          "duplicates": 1707,
+          "conflicting_duplicates": 184,
+          "blank_values": 0,
+          "min_value": 364.0,
+          "max_value": 6214.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.01638889"
+          ],
+          "longitudes": [
+            "76.71638889"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Gangakhed W/L Station": {
+          "rows": 52457,
+          "unique_timestamps": 50279,
+          "duplicates": 2178,
+          "conflicting_duplicates": 241,
+          "blank_values": 0,
+          "min_value": 346.75,
+          "max_value": 1823.75,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "18.98000000"
+          ],
+          "longitudes": [
+            "76.75000000"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Jaikwadi Dam": {
+          "rows": 53349,
+          "unique_timestamps": 50826,
+          "duplicates": 2523,
+          "conflicting_duplicates": 279,
+          "blank_values": 0,
+          "min_value": 0.305,
+          "max_value": 46390.566,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.48722222"
+          ],
+          "longitudes": [
+            "75.37111111"
+          ],
+          "districts": [
+            "Aurangabad"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Purna": {
+          "rows": 53436,
+          "unique_timestamps": 51034,
+          "duplicates": 2402,
+          "conflicting_duplicates": 104,
+          "blank_values": 0,
+          "min_value": -641.0,
+          "max_value": 370.8,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.18333333"
+          ],
+          "longitudes": [
+            "77.03305556"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        },
+        "Zari": {
+          "rows": 53451,
+          "unique_timestamps": 51023,
+          "duplicates": 2428,
+          "conflicting_duplicates": 197,
+          "blank_values": 0,
+          "min_value": 0.24,
+          "max_value": 455.0,
+          "year_range": "2014-2025",
+          "latitudes": [
+            "19.39472222"
+          ],
+          "longitudes": [
+            "76.77333333"
+          ],
+          "districts": [
+            "Parbhani"
+          ],
+          "rivers": [
+            "Godavari"
+          ]
+        }
+      }
+    }
+  }
+}

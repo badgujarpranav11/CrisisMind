@@ -1,0 +1,20 @@
+{
+  "method": "Horn 3x3 finite difference on metric spacing (dx=29.224m, dy=30.715m)",
+  "grid_shape": [
+    4138,
+    3598
+  ],
+  "min_slope_deg": 0.0,
+  "max_slope_deg": 37.373,
+  "mean_slope_deg": 2.117,
+  "median_slope_deg": 1.112,
+  "flat_lt_2deg_pct": 73.63,
+  "gentle_2_to_5deg_pct": 16.73,
+  "steep_ge_5deg_pct": 9.65,
+  "aspect_mean_deg": 180.15,
+  "derived_archive": {
+    "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\derived\\nanded_core_slope_aspect_30m.npz",
+    "sha256": "5460905387d939d4f48669a4de56b7738a1f2bb1999eca3b3f7ef123b2506167",
+    "size_bytes": 105376951
+  }
+}

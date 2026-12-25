@@ -1,0 +1,47 @@
+{
+  "phase": "3I",
+  "generated_utc": "2026-12-12T14:58:04Z",
+  "verdict": "RESEARCH_DASHBOARD_READY_WITH_LIMITATIONS",
+  "request_drafts": [
+    {
+      "name": "01_mrsac_mahabhumi_boundaries_request.md",
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3i\\request_drafts\\01_mrsac_mahabhumi_boundaries_request.md",
+      "sha256": "3f852804ec85c0630b808809fd28f4736bcdf0c8719f6970fec1a001e6d161b4",
+      "size_bytes": 1687
+    },
+    {
+      "name": "02_nwcmc_town_planning_ward_maps_request.md",
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3i\\request_drafts\\02_nwcmc_town_planning_ward_maps_request.md",
+      "sha256": "132fcb0cf17a8f5b6f4681594c3955bdd70bce125d783d988ef4cf44a12aaabd",
+      "size_bytes": 1516
+    },
+    {
+      "name": "03_gmidc_wrd_vishnupuri_dam_request.md",
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3i\\request_drafts\\03_gmidc_wrd_vishnupuri_dam_request.md",
+      "sha256": "80520561fe5b05f050f1eb86069b066171c12d4ed7dee610d87cc092f9522d49",
+      "size_bytes": 1714
+    },
+    {
+      "name": "04_ddma_collectorate_nanded_records_request.md",
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3i\\request_drafts\\04_ddma_collectorate_nanded_records_request.md",
+      "sha256": "936bfcd48b5fd8c414b235e10c09dfcdfb6039bd31ac8d850f0e6fea9e748927",
+      "size_bytes": 1563
+    }
+  ],
+  "coverage_json": {
+    "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3i\\phase3i_dashboard_coverage.json",
+    "sha256": "83480ba809b91989465ce9590f7ae248ff43ae2c227e552e35ab1220cdfbe1d5",
+    "size_bytes": 286
+  },
+  "isolated_backend_files": [
+    "backend/services/phase3i_dashboard_service_v31.py",
+    "backend/routers/research_v31.py",
+    "backend/research_app_v31.py"
+  ],
+  "isolated_frontend_files": [
+    "frontend/src/pages/NandedResearchDashboardV31.jsx",
+    "frontend/src/pages/NandedResearchDashboardV31.css",
+    "frontend/src/research_v31_main.jsx",
+    "frontend/research_v31.html"
+  ]
+}
