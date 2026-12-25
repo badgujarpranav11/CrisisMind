@@ -1,0 +1,10 @@
+{
+  "phase": "3D",
+  "water_classification_performed": false,
+  "status": "WATER_CLASSIFICATION_NOT_PERFORMED_NO_SAR_RASTERS",
+  "note": "No dark-pixel thresholding or synthetic SAR flood polygons were generated from metadata alone.",
+  "permanent_water_reference_from_phase3c": {
+    "esa_worldcover_class_80_area_km2": 165.4591,
+    "esa_worldcover_class_80_share_pct": 1.2355
+  }
+}

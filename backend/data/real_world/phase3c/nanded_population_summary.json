@@ -1,0 +1,19 @@
+{
+  "source_dataset": "POP_WORLDPOP_IND_2020_1KM (CC BY 4.0)",
+  "note": "Estimated gridded population (NOT official Census headcounts; not village-level).",
+  "window_shape": [
+    139,
+    121
+  ],
+  "window_bounds_deg": {
+    "min_lon": 76.99875,
+    "max_lon": 78.007083,
+    "min_lat": 18.499583,
+    "max_lat": 19.657917
+  },
+  "valid_pixel_count": 16816,
+  "nodata_pixel_count": 3,
+  "estimated_total_population": 5113624.0,
+  "mean_per_pixel_1km": 304.09,
+  "max_per_pixel_1km": 18355.64
+}

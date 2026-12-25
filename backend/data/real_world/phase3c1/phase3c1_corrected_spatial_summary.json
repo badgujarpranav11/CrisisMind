@@ -1,0 +1,77 @@
+{
+  "phase": "3C.1",
+  "verdict": "READY_WITH_LIMITATIONS",
+  "nanded_core_bbox": {
+    "min_lat": 18.5,
+    "max_lat": 19.65,
+    "min_lon": 77.0,
+    "max_lon": 78.0
+  },
+  "elevation": {
+    "study_area": "Nanded Core (18.50-19.65N, 77.00-78.00E)",
+    "source_tiles": [
+      "DEM_COPERNICUS_N19E077",
+      "DEM_COPERNICUS_N18E077"
+    ],
+    "vertical_datum": "EGM2008",
+    "grid_shape": [
+      4140,
+      3600
+    ],
+    "valid_pixel_count": 14904000,
+    "invalid_pixel_count": 0,
+    "min_elevation_m": 287.612,
+    "max_elevation_m": 615.864,
+    "mean_elevation_m": 409.586,
+    "median_elevation_m": 398.283,
+    "p10_elevation_m": 354.89,
+    "p90_elevation_m": 487.079,
+    "derived_archive": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\processed\\nanded_core_dem_utm43n_metrics.npz",
+      "sha256": "e94e3c05b1e9bca5a90d6712f0e7f752d41b1ee62155a1343dd9f5f60b29495a",
+      "size_bytes": 49134626
+    }
+  },
+  "slope": {
+    "method": "Horn 3x3 finite difference on metric spacing (dx=29.224m, dy=30.715m)",
+    "grid_shape": [
+      4138,
+      3598
+    ],
+    "min_slope_deg": 0.0,
+    "max_slope_deg": 37.373,
+    "mean_slope_deg": 2.117,
+    "median_slope_deg": 1.112,
+    "flat_lt_2deg_pct": 73.63,
+    "gentle_2_to_5deg_pct": 16.73,
+    "steep_ge_5deg_pct": 9.65,
+    "aspect_mean_deg": 180.15,
+    "derived_archive": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3c\\derived\\nanded_core_slope_aspect_30m.npz",
+      "sha256": "5460905387d939d4f48669a4de56b7738a1f2bb1999eca3b3f7ef123b2506167",
+      "size_bytes": 105376951
+    }
+  },
+  "population": {
+    "source_dataset": "POP_WORLDPOP_IND_2020_1KM (CC BY 4.0)",
+    "note": "Estimated gridded population (NOT official Census headcounts; not village-level).",
+    "window_shape": [
+      139,
+      121
+    ],
+    "window_bounds_deg": {
+      "min_lon": 76.99875,
+      "max_lon": 78.007083,
+      "min_lat": 18.499583,
+      "max_lat": 19.657917
+    },
+    "valid_pixel_count": 16816,
+    "nodata_pixel_count": 3,
+    "estimated_total_population": 5113624.0,
+    "mean_per_pixel_1km": 304.09,
+    "max_per_pixel_1km": 18355.64,
+    "pixel_unit": "estimated_people_per_pixel_1km",
+    "rectangular_box_caveat": "18.50-19.65N x 77.00-78.00E (~13,440 km2) extends beyond Nanded district boundary (~10,528 km2)."
+  },
+  "landcover_status": "VALID_FOR_NANDED_CORE_RECTANGULAR_BBOX"
+}

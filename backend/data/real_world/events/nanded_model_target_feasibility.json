@@ -1,0 +1,111 @@
+{
+  "assessment_version": "1.0",
+  "phase": "2E",
+  "study_region": "Nanded District, Maharashtra (Godavari River Basin)",
+  "dataset_span": "2014-01-23 to 2025-12-31",
+  "overall_project_verdict": "MORE_DATA_REQUIRED",
+  "verdict_rationale": "Verified real-world flood-impact labels (only 5 post-2014 impact episodes across mixed river/tributary/pluvial mechanisms) and critical hydrometeorological/geospatial drivers (IMD rainfall blocked; upstream dam releases, upstream mainstem gauges, DEM, and flood-extent polygons absent) are insufficient for supervised flood-impact or spatial flood-susceptibility training. However, autoregressive short-term CWC river-stage forecasting (Target 1) has 50,889 clean hourly/tri-daily observations (44,203 contiguous 1h steps) and is experimentally feasible strictly as a non-operational hydrological stage benchmark.",
+  "targets": [
+    {
+      "target_id": "TARGET_1_RIVER_STAGE_FORECASTING",
+      "name": "Short-Term Godavari River-Stage Forecasting at CWC Nanded (t + 1h to t + 24h, m MSL)",
+      "feasibility_status": "READY_WITH_LIMITATIONS",
+      "required_inputs": [
+        "Lagged clean CWC Nanded water level series (t, t-1h, t-3h, t-6h, t-24h)",
+        "Seasonal observation cadence metadata (Jun-Oct hourly vs Nov-May 3x/day)",
+        "IMD 0.25-degree gridded rainfall across Nanded & upstream Godavari catchments (BLOCKED)",
+        "Upstream CWC mainstem gauges (Parbhani/Gangakhed/Dhalegaon) & Vishnupuri/Jayakwadi reservoir outflows (MISSING)"
+      ],
+      "required_target_labels": "Future verified clean CWC Nanded water level y(t + horizon) excluding FLAGGED_CONFLICTING_DUPLICATE and DATUM_REVIEW_REQUIRED rows.",
+      "available_training_data": "50,889 clean CWC Nanded observations (2014-2025); 44,203 consecutive 1h pairs; 41,234 contiguous 24h windows.",
+      "missing_information": [
+        "IMD daily rainfall (SOURCE_VERIFIED_ACCESS_BLOCKED)",
+        "Upstream Vishnupuri S.C.V.P. & Jayakwadi gate release time series",
+        "Upstream mainstem Godavari gauges outside Nanded District",
+        "High-frequency (hourly) non-monsoon observations (Nov-May is mostly 3x/day)"
+      ],
+      "leakage_risks": [
+        "Using downstream Yelli station (peaked +1h later than Nanded) as a predictor",
+        "Random K-fold CV across autocorrelated hourly hydrographs instead of strict chronological year splits",
+        "Including Feb-Mar 2017 unconverted 2.63-2.93 m rows or uncleaned 25-09-2016 duplicate splits",
+        "Imputing multi-day gaps (2014: 165 missing days, 2019: 89 missing days) using future interpolation"
+      ],
+      "validation_strategy": "Strict chronological split (e.g., Train 2014-2022, Validation 2023, Held-out Test 2024-2025), blocked rolling-origin evaluation benchmarked against naive persistence y(t) using RMSE, MAE, NSE, and KGE.",
+      "scientific_limitations": "Without rainfall and upstream Vishnupuri/Jayakwadi dam gate schedules, autoregressive lag models mainly track persistence and underestimate sudden reservoir releases or heavy convective storms; river stage is NOT community flood damage."
+    },
+    {
+      "target_id": "TARGET_2_THRESHOLD_EXCEEDANCE_CLASSIFICATION",
+      "name": "River-Stage Threshold Exceedance Classification (>= 353.00 m Warning or >= 354.00 m Danger)",
+      "feasibility_status": "MORE_DATA_REQUIRED",
+      "required_inputs": [
+        "Autoregressive stage history at Nanded + rate-of-rise features",
+        "Upstream catchment rainfall & reservoir release precursors (BLOCKED / MISSING)"
+      ],
+      "required_target_labels": "Binary exceedance indicator against CWC Warning Level (353.00 m) or Danger Level (354.00 m) at horizon t + h.",
+      "available_training_data": ">= 354.00 m Danger Level: 0 hours (0 events). >= 353.00 m Warning Level: 65 hours across 6 dates in only 3 episodes (2021-09, 2024-09, 2025-09; 0.13% positive rate). >= 351.00 m threshold: 312 hours across 18 dates in 4 episodes (0.61%).",
+      "missing_information": [
+        "Zero Danger-Level (>= 354.00 m) positive examples in entire 2014-2025 dataset",
+        "Too few independent warning episodes (only 3) for robust temporal train/val/test generalization",
+        "IMD upstream rainfall and Vishnupuri/Jayakwadi reservoir outflows",
+        "Primary agency clarification of 351.00 m vs 353.00 m CWC warning-level discrepancy"
+      ],
+      "leakage_risks": [
+        "Counting consecutive hourly readings inside the same 3 episodes as independent statistical samples via random split",
+        "Training without upstream precipitation triggers overfitting to autoregressive persistence"
+      ],
+      "validation_strategy": "Leave-one-flood-year-out / strictly chronological episode-level evaluation (PR-AUC, Brier Score, CSI/POD/FAR); threshold exceedance must NOT be equated to actual town inundation.",
+      "scientific_limitations": "Danger-level prediction is strictly impossible (0 positive instances); Warning-level classification has only 3 independent episodes across 12 years."
+    },
+    {
+      "target_id": "TARGET_3_LOCALIZED_FLOOD_IMPACT_CLASSIFICATION",
+      "name": "Localized Community Flood-Impact / Inundation Classification (0/1)",
+      "feasibility_status": "NOT_SUITABLE_FOR_SUPERVISED_TRAINING",
+      "required_inputs": [
+        "IMD gridded rainfall & sub-daily intensity",
+        "CWC Godavari mainstem & tributary water levels (Nanded, Betmogra, Degloor, Lendi/Asna)",
+        "Upstream dam outflows (Vishnupuri, Jayakwadi, Lendi)",
+        "Ward/taluka-level drainage, elevation, and exposure attributes"
+      ],
+      "required_target_labels": "Date-exact, location-exact confirmed flood-impact indicator (inundation, house damage, evacuation, or crop/property loss) alongside verified non-impact controls.",
+      "available_training_data": "Only 5 verified post-2014 impact episodes (2021-08/09, 2023-07, 2024-09-01..07, 2025-08-18..19, 2025-09-20..29); 2016-09 remains OFFICIAL_WARNING_ONLY without confirmed impact; 2005 & 2006 have 0 CWC hourly rows.",
+      "missing_information": [
+        "Exact start/end inundation dates for 2021-08/09 and 2023-07 relief notices",
+        "Tributary & drainage gauges for Asna and Lendi rivers (where July 2023 and Aug 2025 damage occurred despite low mainstem CWC stage)",
+        "IMD rainfall observations (BLOCKED)",
+        "Verified non-flood / clean negative labels and ward-level damage polygons"
+      ],
+      "leakage_risks": [
+        "Broadcasting broad monthly/seasonal relief records (2021-08/09, 2023-07) onto individual dates",
+        "Using rainfall or CWC thresholds alone to fabricate proxy flood labels",
+        "Evaluating district/tributary floods (Mukhed Lendi Aug 2025, Kinwat Bellori Nala Jul 2023) as if caused by Godavari Nanded Old Bridge mainstem stage"
+      ],
+      "validation_strategy": "Spatial + temporal event holdout once >= 10-20 precisely dated multi-mechanism events and SAR/DDMA damage records are assembled.",
+      "scientific_limitations": "Only 5 heterogeneous episodes exist in 2014-2025, spanning both Godavari overbank events and urban/tributary flash floods where CWC Nanded stayed below 349 m."
+    },
+    {
+      "target_id": "TARGET_4_DISTRICT_FLOOD_SUSCEPTIBILITY",
+      "name": "District-Level Spatial Flood Susceptibility Mapping across Nanded (16 Talukas / DDMP Zones)",
+      "feasibility_status": "NOT_SUITABLE_FOR_SUPERVISED_TRAINING",
+      "required_inputs": [
+        "Digital Elevation Model (SRTM 30 m / Copernicus DEM / CartoDEM)",
+        "Derived terrain conditioning layers (slope, TWI, distance to river/barrage, flow accumulation)",
+        "Land-Use / Land-Cover (LULC), soil texture, geomorphology",
+        "Long-term IMD spatial rainfall climatology (BLOCKED)"
+      ],
+      "required_target_labels": "Georeferenced flood inventory polygons / flooded pixel masks (e.g., Sentinel-1 SAR / NRSC Bhuvan / DDMP Red-Blue line coordinates) and verified non-flood control points.",
+      "available_training_data": "DDMP pp. 23-24 text tables enumerate 9 urban wards, 46 Nanded rural rows, 10 Mudkhed, 12 Ardhapur, and 14 Bhokar village names, plus point coordinates of 5 CWC gauges — NO polygons, NO DEM, NO SAR extent rasters.",
+      "missing_information": [
+        "DEM & terrain hydrological derivatives",
+        "Georeferenced Sentinel-1 SAR / Bhuvan historical flood extent maps",
+        "Geo-tagged village/ward boundary shapefiles matching DDMP Blue/Red lines",
+        "LULC, soil, and district spatial rainfall rasters"
+      ],
+      "leakage_risks": [
+        "Spatial autocorrelation leakage if neighboring pixels are randomly split between train and test",
+        "Sampling non-flooded pseudo-absences strictly from unverified rural blocks without checking cloud/SAR coverage"
+      ],
+      "validation_strategy": "Spatial block cross-validation (Roberts et al., 2017) leaving entire sub-catchments or talukas out of training.",
+      "scientific_limitations": "Cannot train spatial susceptibility models without any raster elevation/LULC predictors or mapped flood inventory geometries."
+    }
+  ]
+}

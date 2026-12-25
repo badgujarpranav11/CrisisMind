@@ -1,0 +1,9 @@
+source_id,official_source_name,url,access_date_utc,license_or_access_conditions,data_format,geographic_coverage,supplies_coordinates,supplies_boundary_geometry,http_status,acquisition_status
+SRC_LGD,Local Government Directory (LGD),https://lgdirectory.gov.in/,2026-12-12T14:48:54Z,Government Open Directory,HTML / Interactive Export,National (India),False,False,200,HTTP_200_INTERACTIVE_PORTAL_NO_BULK_GIS_API
+SRC_MAHABHUMI,Mahabhumi / Maharashtra Land Records,https://mahabhumi.gov.in/,2026-12-12T14:48:54Z,State Government Portal,HTML Portal,Maharashtra,False,False,200,HTTP_200_INTERACTIVE_PORTAL_NO_BULK_GIS_API
+SRC_CENSUS_2011,Census of India 2011 Directory & Maps,https://censusindia.gov.in/,2026-12-12T14:48:54Z,Government of India,HTML / PDF / Tables,National (India),False,False,,BLOCKED_CONNECTION_TIMEOUT
+SRC_NANDED_DM,Nanded District Administration (Disaster Mgmt),https://nanded.gov.in/en/disaster-management/,2026-12-12T14:48:54Z,Public District Notice,HTML / PDF,Nanded District,False,False,200,HTTP_200_HTML_ONLY (relevant_pdfs=0)
+SRC_NWCMC,Nanded-Waghala City Municipal Corporation (NWCMC),https://www.nwcmc.gov.in/,2026-12-12T14:48:54Z,Public Municipal Portal,HTML / PDF,Nanded City,False,False,200,HTTP_200_HTML_ONLY (relevant_pdfs=0)
+SRC_NWDP_CWC,CWC / NWDP CKAN API (Vishnupuri Query),https://nwdp.nwic.gov.in/api/3/action/package_search?q=Vishnupuri,2026-12-12T14:48:54Z,Government Open Data,JSON CKAN API,Godavari / Maharashtra,True,False,200,HTTP_200_NO_VISHNUPURI_DATASETS (count=0)
+SRC_INDIA_WRIS,India-WRIS (CWC / DoWR),https://indiawris.gov.in/wris/,2026-12-12T14:48:54Z,Government Public Portal,Web GIS,National (India),False,False,,BLOCKED_SSL_CERT_VERIFICATION_ERROR
+SRC_SOI,Survey of India Online Maps,https://onlinemaps.surveyofindia.gov.in/,2026-12-12T14:48:54Z,SoI IP / Registration,PDF / Restricted Vector,National (India),False,False,,BLOCKED_SSL_CERT_VERIFICATION_ERROR

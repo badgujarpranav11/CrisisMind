@@ -1,0 +1,98 @@
+{
+  "phase": "3A",
+  "project": "CrisisMind 3.1",
+  "title": "Nanded Micro-Level Flood Study & Geographic Evidence Source Register",
+  "audit_date": "2026-12-12",
+  "sources": [
+    {
+      "source_id": "SRC_NANDED_DDMP_2025",
+      "organization": "District Disaster Management Authority (DDMA), Collectorate Nanded",
+      "title": "District Disaster Management Plan, Nanded (Updated Version 2022-23, uploaded March 2025)",
+      "url": "https://cdnbbsr.s3waas.gov.in/s36143cc48107351648de16d8367dc5db4/uploads/2025/03/202503061552392233.pdf",
+      "document_type": "OFFICIAL_GOVERNMENT_PLAN_PDF",
+      "license_or_terms": "Government of Maharashtra / Public District Disaster Plan",
+      "notes": "98-page PDF; p. 15 Nanded Old Bridge & Vishnupuri FRL/RBL; pp. 21-22 2005-06 history & annual peaks; 337 flood-prone villages referenced in district reviews."
+    },
+    {
+      "source_id": "SRC_CWC_FLOOD_FORECASTING_HFL",
+      "organization": "Central Water Commission (CWC)",
+      "title": "CWC Flood Forecasting Station Parameters & HFL (Nanded, Godavari)",
+      "url": "https://cwc.gov.in/",
+      "document_type": "OFFICIAL_HYDROLOGICAL_AGENCY_RECORD",
+      "license_or_terms": "Government of India Public Agency Data",
+      "notes": "Warning = 353.00 m, Danger = 354.00 m, HFL = 357.10 m (06-08-2006)."
+    },
+    {
+      "source_id": "SRC_CWC_NWDP_CSV_2014_2025",
+      "organization": "Central Water Commission (CWC) / NWIC",
+      "title": "River Water Level (Manual - Hourly) Godavari Basin 1991-2020 & 2021-2025",
+      "url": "https://nwdp.nwic.gov.in/dataset/river-water-level-manual-hourly-cwc-subernarekha",
+      "document_type": "OFFICIAL_TIME_SERIES_DATASET",
+      "license_or_terms": "Government Open Data / NWDP",
+      "notes": "Provides exact federal coordinates for Nanded, Yelli, Betmogra, Degloor, Rui."
+    },
+    {
+      "source_id": "SRC_PIB_2016_09_25_FLOOD_ALERT",
+      "organization": "Press Information Bureau (PIB)",
+      "title": "CWC / Water Resources Ministry Flood Warning Advisories (25 Sept 2016)",
+      "url": "https://pib.gov.in/",
+      "document_type": "OFFICIAL_PRESS_ADVISORY",
+      "license_or_terms": "Government of India Public Release",
+      "notes": "Regional alert; CWC Nanded stayed at 349.90 m."
+    },
+    {
+      "source_id": "SRC_NANDED_PORTAL_2021_COMPENSATION",
+      "organization": "District Collectorate Nanded",
+      "title": "Aug-Sept 2021 Heavy Rainfall & Flood Farmer Crop-Loss Compensation Notices",
+      "url": "https://nanded.gov.in/en/disaster-management/",
+      "document_type": "OFFICIAL_RELIEF_DISBURSEMENT_RECORD",
+      "license_or_terms": "Public District Administration Notice",
+      "notes": "Aligns with Vishnupuri >1,11,000 cusecs & CWC Nanded 353.10 m."
+    },
+    {
+      "source_id": "SRC_NANDED_PORTAL_2023_07_RELIEF",
+      "organization": "District Collector Office, Nanded",
+      "title": "July 2023 Nanded City Household-Goods Water-Inundation Financial Assistance Lists",
+      "url": "https://nanded.gov.in/",
+      "document_type": "OFFICIAL_BENEFICIARY_RELIEF_LIST",
+      "license_or_terms": "Public District Administration Notice",
+      "notes": "Confirms urban pluvial inundation while CWC Nanded stayed at 345.13 m; corroborated with Kinwat Bellori Nala flooding."
+    },
+    {
+      "source_id": "SRC_NANDED_PORTAL_2024_09_RELIEF",
+      "organization": "District Collector Office, Nanded",
+      "title": "01-07 September 2024 Nanded City House Damage & Temporary Destitution Beneficiary Lists",
+      "url": "https://nanded.gov.in/",
+      "document_type": "OFFICIAL_BENEFICIARY_RELIEF_LIST",
+      "license_or_terms": "Public District Administration Notice",
+      "notes": "Direct match with CWC Nanded 353.64 m exceedance on 03-09-2024."
+    },
+    {
+      "source_id": "SRC_PIB_2025_08_ARMY_SDRF_RESCUE",
+      "organization": "PIB / Ministry of Defence & District Collector Office Nanded",
+      "title": "Indian Army & SDRF Flood Rescue in Hasnaal/Ravangaon (18 Aug 2025) & Aug-2025 Nanded City Beneficiary List",
+      "url": "https://pib.gov.in/",
+      "document_type": "OFFICIAL_RESCUE_AND_RELIEF_RECORD",
+      "license_or_terms": "Government of India / District Public Release",
+      "notes": "Separates Lendi tributary backwater flood (Mukhed) from mainstem Godavari stage (348.42 m)."
+    },
+    {
+      "source_id": "SRC_MULTI_NEWS_2025_09_GODAVARI",
+      "organization": "The Hindu / Times of India / Hitavada / Sphere India",
+      "title": "Late September 2025 Godavari & Asna Flood Reports and Vishnupuri Gate Releases",
+      "url": "https://www.thehindu.com/",
+      "document_type": "CORROBORATED_NEWS_AND_NGO_SITREP",
+      "license_or_terms": "Published News / Humanitarian SitRep",
+      "notes": "Documents Govardhan Ghat, Nav Ghat, Nagina Ghat, Degloor Naka, Vasrani, Mujampeth, Gadipura, Siddhanathpuri, Chouphala evacuations alongside CWC 353.92 m."
+    },
+    {
+      "source_id": "SRC_GEOSPATIAL_PORTALS_2026",
+      "organization": "NRSC/Bhuvan, Survey of India, LGD, ESA Copernicus, NASA/USGS, WorldPop",
+      "title": "Official Indian & Global Open-Access Geospatial Portals Audit",
+      "url": "https://bhuvan.nrsc.gov.in/",
+      "document_type": "GEOSPATIAL_CATALOG_AUDIT",
+      "license_or_terms": "Mixed (NRSC Non-Commercial, CC BY 4.0, Copernicus Open, U.S. Public Domain)",
+      "notes": "Audits DEM, LULC, SAR flood extent, LGD/SoI boundaries, and WorldPop without bulk downloading."
+    }
+  ]
+}

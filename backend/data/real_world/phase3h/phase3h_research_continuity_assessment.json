@@ -1,0 +1,16 @@
+{
+  "phase": "3H",
+  "assessment_date_utc": "2026-12-12T14:53:36Z",
+  "verdict": "FORMAL_DATA_REQUEST_REQUIRED",
+  "verified_locations_count": 5,
+  "excluded_unresolved_locations_count": 17,
+  "supported_analyses_on_5_verified_gauges": [
+    "Point & 1-km buffer terrain/LULC/WorldPop characterization (Phase 3E) for CWC Nanded, Yelli, Betmogra, Degloor, Rui",
+    "River-stage forecasting & multi-input upstream gauge ablation at CWC Nanded (Phases 2F-2K, 1h-12h RMSE baseline)"
+  ],
+  "invalid_conclusions_prohibited": [
+    "Cannot claim 5 CWC gauges represent complete Nanded district coverage",
+    "Cannot claim ward-level urban exposure or Mukhed village flood extent without NWCMC/SoI polygons and SAR",
+    "Cannot claim operational flood-warning capability"
+  ]
+}

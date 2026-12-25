@@ -1,0 +1,26 @@
+{
+  "phase": "3E",
+  "run_date_utc": "2026-12-12T14:32:44Z",
+  "outputs": {
+    "boundary_register": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3e\\phase3e_boundary_source_register.csv",
+      "sha256": "b35e2d7f8c006644dd4a466ac9ee5ccff46626b4ca15212664cc3e4283c647e8",
+      "size_bytes": 769
+    },
+    "location_validation": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3e\\phase3e_location_validation.csv",
+      "sha256": "ff2ee3c33be64a74832bf98b3db1c850d40b2e7de8ae5e45465c906049e550ae",
+      "size_bytes": 3855
+    },
+    "location_exposure_summary": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3e\\phase3e_location_exposure_summary.csv",
+      "sha256": "b72be0a0438794a317b6245730c89ac2adb70d0258265085e61bc7702e58bec9",
+      "size_bytes": 2868
+    },
+    "coverage_audit": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3e\\phase3e_geospatial_coverage_audit.json",
+      "sha256": "931760ca09e194d52bd7df359bc332c0833e26d399f5a7849c69c2971653facf",
+      "size_bytes": 529
+    }
+  }
+}

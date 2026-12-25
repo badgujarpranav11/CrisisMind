@@ -1,0 +1,192 @@
+{
+  "model_name": "LogisticRegression",
+  "model_version": "v1.0.0",
+  "training_timestamp": "2026-11-02T14:18:29.334626+00:00",
+  "random_seed": 42,
+  "dataset": {
+    "source": "CrisisMind Synthetic Hydrology Benchmark v1",
+    "is_synthetic": true,
+    "total_samples": 3000,
+    "train_samples": 2400,
+    "test_samples": 600,
+    "class_distribution_total": {
+      "Low": 1209,
+      "Medium": 1502,
+      "High": 289
+    },
+    "class_distribution_test": {
+      "Low": 242,
+      "Medium": 300,
+      "High": 58
+    }
+  },
+  "features": [
+    "rainfall_mm",
+    "temperature_c",
+    "humidity_pct",
+    "river_level_m",
+    "drainage_capacity_pct",
+    "elevation_m",
+    "slope_deg",
+    "soil_saturation_pct",
+    "distance_to_water_m",
+    "historical_flood_occurred"
+  ],
+  "feature_importances": {
+    "rainfall_mm": 0.3074,
+    "river_level_m": 0.2186,
+    "historical_flood_occurred": 0.0998,
+    "elevation_m": 0.0904,
+    "soil_saturation_pct": 0.0794,
+    "drainage_capacity_pct": 0.0792,
+    "slope_deg": 0.0602,
+    "distance_to_water_m": 0.0471,
+    "humidity_pct": 0.0139,
+    "temperature_c": 0.004
+  },
+  "selected_metrics": {
+    "cv_f1_macro_mean": 0.7726,
+    "cv_f1_macro_std": 0.0133,
+    "test_accuracy": 0.7733,
+    "test_macro_f1": 0.7648,
+    "test_weighted_f1": 0.7737,
+    "test_macro_precision": 0.7359,
+    "test_macro_recall": 0.8233,
+    "test_roc_auc": 0.9205,
+    "confusion_matrix": [
+      [
+        198,
+        44,
+        0
+      ],
+      [
+        52,
+        211,
+        37
+      ],
+      [
+        0,
+        3,
+        55
+      ]
+    ]
+  },
+  "candidate_comparison": {
+    "LogisticRegression": {
+      "cv_f1_macro_mean": 0.7726,
+      "cv_f1_macro_std": 0.0133,
+      "test_accuracy": 0.7733,
+      "test_macro_f1": 0.7648,
+      "test_weighted_f1": 0.7737,
+      "test_macro_precision": 0.7359,
+      "test_macro_recall": 0.8233,
+      "test_roc_auc": 0.9205,
+      "confusion_matrix": [
+        [
+          198,
+          44,
+          0
+        ],
+        [
+          52,
+          211,
+          37
+        ],
+        [
+          0,
+          3,
+          55
+        ]
+      ]
+    },
+    "RandomForestClassifier": {
+      "cv_f1_macro_mean": 0.7564,
+      "cv_f1_macro_std": 0.0238,
+      "test_accuracy": 0.74,
+      "test_macro_f1": 0.7322,
+      "test_weighted_f1": 0.7403,
+      "test_macro_precision": 0.706,
+      "test_macro_recall": 0.7798,
+      "test_roc_auc": 0.9001,
+      "confusion_matrix": [
+        [
+          188,
+          54,
+          0
+        ],
+        [
+          59,
+          205,
+          36
+        ],
+        [
+          0,
+          7,
+          51
+        ]
+      ]
+    },
+    "GradientBoostingClassifier": {
+      "cv_f1_macro_mean": 0.7746,
+      "cv_f1_macro_std": 0.0279,
+      "test_accuracy": 0.7667,
+      "test_macro_f1": 0.7593,
+      "test_weighted_f1": 0.7664,
+      "test_macro_precision": 0.7772,
+      "test_macro_recall": 0.7448,
+      "test_roc_auc": 0.9097,
+      "confusion_matrix": [
+        [
+          181,
+          61,
+          0
+        ],
+        [
+          51,
+          239,
+          10
+        ],
+        [
+          0,
+          18,
+          40
+        ]
+      ]
+    }
+  },
+  "classification_report": {
+    "Low": {
+      "precision": 0.792,
+      "recall": 0.8181818181818182,
+      "f1-score": 0.8048780487804879,
+      "support": 242.0
+    },
+    "Medium": {
+      "precision": 0.8178294573643411,
+      "recall": 0.7033333333333334,
+      "f1-score": 0.7562724014336918,
+      "support": 300.0
+    },
+    "High": {
+      "precision": 0.5978260869565217,
+      "recall": 0.9482758620689655,
+      "f1-score": 0.7333333333333333,
+      "support": 58.0
+    },
+    "accuracy": 0.7733333333333333,
+    "macro avg": {
+      "precision": 0.7358851814402877,
+      "recall": 0.8232636711947056,
+      "f1-score": 0.7648279278491711,
+      "support": 600.0
+    },
+    "weighted avg": {
+      "precision": 0.7861445837546344,
+      "recall": 0.7733333333333333,
+      "f1-score": 0.7736592359471982,
+      "support": 600.0
+    }
+  },
+  "validation_status": "Passed Synthetic Benchmark Validation",
+  "disclaimer": "EDUCATIONAL RESEARCH PROTOTYPE: This model is trained on the CrisisMind Synthetic Hydrology Benchmark dataset for algorithmic demonstration and decision-support research. It is NOT a certified meteorological flood forecasting engine or operational early warning system."
+}

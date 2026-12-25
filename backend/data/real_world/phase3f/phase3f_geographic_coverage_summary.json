@@ -1,0 +1,22 @@
+{
+  "phase": "3F",
+  "audit_date_utc": "2026-12-12T14:37:23Z",
+  "verdict": "MORE_OFFICIAL_GEOGRAPHIC_DATA_REQUIRED",
+  "total_locations": 22,
+  "newly_verified_point_coordinates": 0,
+  "newly_verified_lgd_admin_ids": 4,
+  "validation_status_counts": {
+    "VERIFIED_OFFICIAL": 5,
+    "BOUNDARY_REVIEW_REQUIRED": 11,
+    "AMBIGUOUS_NAME": 1,
+    "COORDINATE_NOT_FOUND": 5
+  },
+  "spatial_overlay_eligible_locations": 5,
+  "nanded_core_bbox": {
+    "min_lat": 18.5,
+    "max_lat": 19.65,
+    "min_lon": 77.0,
+    "max_lon": 78.0
+  },
+  "verdict_rationale": "5 CWC gauges remain VERIFIED_OFFICIAL. 4 Mukhed villages gained verified LGD/Census 2011 IDs (with Hasnaal flagged AMBIGUOUS_NAME across 545561 & 545553), while 0 new point coordinates met official verification without guessing or accepting conflicting secondary dam coordinates."
+}

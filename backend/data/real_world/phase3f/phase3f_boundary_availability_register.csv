@@ -1,0 +1,5 @@
+boundary_level,official_source,vector_available,digitization_feasible,positional_limitation,status
+district,Survey of India (SoI) / LGD,False,Requires official SoI registration or state GIS portal export,"Nanded Core rectangular box (18.50-19.65N, 77.00-78.00E) is NOT a district boundary",BOUNDARY_REVIEW_REQUIRED
+taluka,"LGD (Nanded 04100, Mukhed 4109) / SoI",False,LGD codes verified; vector polygons require state revenue/GIS layer,Sub-district polygon boundaries unavailable,BOUNDARY_REVIEW_REQUIRED
+village,LGD / Census 2011 / Mahabhumi / SVAMITVA,False,"LGD codes verified for Ravangaon (545575), Bhingoli (545554), Bhaswadi (545521), Hasnal (545561/545553)",Cadastral/village polygons IP-restricted under SoI/Mahabhumi,BOUNDARY_REVIEW_REQUIRED
+municipal_ward,NWCMC (nwcmc.gov.in Town Planning / Election Maps),False,Manual georeferencing of NWCMC PDF maps possible if downloaded; must be labeled approximate/manually derived,Standalone ward GeoJSONs not published directly on nwcmc.gov.in,BOUNDARY_REVIEW_REQUIRED

@@ -1,0 +1,1295 @@
+{
+  "experiment_id": "crisismind_3_1_phase2f_nanded_stage_forecast",
+  "purpose": "Academic exploratory time-series river-stage forecasting baseline (NOT operational warning)",
+  "station": "CWC Nanded (19.1500N, 77.3100E, RL_of_zeroGauge=340.5000 m)",
+  "target_variable": "River Water Level Manual Hourly (m MSL)",
+  "horizons_hours": [
+    1,
+    6,
+    12,
+    24
+  ],
+  "required_causal_lag_hours": [
+    1,
+    2,
+    3,
+    6,
+    24
+  ],
+  "causal_features": [
+    "stage_t_m",
+    "stage_lag_1h_m",
+    "stage_lag_2h_m",
+    "stage_lag_3h_m",
+    "stage_lag_6h_m",
+    "stage_lag_24h_m",
+    "past_stage_std_m",
+    "sin_doy",
+    "cos_doy",
+    "sin_hour",
+    "cos_hour"
+  ],
+  "chronological_splits": {
+    "train": "2014-01-01 to 2022-12-31",
+    "val": "2023-01-01 to 2023-12-31",
+    "test": "2024-01-01 to 2025-12-31"
+  },
+  "leakage_and_exclusions": {
+    "downstream_yelli_excluded": true,
+    "excluded_statuses": [
+      "EXCLUDED_IDENTICAL_DUPLICATE_COPY",
+      "FLAGGED_CONFLICTING_DUPLICATE",
+      "FLAGGED_DATUM_REVIEW_REQUIRED"
+    ],
+    "excluded_step_anomalies": true,
+    "cross_partition_windows_blocked": true,
+    "interpolation_used": false
+  },
+  "source_dataset_metadata": {
+    "input_file": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_2014_2025_cleaned.csv",
+    "sha256": "a27f0c0b5948838281c4c2ff1a253ddb01c14e87427d4479ada37c617c72c1c3",
+    "size_bytes": 17647026,
+    "audit_counts": {
+      "total_csv_rows": 53702,
+      "retained_clean_timestamps": 50879,
+      "excluded_non_nanded_station": 0,
+      "excluded_duplicate_or_conflict_or_datum": 2813,
+      "excluded_step_anomalies": 10,
+      "excluded_missing_or_invalid": 0
+    }
+  },
+  "results_by_horizon": {
+    "t_plus_1h": {
+      "horizon_hours": 1,
+      "sample_counts": {
+        "train_2014_2022": 31978,
+        "val_2023": 3649,
+        "test_2024_2025": 6855
+      },
+      "models": {
+        "persistence": {
+          "train": {
+            "count": 31978,
+            "mae_m": 0.043971,
+            "rmse_m": 0.134236,
+            "bias_m": -0.000635,
+            "nse": 0.99134,
+            "nse_applicable": true,
+            "target_std_m": 1.442513,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3649,
+            "mae_m": 0.015752,
+            "rmse_m": 0.065851,
+            "bias_m": 0.000208,
+            "nse": 0.993879,
+            "nse_applicable": true,
+            "target_std_m": 0.841709,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6855,
+            "mae_m": 0.062879,
+            "rmse_m": 0.153106,
+            "bias_m": -0.000582,
+            "nse": 0.995854,
+            "nse_applicable": true,
+            "target_std_m": 2.377727,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "linear_ar": {
+          "train": {
+            "count": 31978,
+            "mae_m": 0.039393,
+            "rmse_m": 0.118907,
+            "bias_m": 0.0,
+            "nse": 0.993205,
+            "nse_applicable": true,
+            "target_std_m": 1.442513,
+            "rmse_improvement_vs_persistence_pct": 11.42,
+            "mae_improvement_vs_persistence_pct": 10.412,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          },
+          "val": {
+            "count": 3649,
+            "mae_m": 0.01749,
+            "rmse_m": 0.058893,
+            "bias_m": 0.005562,
+            "nse": 0.995104,
+            "nse_applicable": true,
+            "target_std_m": 0.841709,
+            "rmse_improvement_vs_persistence_pct": 10.5653,
+            "mae_improvement_vs_persistence_pct": -11.0294,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6855,
+            "mae_m": 0.05337,
+            "rmse_m": 0.124738,
+            "bias_m": -2.4e-05,
+            "nse": 0.997248,
+            "nse_applicable": true,
+            "target_std_m": 2.377727,
+            "rmse_improvement_vs_persistence_pct": 18.5284,
+            "mae_improvement_vs_persistence_pct": 15.1228,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          }
+        },
+        "hist_gradient_boosting": {
+          "train": {
+            "count": 31978,
+            "mae_m": 0.045359,
+            "rmse_m": 0.12144,
+            "bias_m": -3e-06,
+            "nse": 0.992913,
+            "nse_applicable": true,
+            "target_std_m": 1.442513,
+            "rmse_improvement_vs_persistence_pct": 9.5328,
+            "mae_improvement_vs_persistence_pct": -3.1564,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3649,
+            "mae_m": 0.033948,
+            "rmse_m": 0.071001,
+            "bias_m": 0.020555,
+            "nse": 0.992885,
+            "nse_applicable": true,
+            "target_std_m": 0.841709,
+            "rmse_improvement_vs_persistence_pct": -7.8206,
+            "mae_improvement_vs_persistence_pct": -115.5119,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6855,
+            "mae_m": 0.105973,
+            "rmse_m": 0.258955,
+            "bias_m": 0.013528,
+            "nse": 0.988139,
+            "nse_applicable": true,
+            "target_std_m": 2.377727,
+            "rmse_improvement_vs_persistence_pct": -69.1345,
+            "mae_improvement_vs_persistence_pct": -68.5362,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "selected_val_params": {
+            "max_depth": 4,
+            "min_samples_leaf": 50,
+            "learning_rate": 0.05,
+            "l2_regularization": 2.0
+          }
+        }
+      },
+      "high_water_test_subsets": {
+        "test_y_true_ge_346m": {
+          "persistence": {
+            "count": 492,
+            "mae_m": 0.126646,
+            "rmse_m": 0.218334,
+            "bias_m": -0.011077,
+            "nse": 0.991957,
+            "nse_applicable": true,
+            "target_std_m": 2.434579,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 492,
+            "mae_m": 0.109175,
+            "rmse_m": 0.169665,
+            "bias_m": -0.053027,
+            "nse": 0.995143,
+            "nse_applicable": true,
+            "target_std_m": 2.434579,
+            "rmse_improvement_vs_persistence_pct": 22.2909,
+            "mae_improvement_vs_persistence_pct": 13.795,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          },
+          "hist_gradient_boosting": {
+            "count": 492,
+            "mae_m": 0.624443,
+            "rmse_m": 0.842175,
+            "bias_m": 0.005128,
+            "nse": 0.880338,
+            "nse_applicable": true,
+            "target_std_m": 2.434579,
+            "rmse_improvement_vs_persistence_pct": -285.728,
+            "mae_improvement_vs_persistence_pct": -393.0605,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_348m": {
+          "persistence": {
+            "count": 364,
+            "mae_m": 0.114973,
+            "rmse_m": 0.203753,
+            "bias_m": -0.005247,
+            "nse": 0.984594,
+            "nse_applicable": true,
+            "target_std_m": 1.641545,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 364,
+            "mae_m": 0.102999,
+            "rmse_m": 0.159979,
+            "bias_m": -0.058737,
+            "nse": 0.990502,
+            "nse_applicable": true,
+            "target_std_m": 1.641545,
+            "rmse_improvement_vs_persistence_pct": 21.4839,
+            "mae_improvement_vs_persistence_pct": 10.4141,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          },
+          "hist_gradient_boosting": {
+            "count": 364,
+            "mae_m": 0.779457,
+            "rmse_m": 0.968175,
+            "bias_m": 0.020731,
+            "nse": 0.652142,
+            "nse_applicable": true,
+            "target_std_m": 1.641545,
+            "rmse_improvement_vs_persistence_pct": -375.1721,
+            "mae_improvement_vs_persistence_pct": -577.9503,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_350m": {
+          "persistence": {
+            "count": 266,
+            "mae_m": 0.084925,
+            "rmse_m": 0.159545,
+            "bias_m": -0.005226,
+            "nse": 0.977116,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 266,
+            "mae_m": 0.089222,
+            "rmse_m": 0.13846,
+            "bias_m": -0.063714,
+            "nse": 0.982765,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": 13.2153,
+            "mae_improvement_vs_persistence_pct": -5.0604,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 266,
+            "mae_m": 0.931265,
+            "rmse_m": 1.087809,
+            "bias_m": 0.08133,
+            "nse": -0.063842,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -581.821,
+            "mae_improvement_vs_persistence_pct": -996.5764,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_origin_stage_ge_348m": {
+          "persistence": {
+            "count": 364,
+            "mae_m": 0.113654,
+            "rmse_m": 0.200871,
+            "bias_m": 0.005137,
+            "nse": 0.985215,
+            "nse_applicable": true,
+            "target_std_m": 1.652008,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 364,
+            "mae_m": 0.101612,
+            "rmse_m": 0.156911,
+            "bias_m": -0.051596,
+            "nse": 0.990978,
+            "nse_applicable": true,
+            "target_std_m": 1.652008,
+            "rmse_improvement_vs_persistence_pct": 21.8848,
+            "mae_improvement_vs_persistence_pct": 10.5948,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          },
+          "hist_gradient_boosting": {
+            "count": 364,
+            "mae_m": 0.776849,
+            "rmse_m": 0.967018,
+            "bias_m": 0.029209,
+            "nse": 0.657355,
+            "nse_applicable": true,
+            "target_std_m": 1.652008,
+            "rmse_improvement_vs_persistence_pct": -381.4125,
+            "mae_improvement_vs_persistence_pct": -583.5223,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        }
+      }
+    },
+    "t_plus_6h": {
+      "horizon_hours": 6,
+      "sample_counts": {
+        "train_2014_2022": 31816,
+        "val_2023": 3644,
+        "test_2024_2025": 6811
+      },
+      "models": {
+        "persistence": {
+          "train": {
+            "count": 31816,
+            "mae_m": 0.209854,
+            "rmse_m": 0.496623,
+            "bias_m": -0.003187,
+            "nse": 0.881225,
+            "nse_applicable": true,
+            "target_std_m": 1.441,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3644,
+            "mae_m": 0.078727,
+            "rmse_m": 0.243503,
+            "bias_m": 0.001251,
+            "nse": 0.916422,
+            "nse_applicable": true,
+            "target_std_m": 0.84228,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6811,
+            "mae_m": 0.325892,
+            "rmse_m": 0.631864,
+            "bias_m": -0.003672,
+            "nse": 0.929708,
+            "nse_applicable": true,
+            "target_std_m": 2.383253,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "linear_ar": {
+          "train": {
+            "count": 31816,
+            "mae_m": 0.226174,
+            "rmse_m": 0.47047,
+            "bias_m": -0.0,
+            "nse": 0.893405,
+            "nse_applicable": true,
+            "target_std_m": 1.441,
+            "rmse_improvement_vs_persistence_pct": 5.2663,
+            "mae_improvement_vs_persistence_pct": -7.7767,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3644,
+            "mae_m": 0.115882,
+            "rmse_m": 0.242251,
+            "bias_m": 0.047393,
+            "nse": 0.917279,
+            "nse_applicable": true,
+            "target_std_m": 0.84228,
+            "rmse_improvement_vs_persistence_pct": 0.5141,
+            "mae_improvement_vs_persistence_pct": -47.1951,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6811,
+            "mae_m": 0.343707,
+            "rmse_m": 0.608496,
+            "bias_m": 0.006451,
+            "nse": 0.934811,
+            "nse_applicable": true,
+            "target_std_m": 2.383253,
+            "rmse_improvement_vs_persistence_pct": 3.6983,
+            "mae_improvement_vs_persistence_pct": -5.4665,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "hist_gradient_boosting": {
+          "train": {
+            "count": 31816,
+            "mae_m": 0.210227,
+            "rmse_m": 0.432779,
+            "bias_m": -1e-06,
+            "nse": 0.909801,
+            "nse_applicable": true,
+            "target_std_m": 1.441,
+            "rmse_improvement_vs_persistence_pct": 12.8557,
+            "mae_improvement_vs_persistence_pct": -0.1779,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3644,
+            "mae_m": 0.199968,
+            "rmse_m": 0.329376,
+            "bias_m": 0.136999,
+            "nse": 0.847078,
+            "nse_applicable": true,
+            "target_std_m": 0.84228,
+            "rmse_improvement_vs_persistence_pct": -35.266,
+            "mae_improvement_vs_persistence_pct": -154.0031,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6811,
+            "mae_m": 0.403051,
+            "rmse_m": 0.66878,
+            "bias_m": 0.070299,
+            "nse": 0.921254,
+            "nse_applicable": true,
+            "target_std_m": 2.383253,
+            "rmse_improvement_vs_persistence_pct": -5.8423,
+            "mae_improvement_vs_persistence_pct": -23.6763,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "selected_val_params": {
+            "max_depth": 3,
+            "min_samples_leaf": 80,
+            "learning_rate": 0.05,
+            "l2_regularization": 1.0
+          }
+        }
+      },
+      "high_water_test_subsets": {
+        "test_y_true_ge_346m": {
+          "persistence": {
+            "count": 494,
+            "mae_m": 0.74081,
+            "rmse_m": 1.095585,
+            "bias_m": -0.155709,
+            "nse": 0.797281,
+            "nse_applicable": true,
+            "target_std_m": 2.433316,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 494,
+            "mae_m": 0.896136,
+            "rmse_m": 1.163786,
+            "bias_m": -0.608709,
+            "nse": 0.771256,
+            "nse_applicable": true,
+            "target_std_m": 2.433316,
+            "rmse_improvement_vs_persistence_pct": -6.2251,
+            "mae_improvement_vs_persistence_pct": -20.9671,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 494,
+            "mae_m": 1.098171,
+            "rmse_m": 1.387502,
+            "bias_m": -0.412453,
+            "nse": 0.67486,
+            "nse_applicable": true,
+            "target_std_m": 2.433316,
+            "rmse_improvement_vs_persistence_pct": -26.6448,
+            "mae_improvement_vs_persistence_pct": -48.2393,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_348m": {
+          "persistence": {
+            "count": 365,
+            "mae_m": 0.673589,
+            "rmse_m": 1.020404,
+            "bias_m": -0.13337,
+            "nse": 0.616837,
+            "nse_applicable": true,
+            "target_std_m": 1.648467,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 365,
+            "mae_m": 0.896824,
+            "rmse_m": 1.153334,
+            "bias_m": -0.678841,
+            "nse": 0.510504,
+            "nse_applicable": true,
+            "target_std_m": 1.648467,
+            "rmse_improvement_vs_persistence_pct": -13.0272,
+            "mae_improvement_vs_persistence_pct": -33.1411,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 365,
+            "mae_m": 1.175662,
+            "rmse_m": 1.438571,
+            "bias_m": -0.404287,
+            "nse": 0.238443,
+            "nse_applicable": true,
+            "target_std_m": 1.648467,
+            "rmse_improvement_vs_persistence_pct": -40.9806,
+            "mae_improvement_vs_persistence_pct": -74.537,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_350m": {
+          "persistence": {
+            "count": 266,
+            "mae_m": 0.53094,
+            "rmse_m": 0.883181,
+            "bias_m": -0.183722,
+            "nse": 0.298753,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 266,
+            "mae_m": 0.847743,
+            "rmse_m": 1.107341,
+            "bias_m": -0.791695,
+            "nse": -0.102387,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -25.3809,
+            "mae_improvement_vs_persistence_pct": -59.6684,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 266,
+            "mae_m": 1.112724,
+            "rmse_m": 1.348114,
+            "bias_m": -0.464821,
+            "nse": -0.633899,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -52.643,
+            "mae_improvement_vs_persistence_pct": -109.5763,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_origin_stage_ge_348m": {
+          "persistence": {
+            "count": 361,
+            "mae_m": 0.664737,
+            "rmse_m": 0.99614,
+            "bias_m": 0.141025,
+            "nse": 0.715531,
+            "nse_applicable": true,
+            "target_std_m": 1.867682,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 361,
+            "mae_m": 0.85593,
+            "rmse_m": 1.071358,
+            "bias_m": -0.429527,
+            "nse": 0.670949,
+            "nse_applicable": true,
+            "target_std_m": 1.867682,
+            "rmse_improvement_vs_persistence_pct": -7.5509,
+            "mae_improvement_vs_persistence_pct": -28.7623,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 361,
+            "mae_m": 1.114035,
+            "rmse_m": 1.361165,
+            "bias_m": -0.158269,
+            "nse": 0.468852,
+            "nse_applicable": true,
+            "target_std_m": 1.867682,
+            "rmse_improvement_vs_persistence_pct": -36.6439,
+            "mae_improvement_vs_persistence_pct": -67.5904,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        }
+      }
+    },
+    "t_plus_12h": {
+      "horizon_hours": 12,
+      "sample_counts": {
+        "train_2014_2022": 31762,
+        "val_2023": 3639,
+        "test_2024_2025": 6769
+      },
+      "models": {
+        "persistence": {
+          "train": {
+            "count": 31762,
+            "mae_m": 0.311997,
+            "rmse_m": 0.688358,
+            "bias_m": -0.006357,
+            "nse": 0.771052,
+            "nse_applicable": true,
+            "target_std_m": 1.438619,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3639,
+            "mae_m": 0.135092,
+            "rmse_m": 0.364531,
+            "bias_m": 0.002501,
+            "nse": 0.812978,
+            "nse_applicable": true,
+            "target_std_m": 0.842924,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6769,
+            "mae_m": 0.522849,
+            "rmse_m": 0.967708,
+            "bias_m": -0.010492,
+            "nse": 0.836008,
+            "nse_applicable": true,
+            "target_std_m": 2.389646,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "linear_ar": {
+          "train": {
+            "count": 31762,
+            "mae_m": 0.341779,
+            "rmse_m": 0.65047,
+            "bias_m": 0.0,
+            "nse": 0.795562,
+            "nse_applicable": true,
+            "target_std_m": 1.438619,
+            "rmse_improvement_vs_persistence_pct": 5.5041,
+            "mae_improvement_vs_persistence_pct": -9.5456,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3639,
+            "mae_m": 0.203227,
+            "rmse_m": 0.373107,
+            "bias_m": 0.090519,
+            "nse": 0.804075,
+            "nse_applicable": true,
+            "target_std_m": 0.842924,
+            "rmse_improvement_vs_persistence_pct": -2.3527,
+            "mae_improvement_vs_persistence_pct": -50.4361,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6769,
+            "mae_m": 0.558881,
+            "rmse_m": 0.954499,
+            "bias_m": 0.010841,
+            "nse": 0.840455,
+            "nse_applicable": true,
+            "target_std_m": 2.389646,
+            "rmse_improvement_vs_persistence_pct": 1.365,
+            "mae_improvement_vs_persistence_pct": -6.8914,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "hist_gradient_boosting": {
+          "train": {
+            "count": 31762,
+            "mae_m": 0.292736,
+            "rmse_m": 0.571058,
+            "bias_m": -3e-06,
+            "nse": 0.842432,
+            "nse_applicable": true,
+            "target_std_m": 1.438619,
+            "rmse_improvement_vs_persistence_pct": 17.0405,
+            "mae_improvement_vs_persistence_pct": 6.1733,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          },
+          "val": {
+            "count": 3639,
+            "mae_m": 0.300449,
+            "rmse_m": 0.486889,
+            "bias_m": 0.206643,
+            "nse": 0.666356,
+            "nse_applicable": true,
+            "target_std_m": 0.842924,
+            "rmse_improvement_vs_persistence_pct": -33.5658,
+            "mae_improvement_vs_persistence_pct": -122.4032,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6769,
+            "mae_m": 0.58607,
+            "rmse_m": 0.97323,
+            "bias_m": 0.097636,
+            "nse": 0.834132,
+            "nse_applicable": true,
+            "target_std_m": 2.389646,
+            "rmse_improvement_vs_persistence_pct": -0.5706,
+            "mae_improvement_vs_persistence_pct": -12.0916,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "selected_val_params": {
+            "max_depth": 3,
+            "min_samples_leaf": 80,
+            "learning_rate": 0.05,
+            "l2_regularization": 1.0
+          }
+        }
+      },
+      "high_water_test_subsets": {
+        "test_y_true_ge_346m": {
+          "persistence": {
+            "count": 495,
+            "mae_m": 1.345697,
+            "rmse_m": 1.85568,
+            "bias_m": -0.43899,
+            "nse": 0.410293,
+            "nse_applicable": true,
+            "target_std_m": 2.416491,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 495,
+            "mae_m": 1.689843,
+            "rmse_m": 2.086292,
+            "bias_m": -1.286829,
+            "nse": 0.254616,
+            "nse_applicable": true,
+            "target_std_m": 2.416491,
+            "rmse_improvement_vs_persistence_pct": -12.4274,
+            "mae_improvement_vs_persistence_pct": -25.5738,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 495,
+            "mae_m": 1.700655,
+            "rmse_m": 2.169664,
+            "bias_m": -1.005896,
+            "nse": 0.193852,
+            "nse_applicable": true,
+            "target_std_m": 2.416491,
+            "rmse_improvement_vs_persistence_pct": -16.9202,
+            "mae_improvement_vs_persistence_pct": -26.3773,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_348m": {
+          "persistence": {
+            "count": 369,
+            "mae_m": 1.263388,
+            "rmse_m": 1.776898,
+            "bias_m": -0.45065,
+            "nse": -0.140221,
+            "nse_applicable": true,
+            "target_std_m": 1.664056,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 369,
+            "mae_m": 1.718448,
+            "rmse_m": 2.139947,
+            "bias_m": -1.479078,
+            "nse": -0.653751,
+            "nse_applicable": true,
+            "target_std_m": 1.664056,
+            "rmse_improvement_vs_persistence_pct": -20.4316,
+            "mae_improvement_vs_persistence_pct": -36.019,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 369,
+            "mae_m": 1.738911,
+            "rmse_m": 2.186812,
+            "bias_m": -1.115043,
+            "nse": -0.726979,
+            "nse_applicable": true,
+            "target_std_m": 1.664056,
+            "rmse_improvement_vs_persistence_pct": -23.0691,
+            "mae_improvement_vs_persistence_pct": -37.6387,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_350m": {
+          "persistence": {
+            "count": 266,
+            "mae_m": 1.087368,
+            "rmse_m": 1.680143,
+            "bias_m": -0.529474,
+            "nse": -1.537841,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 266,
+            "mae_m": 1.725048,
+            "rmse_m": 2.199194,
+            "bias_m": -1.676571,
+            "nse": -3.348092,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -30.8932,
+            "mae_improvement_vs_persistence_pct": -58.6443,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 266,
+            "mae_m": 1.619167,
+            "rmse_m": 2.115034,
+            "bias_m": -1.253607,
+            "nse": -3.021672,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -25.8842,
+            "mae_improvement_vs_persistence_pct": -48.9069,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_origin_stage_ge_348m": {
+          "persistence": {
+            "count": 355,
+            "mae_m": 1.290197,
+            "rmse_m": 1.902207,
+            "bias_m": 0.454366,
+            "nse": 0.32315,
+            "nse_applicable": true,
+            "target_std_m": 2.312126,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 355,
+            "mae_m": 1.627351,
+            "rmse_m": 2.033139,
+            "bias_m": -0.6328,
+            "nse": 0.226765,
+            "nse_applicable": true,
+            "target_std_m": 2.312126,
+            "rmse_improvement_vs_persistence_pct": -6.8832,
+            "mae_improvement_vs_persistence_pct": -26.132,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 355,
+            "mae_m": 1.614935,
+            "rmse_m": 2.073039,
+            "bias_m": -0.235782,
+            "nse": 0.196119,
+            "nse_applicable": true,
+            "target_std_m": 2.312126,
+            "rmse_improvement_vs_persistence_pct": -8.9807,
+            "mae_improvement_vs_persistence_pct": -25.1696,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        }
+      }
+    },
+    "t_plus_24h": {
+      "horizon_hours": 24,
+      "sample_counts": {
+        "train_2014_2022": 31802,
+        "val_2023": 3629,
+        "test_2024_2025": 6677
+      },
+      "models": {
+        "persistence": {
+          "train": {
+            "count": 31802,
+            "mae_m": 0.413282,
+            "rmse_m": 0.889078,
+            "bias_m": -0.01213,
+            "nse": 0.615921,
+            "nse_applicable": true,
+            "target_std_m": 1.434597,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3629,
+            "mae_m": 0.203847,
+            "rmse_m": 0.466496,
+            "bias_m": 0.004977,
+            "nse": 0.69466,
+            "nse_applicable": true,
+            "target_std_m": 0.844221,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6677,
+            "mae_m": 0.724572,
+            "rmse_m": 1.370673,
+            "bias_m": -0.028684,
+            "nse": 0.671921,
+            "nse_applicable": true,
+            "target_std_m": 2.393009,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "linear_ar": {
+          "train": {
+            "count": 31802,
+            "mae_m": 0.447904,
+            "rmse_m": 0.819125,
+            "bias_m": -0.0,
+            "nse": 0.673983,
+            "nse_applicable": true,
+            "target_std_m": 1.434597,
+            "rmse_improvement_vs_persistence_pct": 7.8681,
+            "mae_improvement_vs_persistence_pct": -8.3774,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "val": {
+            "count": 3629,
+            "mae_m": 0.306921,
+            "rmse_m": 0.494678,
+            "bias_m": 0.159657,
+            "nse": 0.656654,
+            "nse_applicable": true,
+            "target_std_m": 0.844221,
+            "rmse_improvement_vs_persistence_pct": -6.0411,
+            "mae_improvement_vs_persistence_pct": -50.5647,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6677,
+            "mae_m": 0.747663,
+            "rmse_m": 1.315871,
+            "bias_m": 0.010889,
+            "nse": 0.697631,
+            "nse_applicable": true,
+            "target_std_m": 2.393009,
+            "rmse_improvement_vs_persistence_pct": 3.9982,
+            "mae_improvement_vs_persistence_pct": -3.1869,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "hist_gradient_boosting": {
+          "train": {
+            "count": 31802,
+            "mae_m": 0.367669,
+            "rmse_m": 0.692819,
+            "bias_m": 1e-06,
+            "nse": 0.766773,
+            "nse_applicable": true,
+            "target_std_m": 1.434597,
+            "rmse_improvement_vs_persistence_pct": 22.0745,
+            "mae_improvement_vs_persistence_pct": 11.0367,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": true
+          },
+          "val": {
+            "count": 3629,
+            "mae_m": 0.378312,
+            "rmse_m": 0.57647,
+            "bias_m": 0.275881,
+            "nse": 0.533726,
+            "nse_applicable": true,
+            "target_std_m": 0.844221,
+            "rmse_improvement_vs_persistence_pct": -23.5745,
+            "mae_improvement_vs_persistence_pct": -85.5866,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "test": {
+            "count": 6677,
+            "mae_m": 0.747255,
+            "rmse_m": 1.29227,
+            "bias_m": 0.116762,
+            "nse": 0.70838,
+            "nse_applicable": true,
+            "target_std_m": 2.393009,
+            "rmse_improvement_vs_persistence_pct": 5.72,
+            "mae_improvement_vs_persistence_pct": -3.1306,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "selected_val_params": {
+            "max_depth": 3,
+            "min_samples_leaf": 80,
+            "learning_rate": 0.05,
+            "l2_regularization": 1.0
+          }
+        }
+      },
+      "high_water_test_subsets": {
+        "test_y_true_ge_346m": {
+          "persistence": {
+            "count": 477,
+            "mae_m": 2.217002,
+            "rmse_m": 2.945388,
+            "bias_m": -0.955828,
+            "nse": -0.574229,
+            "nse_applicable": true,
+            "target_std_m": 2.347516,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 477,
+            "mae_m": 2.73161,
+            "rmse_m": 3.282937,
+            "bias_m": -2.311693,
+            "nse": -0.955726,
+            "nse_applicable": true,
+            "target_std_m": 2.347516,
+            "rmse_improvement_vs_persistence_pct": -11.4603,
+            "mae_improvement_vs_persistence_pct": -23.2119,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 477,
+            "mae_m": 2.522323,
+            "rmse_m": 3.110089,
+            "bias_m": -2.02051,
+            "nse": -0.755209,
+            "nse_applicable": true,
+            "target_std_m": 2.347516,
+            "rmse_improvement_vs_persistence_pct": -5.5919,
+            "mae_improvement_vs_persistence_pct": -13.7718,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_348m": {
+          "persistence": {
+            "count": 369,
+            "mae_m": 2.160298,
+            "rmse_m": 2.945881,
+            "bias_m": -1.188428,
+            "nse": -2.133968,
+            "nse_applicable": true,
+            "target_std_m": 1.664056,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 369,
+            "mae_m": 2.904842,
+            "rmse_m": 3.507905,
+            "bias_m": -2.74154,
+            "nse": -3.443854,
+            "nse_applicable": true,
+            "target_std_m": 1.664056,
+            "rmse_improvement_vs_persistence_pct": -19.0783,
+            "mae_improvement_vs_persistence_pct": -34.4648,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 369,
+            "mae_m": 2.662327,
+            "rmse_m": 3.291587,
+            "bias_m": -2.438812,
+            "nse": -2.912686,
+            "nse_applicable": true,
+            "target_std_m": 1.664056,
+            "rmse_improvement_vs_persistence_pct": -11.7352,
+            "mae_improvement_vs_persistence_pct": -23.2389,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_y_true_ge_350m": {
+          "persistence": {
+            "count": 266,
+            "mae_m": 2.143308,
+            "rmse_m": 3.054457,
+            "bias_m": -1.41406,
+            "nse": -7.387639,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 266,
+            "mae_m": 3.12691,
+            "rmse_m": 3.786187,
+            "bias_m": -3.116812,
+            "nse": -11.887711,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -23.9561,
+            "mae_improvement_vs_persistence_pct": -45.8917,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 266,
+            "mae_m": 2.816561,
+            "rmse_m": 3.509652,
+            "bias_m": -2.799535,
+            "nse": -10.073879,
+            "nse_applicable": true,
+            "target_std_m": 1.054664,
+            "rmse_improvement_vs_persistence_pct": -14.9026,
+            "mae_improvement_vs_persistence_pct": -31.4119,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          }
+        },
+        "test_origin_stage_ge_348m": {
+          "persistence": {
+            "count": 343,
+            "mae_m": 2.352216,
+            "rmse_m": 3.445955,
+            "bias_m": 1.246968,
+            "nse": -0.231411,
+            "nse_applicable": true,
+            "target_std_m": 3.105332,
+            "rmse_improvement_vs_persistence_pct": 0.0,
+            "mae_improvement_vs_persistence_pct": 0.0,
+            "outperforms_persistence_rmse": false,
+            "outperforms_persistence_mae": false
+          },
+          "linear_ar": {
+            "count": 343,
+            "mae_m": 2.666919,
+            "rmse_m": 3.254857,
+            "bias_m": -0.608219,
+            "nse": -0.09862,
+            "nse_applicable": true,
+            "target_std_m": 3.105332,
+            "rmse_improvement_vs_persistence_pct": 5.5456,
+            "mae_improvement_vs_persistence_pct": -13.379,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          },
+          "hist_gradient_boosting": {
+            "count": 343,
+            "mae_m": 2.457353,
+            "rmse_m": 3.092912,
+            "bias_m": -0.301447,
+            "nse": 0.007983,
+            "nse_applicable": true,
+            "target_std_m": 3.105332,
+            "rmse_improvement_vs_persistence_pct": 10.2451,
+            "mae_improvement_vs_persistence_pct": -4.4697,
+            "outperforms_persistence_rmse": true,
+            "outperforms_persistence_mae": false
+          }
+        }
+      }
+    }
+  },
+  "outputs": {
+    "metrics_csv": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\experiments\\phase2f\\nanded_stage_forecast_metrics.csv",
+      "sha256": "8e1d7e64a39a85437803b2d9091719d7bc868bd3188c6d4e5de0f0fa09c0581d",
+      "size_bytes": 6565
+    },
+    "sep2025_episode_csv": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\experiments\\phase2f\\nanded_sep2025_episode_predictions.csv",
+      "sha256": "92ef57bdfc130d131020e22daa668e9595a538e4e6139336345783a3216f27ac",
+      "size_bytes": 1449
+    }
+  }
+}

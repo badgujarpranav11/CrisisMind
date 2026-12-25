@@ -1,0 +1,34 @@
+[
+  {
+    "id": "AMB001",
+    "type": "Ambulance",
+    "latitude": 18.5204,
+    "longitude": 73.8567,
+    "available": true,
+    "capacity": 4
+  },
+  {
+    "id": "BOAT001",
+    "type": "Rescue Boat",
+    "latitude": 18.531,
+    "longitude": 73.875,
+    "available": true,
+    "capacity": 15
+  },
+  {
+    "id": "FIRE001",
+    "type": "Fire Brigade",
+    "latitude": 18.51,
+    "longitude": 73.87,
+    "available": true,
+    "capacity": 8
+  },
+  {
+    "id": "SHELTER001",
+    "type": "Shelter",
+    "latitude": 18.54,
+    "longitude": 73.86,
+    "available": true,
+    "capacity": 120
+  }
+]

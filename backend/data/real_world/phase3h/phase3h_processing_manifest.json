@@ -1,0 +1,27 @@
+{
+  "phase": "3H",
+  "run_date_utc": "2026-12-12T14:53:36Z",
+  "verdict": "FORMAL_DATA_REQUEST_REQUIRED",
+  "outputs": {
+    "alternative_source_register": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3h\\phase3h_alternative_source_register.csv",
+      "sha256": "8fdef475ca5fd4200a01af22973e701f93040369c5a7821240e4db4a047c4672",
+      "size_bytes": 2027
+    },
+    "data_request_register": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3h\\phase3h_data_request_register.csv",
+      "sha256": "c1656fe730a482fea77245fe31db53e07dd9f53e5cf49b1c24c34d0508d6bc9e",
+      "size_bytes": 1515
+    },
+    "geographic_uncertainty_register": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3h\\phase3h_geographic_uncertainty_register.csv",
+      "sha256": "3df7a798ba9561e54f0165621b20962c267500e77e83ff364b9b82e202146e5e",
+      "size_bytes": 5445
+    },
+    "research_continuity_assessment": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3h\\phase3h_research_continuity_assessment.json",
+      "sha256": "35a417bcd9fa3a5710959d8cc84635b024af2a112ebac10a6c8ebdf9461c81e1",
+      "size_bytes": 788
+    }
+  }
+}

@@ -1,0 +1,83 @@
+# Environment and Secrets
+.env
+.env*.local
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+venv/
+ENV/
+env/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+
+# Additional project exclusions
+backend/venv/
+backend/.venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.pyc
+*.pyo
+*.pyd
+frontend/node_modules/
+frontend/dist/
+.vite/
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.pid
+*.tmp
+scratch_backend_20_results.json
+
+# Local safety backup
+README_before_github_backup.md
+
+# CrisisMind 3.1 - Large local research datasets
+# Keep original research data locally; publish code, manifests and documentation.
+
+# Large CWC source datasets
+backend/data/real_world/raw/rwl_manual_hr_cwc_006_1991_2020.csv
+backend/data/real_world/raw/rwl_manual_hr_cwc_006_2021_2025.csv
+
+# Large hydrology and rainfall datasets
+backend/data/real_world/phase2g/raw/river_discharge_manual_daily_cwc_mh_2001_2025.csv
+backend/data/real_world/phase2g/raw/rainfall_manual_daily_cwc_mh_1991_2020.csv
+backend/data/real_world/phase2g/raw/rainfall_manual_daily_cwc_mh_2021_2025.csv
+backend/data/real_world/phase2g/processed/cwc_godavari_upstream_hourly_stage_2014_2025.csv
+
+# Large processed research exports
+backend/data/real_world/processed/cwc_nanded_2014_2025_cleaned.csv
+backend/data/real_world/processed/cwc_nanded_manual_hourly_2014_2025.csv
+
+# Large raster and terrain files
+backend/data/real_world/**/*.tif
+backend/data/real_world/**/*.npz

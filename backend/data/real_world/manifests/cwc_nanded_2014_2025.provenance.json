@@ -1,0 +1,46 @@
+{
+  "dataset_id": "cwc-nanded-manual-hourly-2014-2025",
+  "artifact_role": "derived_station_hydrological_extract",
+  "contains_flood_event_labels": false,
+  "is_synthetic": false,
+  "test_only": false,
+  "retrieval_timestamp_utc": "2026-12-11T18:07:54.772263+00:00",
+  "source_resources": [
+    {
+      "split": "1991_2020",
+      "resource_id": "2b9fc001-0bb8-4577-b923-dbabbc6f063f",
+      "title": "River Water Level Manual Hourly CWC Godavari (1991-2020)",
+      "download_url": "https://nwdp.nwic.gov.in/dataset/d951a09c-6cf8-470e-be77-e80116f13d34/resource/2b9fc001-0bb8-4577-b923-dbabbc6f063f/download/rwl_manual_hr_cwc_006_1991_2020.csv",
+      "license": "Other (Open) \u2014 Public access via NWIC/NWDP",
+      "raw_filename": "rwl_manual_hr_cwc_006_1991_2020.csv",
+      "raw_sha256": "c69d4af06bccad68d6a56a245dae181fa5592d3d3e749c6cd4b7a90c6a582ac5",
+      "raw_md5": "9285c3a971b9beeadd0bb960dd291e0c",
+      "raw_bytes": 475908282
+    },
+    {
+      "split": "2021_2025",
+      "resource_id": "fd97393a-f830-421c-81c7-f836f1ec2f3d",
+      "title": "River Water Level CWC Godavari (2021 - 2025) Manual Hourly Maharashtra",
+      "download_url": "https://nwdp.nwic.gov.in/dataset/d951a09c-6cf8-470e-be77-e80116f13d34/resource/fd97393a-f830-421c-81c7-f836f1ec2f3d/download/rwl_manual_hr_cwc_006_2021_2025.csv",
+      "license": "Other (Open) \u2014 Public access via NWIC/NWDP",
+      "raw_filename": "rwl_manual_hr_cwc_006_2021_2025.csv",
+      "raw_sha256": "bdb8ea311619afc850aa1a14c5db55aadef6ea31797ac82138a5f409a07806dc",
+      "raw_md5": "3628958c3ca4b98315794aa6f37fbfae",
+      "raw_bytes": 522869684
+    }
+  ],
+  "derived_extract": {
+    "filename": "cwc_nanded_manual_hourly_2014_2025.csv",
+    "sha256": "f6a09f82af0528ed1ad69b320e3759873138f491e286884154d006425a74ed55",
+    "rows": 53702,
+    "station": "Nanded",
+    "temporal_range": "2014-01-01 to 2025-12-31",
+    "water_level_unit": "m (MSL via RL_of_zeroGauge=340.5000)",
+    "transformations_applied": [
+      "Filtered exact Station == 'Nanded' and 2014 <= year <= 2025 without altering timestamps or values.",
+      "Appended provenance columns 'source_split' and 'source_resource_id'.",
+      "Preserved duplicate timestamps and original anomalies without deletion or imputation."
+    ]
+  },
+  "imd_rainfall_status": "SOURCE_VERIFIED_ACCESS_BLOCKED"
+}

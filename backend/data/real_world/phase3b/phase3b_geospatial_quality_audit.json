@@ -1,0 +1,128 @@
+{
+  "phase": "3B",
+  "audit_date_utc": "2026-12-12T14:14:20Z",
+  "raster_quality_checks": {
+    "DEM_COPERNICUS_N19E077": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\dem\\Copernicus_DSM_COG_10_N19_00_E077_00_DEM.tif",
+      "sha256": "e8d75eaf5bc0148a145a2c2df604c56dfdcb54e4b5aebd3b265740d37b2e2160",
+      "size_bytes": 40771485,
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N19_00_E077_00_DEM/Copernicus_DSM_COG_10_N19_00_E077_00_DEM.tif",
+      "geotiff": {
+        "is_bigtiff": false,
+        "width": 3600,
+        "height": 3600,
+        "bits_per_sample": 32,
+        "pixel_scale_deg": [
+          0.0002777777777777778,
+          0.0002777777777777778
+        ],
+        "bounds_deg": {
+          "min_lon": 77.0,
+          "max_lon": 78.0,
+          "min_lat": 19.0,
+          "max_lat": 20.0
+        },
+        "crs": "EPSG:4326",
+        "nodata": null
+      }
+    },
+    "DEM_COPERNICUS_N18E077": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\dem\\Copernicus_DSM_COG_10_N18_00_E077_00_DEM.tif",
+      "sha256": "51587b0a9af347ff0bfe95b51ccd4d145ffdf0f74fdf18ce0213028f8041d989",
+      "size_bytes": 39715598,
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N18_00_E077_00_DEM/Copernicus_DSM_COG_10_N18_00_E077_00_DEM.tif",
+      "geotiff": {
+        "is_bigtiff": false,
+        "width": 3600,
+        "height": 3600,
+        "bits_per_sample": 32,
+        "pixel_scale_deg": [
+          0.0002777777777777778,
+          0.0002777777777777778
+        ],
+        "bounds_deg": {
+          "min_lon": 77.0,
+          "max_lon": 78.0,
+          "min_lat": 18.0,
+          "max_lat": 19.0
+        },
+        "crs": "EPSG:4326",
+        "nodata": null
+      }
+    },
+    "LULC_ESA_WORLDCOVER_N18E075": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\lulc\\ESA_WorldCover_10m_2021_v200_N18E075_Map.tif",
+      "sha256": "edacd31016ab0b13fdf3d84de41c7dc1a9f42f8faadd5b8e21feef5eae2e4f75",
+      "size_bytes": 98525091,
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18E075_Map.tif",
+      "geotiff": {
+        "is_bigtiff": false,
+        "width": 36000,
+        "height": 36000,
+        "bits_per_sample": 8,
+        "pixel_scale_deg": [
+          8.333333333333333e-05,
+          8.333333333333333e-05
+        ],
+        "bounds_deg": {
+          "min_lon": 75.0,
+          "max_lon": 78.0,
+          "min_lat": 18.0,
+          "max_lat": 21.0
+        },
+        "crs": "EPSG:4326",
+        "nodata": "0"
+      }
+    },
+    "POP_WORLDPOP_IND_2020_1KM": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\population\\ind_ppp_2020_1km_Aggregated.tif",
+      "sha256": "9d92ea28c4eb7b9e30ab944f8594a5db032ace83c598312083498bd146379fcc",
+      "size_bytes": 19086801,
+      "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/IND/ind_ppp_2020_1km_Aggregated.tif",
+      "geotiff": {
+        "is_bigtiff": false,
+        "width": 3508,
+        "height": 3451,
+        "bits_per_sample": 32,
+        "pixel_scale_deg": [
+          0.0083333333,
+          0.0083333333
+        ],
+        "bounds_deg": {
+          "min_lon": 68.182083,
+          "max_lon": 97.415416,
+          "min_lat": 6.749583,
+          "max_lat": 35.507917
+        },
+        "crs": "EPSG:4326",
+        "nodata": "-99999"
+      }
+    }
+  },
+  "vector_quality_checks": {
+    "raw_file": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\rivers\\ne_10m_rivers_lake_centerlines.geojson",
+      "sha256": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a",
+      "size_bytes": 7307743
+    },
+    "processed_geojson": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\processed\\nanded_rivers_natural_earth.geojson",
+      "sha256": "a7c03db110548722c8420716ed9c27cf35d57ea0e2ba2768589eed4369f10dac",
+      "size_bytes": 55236
+    },
+    "feature_count": 1,
+    "invalid_geometry_count": 1,
+    "hydro_class_counts": {
+      "tributary_or_regional_river": 1
+    },
+    "crs": "EPSG:4326 (CRS84)",
+    "blocked_or_unavailable_alternatives": [
+      "overpass-api.de returned IP ban; indiawris.gov.in failed SSL verification"
+    ]
+  },
+  "sentinel1_catalog_summary": {
+    "NANDED_2024_09": 2,
+    "NANDED_2025_09": 4
+  },
+  "reprojection_or_resampling_performed": false
+}

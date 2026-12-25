@@ -1,0 +1,148 @@
+{
+  "phase": "3C.1",
+  "audit_date_utc": "2026-12-12T14:24:30Z",
+  "nanded_core_bbox": {
+    "min_lat": 18.5,
+    "max_lat": 19.65,
+    "min_lon": 77.0,
+    "max_lon": 78.0
+  },
+  "worldcover_mismatch_investigation": {
+    "hypothesis_tested": "Does N18E075 fail to overlap Nanded Core (18.50-19.65N, 77.00-78.00E)?",
+    "finding": "DISPROVED \u2014 ESA WorldCover uses 3x3-degree tiles named by SW corner. N18E075 spans 75.0-78.0E, 18.0-21.0N (36000x36000 px), covering 100.0% of Nanded Core.",
+    "nanded_point_sample_19_15N_77_31E": {
+      "50": 100
+    }
+  },
+  "dem_seam_check_19_00N": {
+    "combined_core_coverage_pct": 100.0,
+    "seam_max_abs_diff_m": 7.7728,
+    "seam_mean_abs_diff_m": 0.6465
+  },
+  "rasters": {
+    "DEM_COPERNICUS_N19E077": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\dem\\Copernicus_DSM_COG_10_N19_00_E077_00_DEM.tif",
+      "sha256": "e8d75eaf5bc0148a145a2c2df604c56dfdcb54e4b5aebd3b265740d37b2e2160",
+      "size_bytes": 40771485,
+      "is_bigtiff": false,
+      "width": 3600,
+      "height": 3600,
+      "bits_per_sample": 32,
+      "pixel_scale_deg": [
+        0.0002777777777777778,
+        0.0002777777777777778
+      ],
+      "bounds_deg": {
+        "min_lon": 77.0,
+        "max_lon": 78.0,
+        "min_lat": 19.0,
+        "max_lat": 20.0
+      },
+      "crs": "EPSG:4326",
+      "nodata": null,
+      "nanded_core_overlap": {
+        "intersects": true,
+        "core_coverage_pct": 56.5217,
+        "intersection_bounds": {
+          "min_lon": 77.0,
+          "max_lon": 78.0,
+          "min_lat": 19.0,
+          "max_lat": 19.65
+        }
+      }
+    },
+    "DEM_COPERNICUS_N18E077": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\dem\\Copernicus_DSM_COG_10_N18_00_E077_00_DEM.tif",
+      "sha256": "51587b0a9af347ff0bfe95b51ccd4d145ffdf0f74fdf18ce0213028f8041d989",
+      "size_bytes": 39715598,
+      "is_bigtiff": false,
+      "width": 3600,
+      "height": 3600,
+      "bits_per_sample": 32,
+      "pixel_scale_deg": [
+        0.0002777777777777778,
+        0.0002777777777777778
+      ],
+      "bounds_deg": {
+        "min_lon": 77.0,
+        "max_lon": 78.0,
+        "min_lat": 18.0,
+        "max_lat": 19.0
+      },
+      "crs": "EPSG:4326",
+      "nodata": null,
+      "nanded_core_overlap": {
+        "intersects": true,
+        "core_coverage_pct": 43.4783,
+        "intersection_bounds": {
+          "min_lon": 77.0,
+          "max_lon": 78.0,
+          "min_lat": 18.5,
+          "max_lat": 19.0
+        }
+      }
+    },
+    "LULC_ESA_WORLDCOVER_N18E075": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\lulc\\ESA_WorldCover_10m_2021_v200_N18E075_Map.tif",
+      "sha256": "edacd31016ab0b13fdf3d84de41c7dc1a9f42f8faadd5b8e21feef5eae2e4f75",
+      "size_bytes": 98525091,
+      "is_bigtiff": false,
+      "width": 36000,
+      "height": 36000,
+      "bits_per_sample": 8,
+      "pixel_scale_deg": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "bounds_deg": {
+        "min_lon": 75.0,
+        "max_lon": 78.0,
+        "min_lat": 18.0,
+        "max_lat": 21.0
+      },
+      "crs": "EPSG:4326",
+      "nodata": "0",
+      "nanded_core_overlap": {
+        "intersects": true,
+        "core_coverage_pct": 100.0,
+        "intersection_bounds": {
+          "min_lon": 77.0,
+          "max_lon": 78.0,
+          "min_lat": 18.5,
+          "max_lat": 19.65
+        }
+      }
+    },
+    "POP_WORLDPOP_IND_2020_1KM": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\phase3b\\raw\\population\\ind_ppp_2020_1km_Aggregated.tif",
+      "sha256": "9d92ea28c4eb7b9e30ab944f8594a5db032ace83c598312083498bd146379fcc",
+      "size_bytes": 19086801,
+      "is_bigtiff": false,
+      "width": 3508,
+      "height": 3451,
+      "bits_per_sample": 32,
+      "pixel_scale_deg": [
+        0.0083333333,
+        0.0083333333
+      ],
+      "bounds_deg": {
+        "min_lon": 68.182083,
+        "max_lon": 97.415416,
+        "min_lat": 6.749583,
+        "max_lat": 35.507917
+      },
+      "crs": "EPSG:4326",
+      "nodata": "-99999",
+      "nanded_core_overlap": {
+        "intersects": true,
+        "core_coverage_pct": 100.0,
+        "intersection_bounds": {
+          "min_lon": 77.0,
+          "max_lon": 78.0,
+          "min_lat": 18.5,
+          "max_lat": 19.65
+        }
+      }
+    }
+  }
+}

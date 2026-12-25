@@ -1,0 +1,58 @@
+{
+  "phase": "3G",
+  "validation_date_utc": "2026-12-12T14:48:54Z",
+  "crs": "EPSG:4326",
+  "new_verified_coordinates_count": 0,
+  "total_verified_coordinates_count": 5,
+  "official_admin_ids_resolved_count": 4,
+  "official_boundary_files_acquired_count": 0,
+  "approximate_digitized_boundaries_count": 0,
+  "locations_still_unresolved_count": 17,
+  "verified_coordinates": [
+    {
+      "location_id": "LOC_NANDED_OLD_BRIDGE",
+      "location_name": "CWC Nanded Old Bridge Gauge",
+      "latitude": 19.15,
+      "longitude": 77.31,
+      "crs": "EPSG:4326",
+      "in_nanded_range": true,
+      "source": "SRC_CWC_NWDP_CSV_2014_2025 (NWDP CSV + DDMP p. 15, 22)"
+    },
+    {
+      "location_id": "LOC_YELLI_GAUGE",
+      "location_name": "CWC Yelli Gauge",
+      "latitude": 19.03527778,
+      "longitude": 77.46666667,
+      "crs": "EPSG:4326",
+      "in_nanded_range": true,
+      "source": "SRC_CWC_NWDP_CSV_2014_2025 (NWDP CSV resource fd97393a)"
+    },
+    {
+      "location_id": "LOC_BETMOGRA_GAUGE",
+      "location_name": "CWC Betmogra Gauge",
+      "latitude": 18.71222222,
+      "longitude": 77.525,
+      "crs": "EPSG:4326",
+      "in_nanded_range": true,
+      "source": "SRC_CWC_NWDP_CSV_2014_2025 (NWDP CSV + SANDRP Sept-Oct 2016)"
+    },
+    {
+      "location_id": "LOC_DEGLOOR_GAUGE",
+      "location_name": "CWC Degloor Gauge",
+      "latitude": 18.54555556,
+      "longitude": 77.5775,
+      "crs": "EPSG:4326",
+      "in_nanded_range": true,
+      "source": "SRC_CWC_NWDP_CSV_2014_2025 (NWDP CSV + SANDRP Sept-Oct 2016)"
+    },
+    {
+      "location_id": "LOC_RUI_GAUGE",
+      "location_name": "CWC Rui Gauge",
+      "latitude": 19.54138889,
+      "longitude": 77.57777778,
+      "crs": "EPSG:4326",
+      "in_nanded_range": true,
+      "source": "SRC_CWC_NWDP_CSV_2014_2025 (NWDP CSV resource fd97393a)"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "qualified_features": [
+    {
+      "feature_group": "nanded_stage_history",
+      "station": "Nanded",
+      "variables": [
+        "stage_t_m",
+        "stage_lag_1h_m",
+        "stage_lag_2h_m",
+        "stage_lag_3h_m",
+        "stage_lag_6h_m",
+        "stage_lag_24h_m",
+        "past_stage_std_m",
+        "sin_doy",
+        "cos_doy",
+        "sin_hour",
+        "cos_hour"
+      ],
+      "units": "m MSL",
+      "availability_at_origin_t": "Immediate causal lags t, t-1h, t-2h, t-3h, t-6h, t-24h (IST)",
+      "reporting_delay_note": "Assumed available at origin t (historical evaluation excludes conflicts & step spikes)",
+      "qualification_status": "QUALIFIED"
+    },
+    {
+      "feature_group": "upstream_stage_dhalegaon",
+      "station": "Dhalegaon",
+      "variables": [
+        "dhalegaon_stage_t_m",
+        "dhalegaon_stage_lag12h_m",
+        "dhalegaon_stage_lag24h_m",
+        "dhalegaon_delta_24h_m"
+      ],
+      "units": "m MSL (RL_of_zeroGauge=383.90 m)",
+      "availability_at_origin_t": "Causal lags t, t-12h, t-24h in same partition (30-42h flood travel lead upstream)",
+      "reporting_delay_note": "0 below zero-gauge rows; 46 conflicts excluded; naive IST timestamps",
+      "qualification_status": "QUALIFIED"
+    },
+    {
+      "feature_group": "upstream_stage_gangakhed",
+      "station": "Gangakhed W/L Station",
+      "variables": [
+        "gangakhed_stage_t_m",
+        "gangakhed_stage_lag12h_m",
+        "gangakhed_delta_12h_m"
+      ],
+      "units": "m MSL (RL_of_zeroGauge=362.00 m)",
+      "availability_at_origin_t": "Causal lags t, t-12h within [362.0, 390.0] m in same partition (10-24h travel lead)",
+      "reporting_delay_note": "383 scale outliers (>500 m) & 1 below zero-gauge & 241 conflicts excluded",
+      "qualification_status": "QUALIFIED_AFTER_RANGE_FILTER"
+    },
+    {
+      "feature_group": "upstream_stage_zari",
+      "station": "Zari",
+      "variables": [
+        "zari_stage_t_m",
+        "zari_stage_lag12h_m"
+      ],
+      "units": "m MSL (RL_of_zeroGauge=373.00 m, Purna tributary)",
+      "availability_at_origin_t": "Causal lags t, t-12h within [373.0, 405.0] m in same partition",
+      "reporting_delay_note": "19 below zero-gauge, rare >405 m outliers & 197 conflicts excluded",
+      "qualification_status": "QUALIFIED_AFTER_RANGE_FILTER"
+    },
+    {
+      "feature_group": "daily_discharge_nanded_dhalegaon",
+      "station": "Dhalegaon, Nanded",
+      "variables": [
+        "dhalegaon_daily_q_m3s",
+        "nanded_daily_q_m3s"
+      ],
+      "units": "m3/sec",
+      "availability_at_origin_t": "Latest 08:00/08:30 IST reading strictly <= origin t within past 24h (same partition)",
+      "reporting_delay_note": "Excludes 2,576,385 m3/s Nanded outlier & values >20,000 m3/s; reduces Train to ~33.5% due to 2015/2018/2020/2021 Dhalegaon Q gaps",
+      "qualification_status": "QUALIFIED_REDUCED_COVERAGE"
+    }
+  ],
+  "excluded_features": [
+    {
+      "feature_group": "cwc_station_daily_rainfall",
+      "station": "All 7 Godavari CWC stations",
+      "reason": "DISQUALIFIED_SPARSE_RAINY_ONLY_LOGGING",
+      "evidence": "0 explicit 0.0 mm records out of 8,442 rows (absent dates conflate 0 mm dry days with gauge outages, e.g., 44-50 rows/yr in 2014-2015 vs 191 in 2024 at Nanded); 3,379 of 8,442 rows have non-08:30 IST sub-daily/cumulative times inflating 2016 Dhalegaon to 610 rows."
+    },
+    {
+      "feature_group": "imd_gridded_rainfall_gee_and_pune",
+      "station": "IMD/RAINFALL & IMD Pune NetCDF",
+      "reason": "SOURCE_VERIFIED_ACCESS_BLOCKED",
+      "evidence": "GEE SDK/credentials missing and imdpune.gov.in HTTPS blocked by local SSL CA verification error."
+    },
+    {
+      "feature_group": "upstream_stage_purna",
+      "station": "Purna (Parbhani)",
+      "reason": "DISQUALIFIED_DATUM_CORRUPTION",
+      "evidence": "3,688 below-zero-gauge rows down to -641.00 m vs RL_of_zeroGauge=358.00 m; unsafe without agency datum audit."
+    },
+    {
+      "feature_group": "upstream_stage_gr_bridge",
+      "station": "G.R.BRIDGE",
+      "reason": "DISQUALIFIED_2014_2015_MISSING_AND_REDUNDANT",
+      "evidence": "Only 15 rows in 2014 and 0 rows in 2015, MeanSeaLevel=0, decimal outliers up to 6214.0 m; redundant with nearby Gangakhed W/L."
+    },
+    {
+      "feature_group": "reservoir_stage_jaikwadi_dam",
+      "station": "Jaikwadi Dam",
+      "reason": "DISQUALIFIED_METADATA_AND_NO_OUTFLOW",
+      "evidence": "RL_of_zeroGauge=0.0, MeanSeaLevel=0, corruptions from 0.305 to 46390.566 m, and 0 outflow discharge records."
+    },
+    {
+      "feature_group": "vishnupuri_and_jayakwadi_dam_releases",
+      "station": "Vishnupuri S.C.V.P. & Jayakwadi",
+      "reason": "SOURCE_NOT_FOUND",
+      "evidence": "0 continuous gate-discharge records across NWDP/CWC/SCADA; press gate counts cannot be converted to invented m3/s."
+    },
+    {
+      "feature_group": "downstream_and_adjacent_gauges",
+      "station": "Yelli, Betmogra, Degloor, Rui",
+      "reason": "TARGET_LEAKAGE_OR_WRONG_SUBBASIN",
+      "evidence": "Yelli peaks +1h to +13h AFTER Nanded; Betmogra & Degloor join downstream; Rui drains Pranhita sub-basin (2019-2025 only)."
+    }
+  ]
+}

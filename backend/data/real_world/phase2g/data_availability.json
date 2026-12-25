@@ -1,0 +1,34 @@
+{
+  "phase": "2G",
+  "assessment_date": "2026-12-12",
+  "study_region": "Nanded District & Upstream Godavari Catchment, Maharashtra",
+  "target_station": "CWC Nanded (19.1500N, 77.3100E, RL_of_zeroGauge=340.5000 m)",
+  "phase2h_decision": "GO_WITH_STRICT_LIMITATIONS",
+  "phase2h_justified": true,
+  "decision_rationale": "Official CWC upstream river-stage gauges (notably clean Dhalegaon at 30-42h lead plus Gangakhed/G.R.BRIDGE/Purna/Zari at 9-25h lead), official CWC station daily rainfall (08:30 IST, mm, 2014-2025), and official CWC station daily discharge (m3/sec, 2014-2025) were genuinely acquired and checksum-verified across the exact 2014-2025 timeline (2014-2022 Train / 2023 Val / 2024-2025 Test) without Yelli leakage or synthetic data. These justify an isolated Phase 2H controlled multi-input ablation experiment against Phase 2F's univariate baseline, while keeping missing Vishnupuri/Jayakwadi dam outflows and blocked IMD gridded rainfall as explicit documented limitations.",
+  "source_classification_counts": {
+    "ACQUIRED_AND_VALIDATED": 0,
+    "ACQUIRED_WITH_LIMITATIONS": 7,
+    "SOURCE_VERIFIED_ACCESS_BLOCKED": 2,
+    "SOURCE_NOT_FOUND": 2,
+    "NOT_HYDROLOGICALLY_RELEVANT": 2
+  },
+  "data_alignment_assessment": {
+    "common_timeline": "2014-01-23 to 2025-12-31 (compatible with Phase 2F chronological partitions: Train 2014-2022, Val 2023, Test 2024-2025)",
+    "timezone_alignment": "All CWC stage (hourly), CWC daily discharge (08:00/08:30 IST), and CWC daily rainfall (08:30 IST) use naive Asia/Kolkata (IST, UTC+05:30) wall-clock timestamps. Daily rainfall & daily discharge ending at 08:30 IST on date D MUST ONLY enter features for forecast origins t >= D 08:30 IST (strictly causal).",
+    "sampling_frequency_differences": "Target & upstream CWC stage is hourly in Jun-Oct and mostly 3x/day in Nov-May; CWC rainfall & discharge are daily (once per day ~08:30 IST). Daily variables may be joined via latest-available backward-looking observation at origin t without forward-filling future 08:30 IST values.",
+    "spatial_and_leakage_guards": "Strictly retains Godavari mainstem upstream (Jaikwadi Dam, Dhalegaon, G.R.BRIDGE, Gangakhed) and Purna tributary upstream (Zari, Purna, Basin=='Godavari' disambiguated from Tapi Purna). Downstream Yelli (+1h to +13h lag), southern Betmogra/Degloor, and northern Rui are strictly excluded.",
+    "critical_quality_caveats": [
+      "Upstream stage decimal/mixed-datum corruptions exist in Purna (3,688 below zero-gauge rows), G.R.BRIDGE (max 6214 m), Gangakhed (max 1823.75 m), and Jaikwadi Dam (0.305 to 46390.566 m); Phase 2H preprocessing MUST apply explicit deterministic physical-bound & duplicate filtering rather than silent averaging.",
+      "Dhalegaon hourly stage (52,570 rows, 0 below zero-gauge, min=383.90, max=398.22 m MSL, 46 conflicts) is the cleanest upstream mainstem predictor.",
+      "Nanded daily discharge contains an extreme unit/decimal outlier (max 2,576,385 m3/s); upstream Dhalegaon (max 10,838 m3/s) and G.R.BRIDGE (max 9,100 m3/s) must also pass physical range validation.",
+      "CWC Manual Daily Rainfall records 576-2,004 rows per station across 2014-2025 (~13-45% of days), reflecting predominantly rainy-day reporting rather than complete daily zeros.",
+      "Vishnupuri S.C.V.P. and Jayakwadi continuous dam gate-outflow series remain unavailable as machine CSVs; reservoir regulation attenuation (e.g. Sept 2025 3-4 day routing delay from Dhalegaon to Nanded) cannot be directly observed."
+    ]
+  },
+  "remaining_blockers": [
+    "Google Earth Engine IMD/RAINFALL (0.25 deg grid): earthengine-api SDK & credentials absent locally.",
+    "IMD Pune HTTPS NetCDF (imdpune.gov.in): Windows Python SSL root CA verification failure (CERTIFICATE_VERIFY_FAILED).",
+    "Maharashtra WRD Vishnupuri & Jayakwadi continuous outflow/gate-discharge CSVs: no public NWDP/open machine CSV endpoint discovered."
+  ]
+}

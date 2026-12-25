@@ -1,0 +1,3351 @@
+{
+  "NANDED_2024_09": [
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "f2f04e67-f087-4d14-8623-dcacdbf6508c",
+      "Name": "S1A_IW_GRDH_1SDV_20240818T004655_20240818T004720_055260_06BC92_2D3C_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1237772275,
+      "OriginDate": "2024-08-19T01:08:48.029047Z",
+      "PublicationDate": "2024-08-19T04:14:09.435205Z",
+      "ModificationDate": "2026-05-31T23:55:15.000233Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2024/08/18/S1A_IW_GRDH_1SDV_20240818T004655_20240818T004720_055260_06BC92_2D3C_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "b3e8561b23dcbce6ca56613e17f7198d",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T23:55:11.851175Z"
+        },
+        {
+          "Value": "3ff7cdb7b61ebdf1277c73f85d75512f616c028797914e3c2515ec094992f69e",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T23:55:14.396704Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-18T00:46:55.884991Z",
+        "End": "2024-08-18T00:47:20.882426Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.681442 18.210674, 77.997856 19.720972, 75.600235 20.150845, 75.306259 18.643969, 77.681442 18.210674))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.681442,
+              18.210674
+            ],
+            [
+              77.997856,
+              19.720972
+            ],
+            [
+              75.600235,
+              20.150845
+            ],
+            [
+              75.306259,
+              18.643969
+            ],
+            [
+              77.681442,
+              18.210674
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 441490,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 330,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55260,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-08-19T06:13:56.792000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642975.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667972.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-18T00:46:55.884991Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-18T00:47:20.882426Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "5ad81c34-daac-41e7-878e-69d0a0559355",
+      "Name": "S1A_IW_GRDH_1SDV_20240830T004655_20240830T004720_055435_06C30B_DFC7_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1229932412,
+      "OriginDate": "2024-08-30T05:50:42.557322Z",
+      "PublicationDate": "2024-08-30T08:17:56.599743Z",
+      "ModificationDate": "2026-05-31T23:00:06.604996Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2024/08/30/S1A_IW_GRDH_1SDV_20240830T004655_20240830T004720_055435_06C30B_DFC7_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "a5b7457b437caf3a4c564c4a3c49441a",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T23:00:04.147408Z"
+        },
+        {
+          "Value": "dcc7b222706750955d6074b819fb856a6239d70e3a9f1bd7fbce8c9aaa3ac54d",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T23:00:06.063651Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-30T00:46:55.997023Z",
+        "End": "2024-08-30T00:47:20.995896Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.682251 18.210623, 77.998726 19.721006, 75.601212 20.150919, 75.307175 18.643957, 77.682251 18.210623))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.682251,
+              18.210623
+            ],
+            [
+              77.998726,
+              19.721006
+            ],
+            [
+              75.601212,
+              20.150919
+            ],
+            [
+              75.307175,
+              18.643957
+            ],
+            [
+              77.682251,
+              18.210623
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 443147,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 331,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55435,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-08-30T10:17:44.884000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642971.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667970.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-30T00:46:55.997023Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-30T00:47:20.995896Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "057c65d1-09b7-432a-a43a-93ab165e9c64",
+      "Name": "S1A_IW_GRDH_1SDV_20240806T004655_20240806T004720_055085_06B632_899D_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1220905038,
+      "OriginDate": "2024-08-06T02:41:40.292520Z",
+      "PublicationDate": "2024-08-06T04:46:12.861921Z",
+      "ModificationDate": "2026-06-01T00:59:53.356994Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2024/08/06/S1A_IW_GRDH_1SDV_20240806T004655_20240806T004720_055085_06B632_899D_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "8bea2d3ebafbc022b3a4a66569fae486",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-06-01T00:59:51.011542Z"
+        },
+        {
+          "Value": "01a8fc18b84667a1e77b777e895d724c96dae6f1e43d9674fab66efb42e1f2bb",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-06-01T00:59:53.062356Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-06T00:46:55.767668Z",
+        "End": "2024-08-06T00:47:20.766606Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.681595 18.210695, 77.998009 19.721087, 75.60038 20.150919, 75.306412 18.643951, 77.681595 18.210695))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.681595,
+              18.210695
+            ],
+            [
+              77.998009,
+              19.721087
+            ],
+            [
+              75.60038,
+              20.150919
+            ],
+            [
+              75.306412,
+              18.643951
+            ],
+            [
+              77.681595,
+              18.210695
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 439858,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 329,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55085,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-08-06T06:46:01.352000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642970.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667969.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-06T00:46:55.767668Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-06T00:47:20.766606Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "105b6f0e-58cd-4c12-940b-b76a208faa54",
+      "Name": "S1A_IW_GRDH_1SDV_20240830T004655_20240830T004720_055435_06C30B_8439.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1718984103,
+      "OriginDate": "2024-08-30T07:42:53.683000Z",
+      "PublicationDate": "2024-08-30T07:49:12.342111Z",
+      "ModificationDate": "2026-05-31T23:00:21.528890Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2024/08/30/S1A_IW_GRDH_1SDV_20240830T004655_20240830T004720_055435_06C30B_8439.SAFE",
+      "Checksum": [
+        {
+          "Value": "9550ad99017398345b0181586e300db1",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T23:00:18.536163Z"
+        },
+        {
+          "Value": "71a5f14138138547315aeb376d2e1a39b389a6fcfde08cbb760c78338c03bf0b",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T23:00:21.178360Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-30T00:46:55.997023Z",
+        "End": "2024-08-30T00:47:20.995896Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.682251 18.210623, 77.998726 19.721006, 75.601212 20.150919, 75.307175 18.643957, 77.682251 18.210623))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.682251,
+              18.210623
+            ],
+            [
+              77.998726,
+              19.721006
+            ],
+            [
+              75.601212,
+              20.150919
+            ],
+            [
+              75.307175,
+              18.643957
+            ],
+            [
+              77.682251,
+              18.210623
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 443147,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 331,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55435,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-08-30T07:30:12.454127Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2024-08-30T00:41:02.296000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642971.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667970.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-30T00:46:55.997023Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-30T00:47:20.995896Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "ab76e4e3-b67f-49f7-82ef-8484d2d8cca4",
+      "Name": "S1A_IW_GRDH_1SDV_20240911T004656_20240911T004721_055610_06C9E2_D460.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1719016449,
+      "OriginDate": "2024-09-11T08:27:26.306000Z",
+      "PublicationDate": "2024-09-11T08:34:26.774916Z",
+      "ModificationDate": "2026-05-31T14:28:27.951017Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2024/09/11/S1A_IW_GRDH_1SDV_20240911T004656_20240911T004721_055610_06C9E2_D460.SAFE",
+      "Checksum": [
+        {
+          "Value": "75a78969c1307119807d2e394b67afad",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T14:28:24.723904Z"
+        },
+        {
+          "Value": "28145e8d29bd03cdc9698fffdd04d71ba29402b6ed3a4be3ccbd1521285ca4eb",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T14:28:27.471607Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-09-11T00:46:56.052959Z",
+        "End": "2024-09-11T00:47:21.050495Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683998 18.210709, 78.000519 19.720991, 75.602821 20.150988, 75.308739 18.644125, 77.683998 18.210709))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683998,
+              18.210709
+            ],
+            [
+              78.000519,
+              19.720991
+            ],
+            [
+              75.602821,
+              20.150988
+            ],
+            [
+              75.308739,
+              18.644125
+            ],
+            [
+              77.683998,
+              18.210709
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 444898,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 332,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55610,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-09-11T08:14:34.067246Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2024-09-11T00:41:02.351000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642974.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667971.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-09-11T00:46:56.052959Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-09-11T00:47:21.050495Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "f854a2c8-0a2a-45b5-8331-5373ed078e36",
+      "Name": "S1A_IW_GRDH_1SDV_20240911T004656_20240911T004721_055610_06C9E2_2FC8_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1230040195,
+      "OriginDate": "2024-09-11T06:35:41.027122Z",
+      "PublicationDate": "2024-09-11T08:40:26.842399Z",
+      "ModificationDate": "2026-05-31T14:30:25.572776Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2024/09/11/S1A_IW_GRDH_1SDV_20240911T004656_20240911T004721_055610_06C9E2_2FC8_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "81b968df42f82939b694be264668142f",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T14:30:22.647634Z"
+        },
+        {
+          "Value": "38c29ec272117ba3f6c3c395445a103cd0f1ae39d16ca29f3a15000bb47928d3",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T14:30:25.198535Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-09-11T00:46:56.052959Z",
+        "End": "2024-09-11T00:47:21.050495Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683998 18.210709, 78.000519 19.720991, 75.602821 20.150988, 75.308739 18.644125, 77.683998 18.210709))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683998,
+              18.210709
+            ],
+            [
+              78.000519,
+              19.720991
+            ],
+            [
+              75.602821,
+              20.150988
+            ],
+            [
+              75.308739,
+              18.644125
+            ],
+            [
+              77.683998,
+              18.210709
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 444898,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 332,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55610,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-09-11T10:40:13.693000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642974.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667971.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-09-11T00:46:56.052959Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-09-11T00:47:21.050495Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "f98bb002-ae66-45e8-87df-a2a73e487e7c",
+      "Name": "S1A_IW_GRDH_1SDV_20240818T004655_20240818T004720_055260_06BC92_A268_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1237772275,
+      "OriginDate": "2024-09-03T19:34:53.642243Z",
+      "PublicationDate": "2024-09-03T21:40:31.572646Z",
+      "ModificationDate": "2026-05-31T23:51:29.732612Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2024/08/18/S1A_IW_GRDH_1SDV_20240818T004655_20240818T004720_055260_06BC92_A268_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "6bdf29a3732fc36b2e0f8da491ab5f71",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T23:51:27.092707Z"
+        },
+        {
+          "Value": "5ab5f80a9fbfcbb8e222e56d677571d77db9353ba114bf0a6ba3547818ae811f",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T23:51:28.977541Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-18T00:46:55.884991Z",
+        "End": "2024-08-18T00:47:20.882426Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.681442 18.210674, 77.997856 19.720972, 75.600235 20.150845, 75.306259 18.643969, 77.681442 18.210674))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.681442,
+              18.210674
+            ],
+            [
+              77.997856,
+              19.720972
+            ],
+            [
+              75.600235,
+              20.150845
+            ],
+            [
+              75.306259,
+              18.643969
+            ],
+            [
+              77.681442,
+              18.210674
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 441490,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 330,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55260,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-09-03T23:40:19.222000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642975.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667972.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-18T00:46:55.884991Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-18T00:47:20.882426Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "2faa58f8-23b2-4ce3-b048-bf8e8a3aeeba",
+      "Name": "S1A_IW_GRDH_1SDV_20240806T004655_20240806T004720_055085_06B632_0364.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1719051429,
+      "OriginDate": "2024-08-06T04:32:14.617000Z",
+      "PublicationDate": "2024-08-06T04:39:02.972954Z",
+      "ModificationDate": "2026-06-01T00:53:25.601793Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2024/08/06/S1A_IW_GRDH_1SDV_20240806T004655_20240806T004720_055085_06B632_0364.SAFE",
+      "Checksum": [
+        {
+          "Value": "5bccef0165ee0bacec209ffbc17f27d9",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-06-01T00:53:22.552847Z"
+        },
+        {
+          "Value": "9ec72eda6c262248fafa0bf06ee40905d2c3da0a2d44983b94ef321a4136f206",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-06-01T00:53:25.217731Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-06T00:46:55.767668Z",
+        "End": "2024-08-06T00:47:20.766606Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.681595 18.210695, 77.998009 19.721087, 75.60038 20.150919, 75.306412 18.643951, 77.681595 18.210695))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.681595,
+              18.210695
+            ],
+            [
+              77.998009,
+              19.721087
+            ],
+            [
+              75.60038,
+              20.150919
+            ],
+            [
+              75.306412,
+              18.643951
+            ],
+            [
+              77.681595,
+              18.210695
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 439858,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 329,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55085,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-08-06T04:22:58.080203Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2024-08-06T00:41:02.067000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642970.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667969.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-06T00:46:55.767668Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-06T00:47:20.766606Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "f5997210-1000-4e9e-9581-36c92458a006",
+      "Name": "S1A_IW_GRDH_1SDV_20240818T004655_20240818T004720_055260_06BC92_3630.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1718952278,
+      "OriginDate": "2024-08-18T06:34:21.977000Z",
+      "PublicationDate": "2024-08-18T06:41:00.006600Z",
+      "ModificationDate": "2026-05-31T23:55:16.521721Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2024/08/18/S1A_IW_GRDH_1SDV_20240818T004655_20240818T004720_055260_06BC92_3630.SAFE",
+      "Checksum": [
+        {
+          "Value": "a7938f65cfbf44b27e36579b3d0d115d",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2026-05-31T23:55:12.604315Z"
+        },
+        {
+          "Value": "4db90017673972a4de59d94c2325f369728e34eba06d53c2b3b980b9071bed4e",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2026-05-31T23:55:16.024341Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2024-08-18T00:46:55.884991Z",
+        "End": "2024-08-18T00:47:20.882426Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.681442 18.210674, 77.997856 19.720972, 75.600235 20.150845, 75.306259 18.643969, 77.681442 18.210674))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.681442,
+              18.210674
+            ],
+            [
+              77.997856,
+              19.720972
+            ],
+            [
+              75.600235,
+              20.150845
+            ],
+            [
+              75.306259,
+              18.643969
+            ],
+            [
+              77.681442,
+              18.210674
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 441490,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 330,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 55260,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2024-08-18T06:22:35.567163Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.80",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2024-08-18T00:41:02.183000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642975.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667972.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2024-08-18T00:46:55.884991Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2024-08-18T00:47:20.882426Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    }
+  ],
+  "NANDED_2025_09": [
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "2e4f3434-de52-4cd6-8022-2bc2a4796a09",
+      "Name": "S1A_IW_GRDH_1SDV_20250930T004647_20250930T004712_061210_07A21D_82EC_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1242866210,
+      "OriginDate": "2025-09-30T03:01:28.917649Z",
+      "PublicationDate": "2025-09-30T05:05:26.397417Z",
+      "ModificationDate": "2025-09-30T05:05:26.397417Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2025/09/30/S1A_IW_GRDH_1SDV_20250930T004647_20250930T004712_061210_07A21D_82EC_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "027e3758b4d82646ff5b95a625169a26",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2025-09-30T05:05:23.429012Z"
+        },
+        {
+          "Value": "7b4978edb50ec96e54e8f26f91b267e310613981ec9e64038bb077e09cad07b7",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2025-09-30T05:05:25.369852Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2025-09-30T00:46:47.553848Z",
+        "End": "2025-09-30T00:47:12.552945Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683449 18.210722, 77.999977 19.7211, 75.602188 20.151119, 75.308105 18.644163, 77.683449 18.210722))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683449,
+              18.210722
+            ],
+            [
+              77.999977,
+              19.7211
+            ],
+            [
+              75.602188,
+              20.151119
+            ],
+            [
+              75.308105,
+              18.644163
+            ],
+            [
+              77.683449,
+              18.210722
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 500253,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 364,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 61210,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2025-09-30T07:05:09.636000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "S1 Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.92",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642981.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667980.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2025-09-30T00:46:47.553848Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2025-09-30T00:47:12.552945Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "e3229ace-d1f2-4c03-a9e5-554327393b40",
+      "Name": "S1A_IW_GRDH_1SDV_20250930T004647_20250930T004712_061210_07A21D_3CC4.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1719590296,
+      "OriginDate": "2025-09-30T04:55:51.076000Z",
+      "PublicationDate": "2025-09-30T04:58:35.044953Z",
+      "ModificationDate": "2025-09-30T04:58:35.044953Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2025/09/30/S1A_IW_GRDH_1SDV_20250930T004647_20250930T004712_061210_07A21D_3CC4.SAFE",
+      "Checksum": [
+        {
+          "Value": "4798b976ffd73e170d2110536eedda3e",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2025-09-30T04:58:30.578604Z"
+        },
+        {
+          "Value": "ddafbe1bad947802cc290fd11c8109c1a0c3a9212bfc42c35b6caa65542fede8",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2025-09-30T04:58:33.154905Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2025-09-30T00:46:47.553848Z",
+        "End": "2025-09-30T00:47:12.552945Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683449 18.210722, 77.999977 19.7211, 75.602188 20.151119, 75.308105 18.644163, 77.683449 18.210722))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683449,
+              18.210722
+            ],
+            [
+              77.999977,
+              19.7211
+            ],
+            [
+              75.602188,
+              20.151119
+            ],
+            [
+              75.308105,
+              18.644163
+            ],
+            [
+              77.683449,
+              18.210722
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 500253,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 364,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 61210,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2025-09-30T04:23:37.450912Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "S1 Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.92",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2025-09-30T00:40:53.853000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642981.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667980.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2025-09-30T00:46:47.553848Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2025-09-30T00:47:12.552945Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "d3cbd990-1328-450c-a2ab-932f5a23eb46",
+      "Name": "S1A_IW_GRDH_1SDV_20250918T004647_20250918T004712_061035_079B11_CDA2.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1719631592,
+      "OriginDate": "2025-09-18T07:07:58.351000Z",
+      "PublicationDate": "2025-09-18T07:10:45.191980Z",
+      "ModificationDate": "2025-09-18T07:10:45.191980Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2025/09/18/S1A_IW_GRDH_1SDV_20250918T004647_20250918T004712_061035_079B11_CDA2.SAFE",
+      "Checksum": [
+        {
+          "Value": "84242ae16a4e7cb6072ec6c20a8bdbaf",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2025-09-18T07:10:41.286467Z"
+        },
+        {
+          "Value": "35890f71dcb15154f3d039e7f72d9ee101292ce4840d3d53abcbc8dc1addc5f2",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2025-09-18T07:10:44.004851Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2025-09-18T00:46:47.415770Z",
+        "End": "2025-09-18T00:47:12.414944Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683472 18.210737, 77.999977 19.721117, 75.602089 20.151127, 75.308029 18.644169, 77.683472 18.210737))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683472,
+              18.210737
+            ],
+            [
+              77.999977,
+              19.721117
+            ],
+            [
+              75.602089,
+              20.151127
+            ],
+            [
+              75.308029,
+              18.644169
+            ],
+            [
+              77.683472,
+              18.210737
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 498449,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 363,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 61035,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2025-09-18T06:46:37.840321Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "S1 Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.92",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2025-09-18T00:40:53.715000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642980.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667980.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2025-09-18T00:46:47.415770Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2025-09-18T00:47:12.414944Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "1c2f2a75-9943-42b0-a21a-3bcf85cf8e8e",
+      "Name": "S1A_IW_GRDH_1SDV_20250918T004647_20250918T004712_061035_079B11_6D28_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1250770450,
+      "OriginDate": "2025-09-18T05:11:28.219271Z",
+      "PublicationDate": "2025-09-18T07:16:06.323867Z",
+      "ModificationDate": "2025-09-18T07:16:06.323867Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2025/09/18/S1A_IW_GRDH_1SDV_20250918T004647_20250918T004712_061035_079B11_6D28_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "9dfea04b4e0dfc37667945e9d50d1533",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2025-09-18T07:16:03.196315Z"
+        },
+        {
+          "Value": "cad7e89030edad1c9390ba245ad08d202d4a984dfc55c231160297a89e4e9aa9",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2025-09-18T07:16:05.261564Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2025-09-18T00:46:47.415770Z",
+        "End": "2025-09-18T00:47:12.414944Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683472 18.210737, 77.999977 19.721117, 75.602089 20.151127, 75.308029 18.644169, 77.683472 18.210737))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683472,
+              18.210737
+            ],
+            [
+              77.999977,
+              19.721117
+            ],
+            [
+              75.602089,
+              20.151127
+            ],
+            [
+              75.308029,
+              18.644169
+            ],
+            [
+              77.683472,
+              18.210737
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 498449,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 363,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 61035,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2025-09-18T09:15:42.188000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "S1 Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.92",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642980.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667980.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2025-09-18T00:46:47.415770Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2025-09-18T00:47:12.414944Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "d5565d16-f9dc-47a9-a17f-eedf75b6d2e2",
+      "Name": "S1A_IW_GRDH_1SDV_20250906T004647_20250906T004712_060860_07940A_C6A2.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1719477857,
+      "OriginDate": "2025-09-06T08:27:02.437000Z",
+      "PublicationDate": "2025-09-06T08:30:42.645595Z",
+      "ModificationDate": "2025-09-06T08:30:42.645595Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S/2025/09/06/S1A_IW_GRDH_1SDV_20250906T004647_20250906T004712_060860_07940A_C6A2.SAFE",
+      "Checksum": [
+        {
+          "Value": "b1d031ecda8ee7dcfb57e7c5edd45ed4",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2025-09-06T08:30:38.659543Z"
+        },
+        {
+          "Value": "b6599a33d83e0a3e7e9b7048e6a1bcc0253e55112a79135fc93da57cb7639828",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2025-09-06T08:30:41.270691Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2025-09-06T00:46:47.034237Z",
+        "End": "2025-09-06T00:47:12.031865Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683525 18.210752, 77.999969 19.721046, 75.602173 20.150995, 75.308167 18.644123, 77.683525 18.210752))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683525,
+              18.210752
+            ],
+            [
+              77.999969,
+              19.721046
+            ],
+            [
+              75.602173,
+              20.150995
+            ],
+            [
+              75.308167,
+              18.644123
+            ],
+            [
+              77.683525,
+              18.210752
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "ESA",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 496650,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 362,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 60860,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "totalSlices",
+          "Value": 21,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2025-09-06T08:13:16.604968Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "S1 Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.92",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "segmentStartTime",
+          "Value": "2025-09-06T00:40:53.333000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.BooleanAttribute",
+          "Name": "sliceProductFlag",
+          "Value": false,
+          "ValueType": "Boolean"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productComposition",
+          "Value": "Slice",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "instrumentConfigurationID",
+          "Value": 7,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642972.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667970.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2025-09-06T00:46:47.034237Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2025-09-06T00:47:12.031865Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    },
+    {
+      "@odata.mediaContentType": "application/octet-stream",
+      "Id": "29eefae9-6e2c-4ea7-954d-97cfb29f32c2",
+      "Name": "S1A_IW_GRDH_1SDV_20250906T004647_20250906T004712_060860_07940A_7DFE_COG.SAFE",
+      "ContentType": "application/octet-stream",
+      "ContentLength": 1234064389,
+      "OriginDate": "2025-09-06T06:32:30.086579Z",
+      "PublicationDate": "2025-09-06T08:36:10.937288Z",
+      "ModificationDate": "2025-09-06T08:36:10.937288Z",
+      "Online": true,
+      "EvictionDate": "9999-12-31T23:59:59.999999Z",
+      "S3Path": "/eodata/Sentinel-1/SAR/IW_GRDH_1S-COG/2025/09/06/S1A_IW_GRDH_1SDV_20250906T004647_20250906T004712_060860_07940A_7DFE_COG.SAFE",
+      "Checksum": [
+        {
+          "Value": "f3851bb5a2bee6df31abc62f88ea8c2c",
+          "Algorithm": "MD5",
+          "ChecksumDate": "2025-09-06T08:36:07.845497Z"
+        },
+        {
+          "Value": "0e47338cb95fa1070caa6bb5ba83feaf5c3979d7bdc3f2ede20ca7ae861c1731",
+          "Algorithm": "BLAKE3",
+          "ChecksumDate": "2025-09-06T08:36:09.837330Z"
+        }
+      ],
+      "ContentDate": {
+        "Start": "2025-09-06T00:46:47.034237Z",
+        "End": "2025-09-06T00:47:12.031865Z"
+      },
+      "Footprint": "geography'SRID=4326;POLYGON ((77.683525 18.210752, 77.999969 19.721046, 75.602173 20.150995, 75.308167 18.644123, 77.683525 18.210752))'",
+      "GeoFootprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.683525,
+              18.210752
+            ],
+            [
+              77.999969,
+              19.721046
+            ],
+            [
+              75.602173,
+              20.150995
+            ],
+            [
+              75.308167,
+              18.644123
+            ],
+            [
+              77.683525,
+              18.210752
+            ]
+          ]
+        ]
+      },
+      "Attributes": [
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "origin",
+          "Value": "CLOUDFERRO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "datatakeID",
+          "Value": 496650,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "timeliness",
+          "Value": "Fast-24h",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "cycleNumber",
+          "Value": 362,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "orbitNumber",
+          "Value": 60860,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "sliceNumber",
+          "Value": 15,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productClass",
+          "Value": "S",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorName",
+          "Value": "Sentinel-1 IPF",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "orbitDirection",
+          "Value": "DESCENDING",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "processingDate",
+          "Value": "2025-09-06T10:35:52.752000Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "operationalMode",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingLevel",
+          "Value": "LEVEL1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "swathIdentifier",
+          "Value": "IW",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processingCenter",
+          "Value": "S1 Production Service-SERCO",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "processorVersion",
+          "Value": "003.92",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformShortName",
+          "Value": "SENTINEL-1",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "instrumentShortName",
+          "Value": "SAR",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.IntegerAttribute",
+          "Name": "relativeOrbitNumber",
+          "Value": 63,
+          "ValueType": "Integer"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "polarisationChannels",
+          "Value": "VV&VH",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "platformSerialIdentifier",
+          "Value": "A",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "startTimeFromAscendingNode",
+          "Value": 2642972.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.DoubleAttribute",
+          "Name": "completionTimeFromAscendingNode",
+          "Value": 2667970.0,
+          "ValueType": "Double"
+        },
+        {
+          "@odata.type": "#OData.CSC.StringAttribute",
+          "Name": "productType",
+          "Value": "IW_GRDH_1S-COG",
+          "ValueType": "String"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "beginningDateTime",
+          "Value": "2025-09-06T00:46:47.034237Z",
+          "ValueType": "DateTimeOffset"
+        },
+        {
+          "@odata.type": "#OData.CSC.DateTimeOffsetAttribute",
+          "Name": "endingDateTime",
+          "Value": "2025-09-06T00:47:12.031865Z",
+          "ValueType": "DateTimeOffset"
+        }
+      ]
+    }
+  ]
+}

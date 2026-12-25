@@ -1,0 +1,364 @@
+{
+  "script": "backend/scripts/clean_nanded_flood_data_v31.py",
+  "deterministic": true,
+  "input": {
+    "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_manual_hourly_2014_2025.csv",
+    "bytes": 10995914,
+    "sha256": "f6a09f82af0528ed1ad69b320e3759873138f491e286884154d006425a74ed55",
+    "row_count": 53702,
+    "column_count": 25
+  },
+  "counts": {
+    "input_rows": 53702,
+    "cleaned_output_rows": 53702,
+    "unique_valid_timestamps": 51213,
+    "duplicate_timestamp_groups": 2489,
+    "identical_duplicate_groups": 2166,
+    "conflicting_duplicate_groups": 323,
+    "quality_flagged_rows": 5190,
+    "datum_review_required_rows": 61,
+    "datum_review_paired_in_conflicting_dups": 60,
+    "step_anomaly_rows": 10,
+    "long_observation_gaps_count": 22
+  },
+  "cleaning_status_breakdown": {
+    "EXCLUDED_IDENTICAL_DUPLICATE_COPY": 2166,
+    "FLAGGED_CONFLICTING_DUPLICATE": 646,
+    "FLAGGED_DATUM_REVIEW_REQUIRED": 1,
+    "RETAINED_CLEAN": 48512,
+    "RETAINED_IDENTICAL_DUPLICATE_REPRESENTATIVE": 2166,
+    "RETAINED_WITH_SAMPLING_OR_STEP_FLAG": 211
+  },
+  "quality_flag_breakdown": {
+    "CONFLICTING_DUPLICATE": 646,
+    "DUPLICATE_TIMESTAMP": 4978,
+    "IRREGULAR_SAMPLING_INTERVAL": 190,
+    "LONG_OBSERVATION_GAP": 22,
+    "PHYSICALLY_SUSPICIOUS_STEP": 10,
+    "SUSPECTED_MIXED_DATUM": 61
+  },
+  "sampling_regime_breakdown": {
+    "EXPECTED_MONSOON_HOURLY": 43170,
+    "EXPECTED_NON_MONSOON_HOURLY": 1363,
+    "EXPECTED_NON_MONSOON_TRI_DAILY": 6460,
+    "EXPECTED_SEASON_TRANSITION": 12,
+    "MONSOON_IRREGULAR_INTERVAL": 8,
+    "MONSOON_LONG_GAP": 9,
+    "NON_MONSOON_IRREGULAR_INTERVAL": 167,
+    "NON_MONSOON_LONG_GAP": 11,
+    "SEASON_TRANSITION_IRREGULAR_INTERVAL": 10,
+    "SEASON_TRANSITION_LONG_GAP": 2
+  },
+  "yearly_and_seasonal_coverage": {
+    "2014": {
+      "total_source_rows": 3806,
+      "unique_timestamps": 3800,
+      "observed_calendar_days": 200,
+      "calendar_days": 365,
+      "missing_calendar_days": 165,
+      "monsoon_rows": 3616,
+      "monsoon_observed_days": 152,
+      "monsoon_mean_rows_per_observed_day": 23.79,
+      "non_monsoon_rows": 190,
+      "non_monsoon_observed_days": 48,
+      "non_monsoon_mean_rows_per_observed_day": 3.96
+    },
+    "2015": {
+      "total_source_rows": 4327,
+      "unique_timestamps": 4324,
+      "observed_calendar_days": 354,
+      "calendar_days": 365,
+      "missing_calendar_days": 11,
+      "monsoon_rows": 3664,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 23.95,
+      "non_monsoon_rows": 663,
+      "non_monsoon_observed_days": 201,
+      "non_monsoon_mean_rows_per_observed_day": 3.3
+    },
+    "2016": {
+      "total_source_rows": 4910,
+      "unique_timestamps": 4325,
+      "observed_calendar_days": 347,
+      "calendar_days": 366,
+      "missing_calendar_days": 19,
+      "monsoon_rows": 4129,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 26.99,
+      "non_monsoon_rows": 781,
+      "non_monsoon_observed_days": 194,
+      "non_monsoon_mean_rows_per_observed_day": 4.03
+    },
+    "2017": {
+      "total_source_rows": 5975,
+      "unique_timestamps": 5078,
+      "observed_calendar_days": 365,
+      "calendar_days": 365,
+      "missing_calendar_days": 0,
+      "monsoon_rows": 4131,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 27.0,
+      "non_monsoon_rows": 1844,
+      "non_monsoon_observed_days": 212,
+      "non_monsoon_mean_rows_per_observed_day": 8.7
+    },
+    "2018": {
+      "total_source_rows": 5179,
+      "unique_timestamps": 4413,
+      "observed_calendar_days": 365,
+      "calendar_days": 365,
+      "missing_calendar_days": 0,
+      "monsoon_rows": 4130,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 26.99,
+      "non_monsoon_rows": 1049,
+      "non_monsoon_observed_days": 212,
+      "non_monsoon_mean_rows_per_observed_day": 4.95
+    },
+    "2019": {
+      "total_source_rows": 3869,
+      "unique_timestamps": 3637,
+      "observed_calendar_days": 276,
+      "calendar_days": 365,
+      "missing_calendar_days": 89,
+      "monsoon_rows": 3148,
+      "monsoon_observed_days": 132,
+      "monsoon_mean_rows_per_observed_day": 23.85,
+      "non_monsoon_rows": 721,
+      "non_monsoon_observed_days": 144,
+      "non_monsoon_mean_rows_per_observed_day": 5.01
+    },
+    "2020": {
+      "total_source_rows": 4352,
+      "unique_timestamps": 4352,
+      "observed_calendar_days": 366,
+      "calendar_days": 366,
+      "missing_calendar_days": 0,
+      "monsoon_rows": 3671,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 23.99,
+      "non_monsoon_rows": 681,
+      "non_monsoon_observed_days": 213,
+      "non_monsoon_mean_rows_per_observed_day": 3.2
+    },
+    "2021": {
+      "total_source_rows": 4308,
+      "unique_timestamps": 4308,
+      "observed_calendar_days": 365,
+      "calendar_days": 365,
+      "missing_calendar_days": 0,
+      "monsoon_rows": 3671,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 23.99,
+      "non_monsoon_rows": 637,
+      "non_monsoon_observed_days": 212,
+      "non_monsoon_mean_rows_per_observed_day": 3.0
+    },
+    "2022": {
+      "total_source_rows": 4303,
+      "unique_timestamps": 4303,
+      "observed_calendar_days": 363,
+      "calendar_days": 365,
+      "missing_calendar_days": 2,
+      "monsoon_rows": 3671,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 23.99,
+      "non_monsoon_rows": 632,
+      "non_monsoon_observed_days": 210,
+      "non_monsoon_mean_rows_per_observed_day": 3.01
+    },
+    "2023": {
+      "total_source_rows": 4311,
+      "unique_timestamps": 4311,
+      "observed_calendar_days": 365,
+      "calendar_days": 365,
+      "missing_calendar_days": 0,
+      "monsoon_rows": 3671,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 23.99,
+      "non_monsoon_rows": 640,
+      "non_monsoon_observed_days": 212,
+      "non_monsoon_mean_rows_per_observed_day": 3.02
+    },
+    "2024": {
+      "total_source_rows": 4305,
+      "unique_timestamps": 4305,
+      "observed_calendar_days": 366,
+      "calendar_days": 366,
+      "missing_calendar_days": 0,
+      "monsoon_rows": 3665,
+      "monsoon_observed_days": 153,
+      "monsoon_mean_rows_per_observed_day": 23.95,
+      "non_monsoon_rows": 640,
+      "non_monsoon_observed_days": 213,
+      "non_monsoon_mean_rows_per_observed_day": 3.0
+    },
+    "2025": {
+      "total_source_rows": 4057,
+      "unique_timestamps": 4057,
+      "observed_calendar_days": 354,
+      "calendar_days": 365,
+      "missing_calendar_days": 11,
+      "monsoon_rows": 3408,
+      "monsoon_observed_days": 142,
+      "monsoon_mean_rows_per_observed_day": 24.0,
+      "non_monsoon_rows": 649,
+      "non_monsoon_observed_days": 212,
+      "non_monsoon_mean_rows_per_observed_day": 3.06
+    }
+  },
+  "long_observation_gaps_sample": [
+    {
+      "from_timestamp": "23-01-2014 23:00",
+      "to_timestamp": "02-06-2014 00:00",
+      "gap_hours": 3097.0,
+      "regime": "SEASON_TRANSITION_LONG_GAP"
+    },
+    {
+      "from_timestamp": "05-11-2014 13:00",
+      "to_timestamp": "11-11-2014 08:00",
+      "gap_hours": 139.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "11-11-2014 18:00",
+      "to_timestamp": "21-11-2014 08:00",
+      "gap_hours": 230.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "08-01-2015 18:00",
+      "to_timestamp": "12-01-2015 08:00",
+      "gap_hours": 86.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "11-02-2015 18:00",
+      "to_timestamp": "16-02-2015 08:00",
+      "gap_hours": 110.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "28-05-2015 08:00",
+      "to_timestamp": "01-06-2015 01:00",
+      "gap_hours": 89.0,
+      "regime": "SEASON_TRANSITION_LONG_GAP"
+    },
+    {
+      "from_timestamp": "19-01-2016 08:00",
+      "to_timestamp": "03-02-2016 08:00",
+      "gap_hours": 360.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "25-05-2016 08:00",
+      "to_timestamp": "31-05-2016 01:00",
+      "gap_hours": 137.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "20-03-2019 08:00",
+      "to_timestamp": "25-04-2019 08:00",
+      "gap_hours": 864.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "25-04-2019 18:00",
+      "to_timestamp": "01-05-2019 01:00",
+      "gap_hours": 127.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "01-05-2019 23:00",
+      "to_timestamp": "25-05-2019 08:00",
+      "gap_hours": 561.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "25-05-2019 18:00",
+      "to_timestamp": "31-05-2019 00:00",
+      "gap_hours": 126.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "01-06-2019 23:00",
+      "to_timestamp": "09-06-2019 00:00",
+      "gap_hours": 169.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "09-06-2019 23:00",
+      "to_timestamp": "12-06-2019 00:00",
+      "gap_hours": 49.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "12-06-2019 23:00",
+      "to_timestamp": "25-06-2019 19:00",
+      "gap_hours": 308.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "29-12-2022 13:00",
+      "to_timestamp": "01-01-2023 08:00",
+      "gap_hours": 67.0,
+      "regime": "NON_MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "16-07-2025 23:00",
+      "to_timestamp": "20-07-2025 00:00",
+      "gap_hours": 73.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "24-07-2025 23:00",
+      "to_timestamp": "27-07-2025 00:00",
+      "gap_hours": 49.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "18-08-2025 23:00",
+      "to_timestamp": "20-08-2025 00:00",
+      "gap_hours": 25.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "25-08-2025 23:00",
+      "to_timestamp": "27-08-2025 00:00",
+      "gap_hours": 25.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "28-08-2025 23:00",
+      "to_timestamp": "01-09-2025 00:00",
+      "gap_hours": 73.0,
+      "regime": "MONSOON_LONG_GAP"
+    },
+    {
+      "from_timestamp": "18-09-2025 23:00",
+      "to_timestamp": "20-09-2025 00:00",
+      "gap_hours": 25.0,
+      "regime": "MONSOON_LONG_GAP"
+    }
+  ],
+  "outputs": {
+    "cleaned_csv": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_2014_2025_cleaned.csv",
+      "bytes": 17647026,
+      "sha256": "a27f0c0b5948838281c4c2ff1a253ddb01c14e87427d4479ada37c617c72c1c3",
+      "rows": 53702
+    },
+    "duplicate_audit_csv": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_duplicate_audit.csv",
+      "bytes": 651673,
+      "sha256": "b4e3fef1cbc4fc7de55613532a81053abf6503aae247118ba26ebd746bc03849",
+      "rows": 2489
+    },
+    "quality_flags_csv": {
+      "path": "C:\\Users\\prana\\CrisisMind\\backend\\data\\real_world\\processed\\cwc_nanded_quality_flags.csv",
+      "bytes": 1351064,
+      "sha256": "1a06a72adda3a08cd2149f0ca872fe45cdd4a546052454ad7f513cea61bf0cac",
+      "rows": 5190
+    }
+  }
+}

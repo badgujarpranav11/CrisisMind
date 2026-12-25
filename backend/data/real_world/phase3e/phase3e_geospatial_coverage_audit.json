@@ -1,0 +1,16 @@
+{
+  "phase": "3E",
+  "audit_date_utc": "2026-12-12T14:32:44Z",
+  "verdict": "READY_WITH_LIMITATIONS",
+  "nanded_core_bbox": {
+    "min_lat": 18.5,
+    "max_lat": 19.65,
+    "min_lon": 77.0,
+    "max_lon": 78.0
+  },
+  "total_phase3a_locations": 22,
+  "verified_coordinate_locations_overlaid": 5,
+  "skipped_unknown_coordinate_locations": 17,
+  "sar_flood_extent_status": "SATELLITE_ACQUISITION_BLOCKED (Phase 3D \u2014 not used)",
+  "authoritative_polygons_status": "UNAVAILABLE (SoI/NWCMC polygons not acquired)"
+}
